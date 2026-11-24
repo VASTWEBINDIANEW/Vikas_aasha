@@ -364,9 +364,13 @@ namespace Vastwebmulti.Areas.API.Controllers
                                                             Text = p.api_name
                                                         };
             ViewBag.apiname = new SelectList(selectapiname, "Value", "Text");
-            if (ddl_status == "Status")
+            if (string.IsNullOrEmpty(ddl_status) || ddl_status == "Status")
             {
                 ddl_status = "ALL";
+            }
+            if (string.IsNullOrEmpty(ddl_Type) || ddl_Type == "Type")
+            {
+                ddl_Type = "ALL";
             }
             var proc_Response = db.money_transfer_report_paging("APIID", userid, ddl_status, "ALL", Convert.ToDateTime(frm_date), Convert.ToDateTime(to_date), ddl_Type, 1, 50000).ToList();
 
@@ -396,9 +400,13 @@ namespace Vastwebmulti.Areas.API.Controllers
                                                         };
             ViewBag.apiname = new SelectList(selectapiname, "Value", "Text");
 
-            if (ddl_status == "Status")
+            if (string.IsNullOrEmpty(ddl_status) || ddl_status == "Status")
             {
                 ddl_status = "ALL";
+            }
+            if (string.IsNullOrEmpty(ddl_Type) || ddl_Type == "Type")
+            {
+                ddl_Type = "ALL";
             }
             var proc_Response = db.money_transfer_report_paging("APIID", userid, ddl_status, "ALL", Convert.ToDateTime(frm_date), Convert.ToDateTime(to_date), ddl_Type, 1, 50000).ToList();
 
@@ -990,33 +998,39 @@ namespace Vastwebmulti.Areas.API.Controllers
         {
             var userid = User.Identity.GetUserId();
             CallAutofundtransfer();
-            //Vonder Profile Details
             var vv = db.api_user_details.FirstOrDefault(a => a.apiid == userid);
-            ViewBag.email = vv.emailid;
-            ViewBag.image = vv.Photo;
+            if (vv != null)
+            {
+                ViewBag.email = vv.emailid;
+                ViewBag.image = vv.Photo;
+                ViewBag.name = !string.IsNullOrWhiteSpace(vv.farmname) ? vv.farmname : vv.username;
+            }
+            else
+            {
+                ViewBag.email = "";
+                ViewBag.image = "";
+                ViewBag.name = "";
+            }
 
-            //show News for master
             var news = (from pp in db.Message_top where (pp.users == "Api" || pp.users == "All") where pp.status == "Y" select pp).ToList();
             ViewBag.news = news;
-            //if (news.Count() > 0)
-            //{
-            //    ViewBag.news = news.FirstOrDefault().message;
-            //    ViewBag.newimg = news.FirstOrDefault().image;
-            //}
-            //else
-            //{
-            //    ViewBag.news = null;
-            //    ViewBag.newimg = null;
-            //}
-            //Upcomming Holiday
+            ViewBag.newsdata = news;
 
-            List<show_upcomming_holiday_Result> li = new List<show_upcomming_holiday_Result>();
-            ViewBag.showholiday = li;
+            var holidayFrom = DateTime.Today;
+            ViewBag.showholiday = db.tbl_Holiday
+                .Where(h => h.HolidayDate != null && h.HolidayDate >= holidayFrom)
+                .OrderBy(h => h.HolidayDate)
+                .ToList();
+
+            ViewBag.msg = TempData["msg"];
+            TempData.Remove("msg");
+
+            var company = db.Admin_details.SingleOrDefault();
+            ViewBag.companyname = company != null ? company.Companyname : "";
 
             DateTime todaysDate = DateTime.Now.Date;
             int month = todaysDate.Month;
             int year = todaysDate.Year;
-
             int Nxtmonth = todaysDate.AddMonths(1).Month;
             int Nxtyear = todaysDate.AddMonths(1).Year;
 
@@ -1025,10 +1039,102 @@ namespace Vastwebmulti.Areas.API.Controllers
             vmodel.apiTargetCategory = allOn.Where(a => a.Date.Value.Month == month && a.Date.Value.Year == year).ToList();
             vmodel.apiTargetCategoryNxt = allOn.Where(a => a.Date.Value.Month == Nxtmonth && a.Date.Value.Year == Nxtyear).ToList();
             vmodel.productItems = db.tblPruductGifts.ToList();
-
             vmodel.CategoryImages = Directory.EnumerateFiles(Server.MapPath("~/CategoryImages")).Select(fn => Path.GetFileNameWithoutExtension(fn));
 
+            vmodel.recent_Retailer = GetApiRecentTransactions(userid);
+
             return View(vmodel);
+        }
+
+        private List<recent_Retailer_Result> GetApiRecentTransactions(string userid)
+        {
+            var recent = db.recent_Retailer(userid, "TOP10", 10, DateTime.Now, DateTime.Now).ToList();
+            if (recent == null || recent.Count == 0)
+            {
+                recent = db.recent_Retailer(userid, "TOP10", 10, DateTime.Now.AddYears(-2), DateTime.Now.AddDays(1)).ToList();
+            }
+            if (recent != null && recent.Count > 0)
+            {
+                return recent;
+            }
+
+            var dashboardRows = db.DashBoard_Report_top(100).ToList()
+                .Where(x => string.Equals(x.UserId, userid, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(x => x.Date)
+                .Take(10)
+                .Select(MapDashboardTopToRecent)
+                .ToList();
+            if (dashboardRows.Count > 0)
+            {
+                return dashboardRows;
+            }
+
+            var fromDate = DateTime.Now.AddYears(-2).Date;
+            var toDate = DateTime.Now.AddDays(1).Date;
+            return db.Retailer_Cr_Dr_Report("API", userid, fromDate, toDate).ToList()
+                .Where(x => x.Date != null)
+                .OrderByDescending(x => x.Date)
+                .Take(10)
+                .Select(x => new recent_Retailer_Result
+                {
+                    Operator_type = InferApiTxnType(x.Particulars),
+                    Description = x.Particulars,
+                    Date = x.Date,
+                    Cr = (x.credit ?? 0) != 0 ? x.credit : 0,
+                    Dr = (x.debit ?? 0) != 0 ? x.debit : 0,
+                    UserPost = x.Balance,
+                    UserId = userid,
+                    Role = "API",
+                    Amount = x.Amount
+                })
+                .ToList();
+        }
+
+        private static recent_Retailer_Result MapDashboardTopToRecent(DashBoard_Report_top_Result x)
+        {
+            return new recent_Retailer_Result
+            {
+                Email = x.Email,
+                username = x.username,
+                Firmname = x.Firmname,
+                Idno = x.Idno,
+                UserId = x.UserId,
+                Role = x.Role,
+                Operator_type = x.Operator_type,
+                Description = x.Description,
+                UserPre = x.UserPre,
+                UserPost = x.UserPost,
+                Comm = x.Comm,
+                Date = x.Date,
+                Amount = x.Amount,
+                Cr = x.Cr,
+                Dr = x.Dr
+            };
+        }
+
+        private static string InferApiTxnType(string particulars)
+        {
+            if (string.IsNullOrWhiteSpace(particulars))
+            {
+                return "Txn";
+            }
+            if (particulars.IndexOf("money", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Money";
+            }
+            if (particulars.IndexOf("pan", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "PAN";
+            }
+            if (particulars.IndexOf("recharge", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Recharge";
+            }
+            if (particulars.IndexOf("transfer", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Transfer";
+            }
+            return "Txn";
         }
 
         private static string GenerateUniqueTransectionID()
@@ -3207,7 +3313,7 @@ namespace Vastwebmulti.Areas.API.Controllers
                     }
                 }
             }
-            return PartialView("_PASSCODEOTP");
+            return View("PassCodeVeryFY");
         }
 
 

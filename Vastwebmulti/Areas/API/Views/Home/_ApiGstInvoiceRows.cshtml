@@ -1,0 +1,39 @@
+@model List<Vastwebmulti.Models.GST_Monthly_API_Result>
+@using System.Collections.Generic
+@{
+    var rows = Model ?? new List<Vastwebmulti.Models.GST_Monthly_API_Result>();
+    var pdfUrl = Url.Action("GST_Invocing_Report_Pdf", "Home", new { area = "API" });
+}
+@if (rows.Count > 0)
+{
+    for (var i = 0; i < rows.Count; i++)
+    {
+        var item = rows[i];
+        var totalDisplay = item.total.HasValue ? item.total.Value.ToString("N2") : "—";
+        <tr class="vm-gstinv-row">
+            <td class="vm-gstinv-sr">@(i + 1)</td>
+            <td class="vm-gstinv-text" title="@item.emailid">@item.emailid</td>
+            <td class="vm-gstinv-text" title="@item.username">@item.username</td>
+            <td class="vm-gstinv-text" title="@item.farmname">@item.farmname</td>
+            <td class="vm-gstinv-num" title="@item.dmtcomm.ToString("N2")">@item.dmtcomm.ToString("N2")</td>
+            <td class="vm-gstinv-num" title="@item.dmtgst.ToString("N2")">@String.Format("{0:0.0#}", item.dmtgst)</td>
+            <td class="vm-gstinv-num" title="@item.rchcomm.ToString("N2")">@item.rchcomm.ToString("N2")</td>
+            <td class="vm-gstinv-num" title="@item.rchgst.ToString("N2")">@item.rchgst.ToString("N2")</td>
+            <td class="vm-gstinv-num vm-gstinv-total-cell" title="@totalDisplay">@totalDisplay</td>
+            <td class="vm-gstinv-action-cell noExl">
+                <a href="@pdfUrl" class="vm-gstinv-print-btn" target="_blank" rel="noopener" title="Print GST invoice">
+                    <i class="fa fa-print" aria-hidden="true"></i>
+                </a>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="10" class="vm-opr-table-empty vm-gstinv-table-empty">
+            <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+            <span>GST invoice report not found for this month.</span>
+        </td>
+    </tr>
+}

@@ -1,0 +1,94 @@
+@model List<Vastwebmulti.Models.money_transfer_report_paging_Result>
+@using System.Linq
+@{
+    Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.money_transfer_report_paging_Result>();
+}
+
+@if (items.Any())
+{
+    foreach (var item in items)
+    {
+        var statusRaw = item.status ?? "";
+        var statusTone = "pending";
+        var statusFa = "fa-clock-o";
+        var statusLabel = statusRaw;
+
+        if (statusRaw.ToUpper().Contains("REFUND"))
+        {
+            statusTone = "failed";
+            statusFa = "fa-undo";
+        }
+        else if (statusRaw.ToUpper().Contains("SUCCESS"))
+        {
+            statusTone = "success";
+            statusFa = "fa-check";
+        }
+        else if (statusRaw.ToUpper().Contains("FAILED"))
+        {
+            statusTone = "failed";
+            statusFa = "fa-times";
+        }
+        else if (statusRaw.ToUpper().Contains("PENDING"))
+        {
+            statusTone = "pending";
+            statusFa = "fa-clock-o";
+        }
+
+        decimal debit1 = 0;
+        if (item.Roles == "API")
+        {
+            if ((item.Trans_type ?? "").Contains("IMPS_VERIFY"))
+            {
+                debit1 = item.rem_comm ?? 0;
+            }
+            else
+            {
+                debit1 = (item.amount ?? 0) + (item.rem_comm ?? 0);
+            }
+        }
+
+        var reqTime = item.trans_time.HasValue ? item.trans_time.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+        var respTime = item.response_time.HasValue ? item.response_time.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+        var transType = item.Trans_type ?? "—";
+        var beneficiary = (item.accountno ?? "—") + (string.IsNullOrWhiteSpace(item.recivername) ? "" : " · " + item.recivername);
+
+        <tr class="vm-dmt-row vm-dmt-row--@statusTone">
+            <td class="vm-dmt-status-cell">
+                <span class="vm-dmt-status vm-dmt-status--@statusTone" title="@statusRaw">
+                    <i class="fa @statusFa" aria-hidden="true"></i>
+                    <em>@statusLabel</em>
+                </span>
+            </td>
+            <td>@(string.IsNullOrWhiteSpace(item.senderno) ? "—" : item.senderno)</td>
+            <td class="vm-dmt-beneficiary-cell" title="@beneficiary">
+                <span class="vm-dmt-type-chip">@transType</span>
+                <span class="vm-dmt-ellipsis">@beneficiary</span>
+            </td>
+            <td class="vm-dmt-amt-cell">@(item.amount.HasValue ? item.amount.Value.ToString("N0") : "—")</td>
+            <td class="vm-dmt-amt-cell">@(item.charge.HasValue ? item.charge.Value.ToString("N2") : "—")</td>
+            <td class="vm-dmt-amt-cell">@debit1.ToString("N2")</td>
+            <td class="vm-dmt-amt-cell">@(item.user_remain_pre.HasValue ? item.user_remain_pre.Value.ToString("N2") : "—")</td>
+            <td class="vm-dmt-amt-cell">@(item.user_remain.HasValue ? item.user_remain.Value.ToString("N2") : "—")</td>
+            <td><span class="vm-dmt-time-chip">@reqTime</span></td>
+            <td><span class="vm-dmt-time-chip">@respTime</span></td>
+            <td class="vm-dmt-action-cell noExl">
+                @if (statusRaw.ToUpper().Contains("SUCCESS") || statusRaw.ToUpper().Contains("PENDING"))
+                {
+                    <button type="button" class="vm-dmt-act-btn vm-opr-icon-btn" title="Print invoice" onclick="apiDmtGotoPdf('@item.trans_common_id')">
+                        <i class="fas fa-print" aria-hidden="true"></i>
+                    </button>
+                }
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="11" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+            <span>Financial services report not found.</span>
+        </td>
+    </tr>
+}

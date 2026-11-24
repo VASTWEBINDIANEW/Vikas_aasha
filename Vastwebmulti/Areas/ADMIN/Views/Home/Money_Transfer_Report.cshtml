@@ -412,7 +412,7 @@
     </div>
 
     <!--Refund Model-->
-    <div class="modal fade mastetr222Modal saas-admin-modal vm-dmt-modal" id="defaultModal1" tabindex="-1" role="dialog">
+    <div class="modal fade mastetr222Modal saas-admin-modal vm-dmt-modal vm-dmt-refund-modal" id="defaultModal1" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header saas-admin-modal-header accent-danger">
@@ -514,6 +514,24 @@
         ddl_Type = $('#ddl_Type').val();
         txtmob = $('#txtmob').val();
     }
+
+    function dmtSerializeFilters() {
+        var $form = $('#dmtReportForm');
+        if (!$form.length) {
+            return '';
+        }
+        return $form.serialize();
+    }
+
+    function dmtReplaceHistoryGet() {
+        var qs = dmtSerializeFilters();
+        var base = '@Url.Action("Money_Transfer_Report", "Home")';
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, document.title, base + (qs ? '?' + qs : ''));
+        }
+    }
+
+    window.dmtReplaceHistoryGet = dmtReplaceHistoryGet;
 
     function fetchReport() {
         if (loading == true) return;
@@ -627,7 +645,7 @@
         var allapiuser = $('#allapiuser').val();
         var Whitelabel = $('#Whitelabel').val();
         var ddl_Type = $('#ddl_Type').val();
-        var url = '@Url.Action("ExcelMoneyReport", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddlusers' + ddlusers + '&ddl_status=' + ddl_status + '&allmaster=' + allmaster + '&alldealer=' + alldealer + '&allretailer=' + allretailer + '&allapiuser=' + allapiuser + '&Whitelabel=' + Whitelabel + '&ddl_Type=' + ddl_Type;
+        var url = '@Url.Action("ExcelMoneyReport", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddlusers=' + ddlusers + '&ddl_status=' + ddl_status + '&allmaster=' + allmaster + '&alldealer=' + alldealer + '&allretailer=' + allretailer + '&allapiuser=' + allapiuser + '&Whitelabel=' + Whitelabel + '&ddl_Type=' + ddl_Type;
         location.href = url;
 });
 </script>
@@ -643,7 +661,7 @@
         var allapiuser = $('#allapiuser').val();
         var Whitelabel = $('#Whitelabel').val();
         var ddl_Type = $('#ddl_Type').val();
-        var url = '@Url.Action("PDFMoneyReport", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddlusers' + ddlusers + '&ddl_status=' + ddl_status + '&allmaster=' + allmaster + '&alldealer=' + alldealer + '&allretailer=' + allretailer + '&allapiuser=' + allapiuser + '&Whitelabel=' + Whitelabel + '&ddl_Type=' + ddl_Type;
+        var url = '@Url.Action("PDFMoneyReport", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddlusers=' + ddlusers + '&ddl_status=' + ddl_status + '&allmaster=' + allmaster + '&alldealer=' + alldealer + '&allretailer=' + allretailer + '&allapiuser=' + allapiuser + '&Whitelabel=' + Whitelabel + '&ddl_Type=' + ddl_Type;
         window.open(url,'_blank');
     });
 </script>
@@ -665,6 +683,9 @@
     var inProgress = false;
     $(window).scroll(function () {
             if ($(window).scrollTop() > Number($("#mmm").height()) / 4 && !NoMoredata && !inProgress) {
+                if (typeof window.syncDmtScrollFilters === "function") {
+                    window.syncDmtScrollFilters();
+                }
                 inProgress = true;
                 $("#loadingdiv").show();
                 $.post("@Url.Action("InfiniteScroll1", "Home")",
@@ -918,6 +939,31 @@ function confirmSuccess() {
     }*@
 </script>
 
+<style>
+    .swal-modern-box {
+        border-radius: 15px !important;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+        background: linear-gradient(to bottom right, #ffffff, #e8e8e8) !important;
+        animation: vmDmtSwalPopupAnim 0.25s ease-out;
+    }
+
+    @@keyframes vmDmtSwalPopupAnim {
+        from {
+            transform: scale(0.85);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .swal2-container.swal2-center {
+        z-index: 20060 !important;
+    }
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
@@ -928,7 +974,7 @@ function Failed() {
     var recivername = $("#txtrecivername").val();
     var status = $("#txtstatus").val();
     var e = document.getElementById("ddl_refund");
-    var ddlval = e.options[e.selectedIndex].value
+    var ddlval = e.options[e.selectedIndex].value;
 
     if (secuirtypass != "" && secuirtypass != null) {
 
@@ -948,7 +994,7 @@ function Failed() {
                     customClass: {
                         popup: "swal-modern-box"
                     },
-                    didOpen: () => {
+                    didOpen: function () {
                         Swal.showLoading();
                     }
                 });
@@ -1041,22 +1087,8 @@ function Failed() {
                     return;
                 }
 
-                if (typeof window.syncDmtScrollFilters === "function") {
-                    window.syncDmtScrollFilters();
-                }
-
-                if (typeof pageindex !== "undefined") {
-                    pageindex = 2;
-                }
-                if (typeof NoMoredata !== "undefined") {
-                    NoMoredata = false;
-                }
-
-                if (typeof window.fetchReport === "function") {
-                    window.fetchReport();
-                }
-
-                swal("Success!", "Transaction resend request sent successfully.", "success");
+                window.location.reload();
+                reloadPageeee();
             },
             error: function () {
                 document.getElementById("loadermoney").style.display = "none";
@@ -1073,11 +1105,6 @@ function Failed() {
 </script>
 <script>
     function reloadPageeee() {
-        if (typeof window.fetchReport === "function") {
-            window.fetchReport();
-            return;
-        }
-
         $('#balance').load(location.href + " #balance");
         $('#all').load(location.href + " #all");
     }
@@ -1095,8 +1122,25 @@ function Failed() {
         if (val != "post") {
             $("#txt_frm_date").datepicker("setDate", new Date());
             $("#txt_to_date").datepicker("setDate", new Date());
+        } else if (typeof window.dmtReplaceHistoryGet === 'function') {
+            window.dmtReplaceHistoryGet();
         }
         answers();
+
+        $('#dmtReportForm').on('submit', function (e) {
+            e.preventDefault();
+            pageindex = 2;
+            NoMoredata = false;
+            if (typeof window.syncDmtScrollFilters === 'function') {
+                window.syncDmtScrollFilters();
+            }
+            if (typeof window.fetchReport === 'function') {
+                window.fetchReport();
+            }
+            if (typeof window.dmtReplaceHistoryGet === 'function') {
+                window.dmtReplaceHistoryGet();
+            }
+        });
     });
 </script>
 

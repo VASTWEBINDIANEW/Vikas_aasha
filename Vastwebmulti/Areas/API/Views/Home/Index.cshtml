@@ -1,474 +1,991 @@
 ﻿@model Vastwebmulti.Areas.RETAILER.Models.remmulti
+@using System.Collections.Generic
 @{
-    ViewBag.Title = "Index";
+    ViewBag.Title = "Recharge & Bill";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var frmDate = (Request["txt_frm_date"] ?? "").Trim();
+    var toDate = (Request["txt_to_date"] ?? "").Trim();
+    if (string.IsNullOrEmpty(frmDate)) { frmDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+    if (string.IsNullOrEmpty(toDate)) { toDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+
+    var selectedStatus = (Request["ddl_status"] ?? "").Trim();
+    var selectedOperator = (Request["Operator"] ?? "").Trim();
+    var mobile = (Request["txtmob"] ?? "").Trim();
+    var dateMode = ViewBag.chk != null && ViewBag.chk.ToString() == "post" ? "post" : "get";
 }
-<style>
-    .datepicker-orient-bottom {
-        top: 145px !important;
-    }
 
-    .pdfblocks {
-        height: 40px !important;
-        padding: 5px !important;
-        right: 73px !important;
-    }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-        .pdfblocks span {
-            color: white !important;
-            padding: 5px 1px;
-            font-weight: 600;
-            font-size: 18px !important;
-            height: 40px !important;
-            width: 30% !important;
+<div id="loadingdiv" class="vm-dmt-loader vm-api-rch-scroll-loader" style="display:none;" aria-hidden="true"></div>
+
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-recharge-report-page">
+
+    <div class="container-fluid vm-opr-page-shell">
+
+        @{
+            var apiFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiRechargeReportForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode },
+                { "data-frm-date", frmDate },
+                { "data-to-date", toDate }
+            };
         }
-    .selecttwo-full .select2.select2-container.select2-container--default {
-        width: 100% !important;
-        float: left;
-    }
+        @using (Html.BeginForm("Index", "Home", FormMethod.Post, apiFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
 
-    @@media screen and (max-width:991px) {
-        .rechargefirst {
-            width: 34%;
-            float: left;
-        }
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-        .col-md-3.rechargesecond {
-            width: 33%;
-            float: left;
-        }
+                    <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>Reports</li>
+                        <li>Recharge &amp; Bill</li>
+                    </ol>
 
-            .col-md-3.rechargesecond .select2, .rechargefirst .select2 {
-                width: 100% !important;
-            }
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters">
 
-        .col-md-2.rechargefiveclass {
-            width: 33%;
-            float: left;
-        }
-
-        .col-md-3.rechargethrees {
-            width: 40%;
-            float: left;
-            margin-top: 4px
-        }
-
-        .col-md-2.rechargefive {
-            width: 13%;
-            float: left;
-            margin-top: 4px
-        }
-
-        .rechargepdfexal {
-            width: 41%;
-            margin-top: 4px
-        }
-
-        .ls-closed section.content {
-            margin-left: 0px;
-        }
-        .rechargefirst, .col-md-3.rechargesecond {
-            width: 50%;
-        }
-
-        .col-md-2.rechargefiveclass {
-            width: 100%;
-            margin: 4px 0px;
-            float: left;
-        }
-
-        .col-md-3.rechargethrees {
-            width: 100%;
-            margin-top: 0px;
-        }
-
-        .rechargepdfexal {
-            width: 70%;
-        }
-
-        .col-md-2.rechargefive {
-            width: 25%;
-        }
-
-    }
-
-
-</style>
-
-<section class="content">
-    <div class="container-fluid retailer-page fundtranfer rechargefirstclass">
-
-        <!--Four-Design-Admin-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>Recharge & Bill</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Basic Setting&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Recharge & Bill</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Admin-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 selecttwo-full">
-                <div class="card" style="margin-top:2px;float: left;width: 100%;">
-                    @using (Html.BeginForm("Index", "Home", FormMethod.Post))
-                    {
-                        <div class="">
-                            <div class="col-md-2 rechargefirst">
-                                <div class="form-group">
-                                    <div class="" style="">
-                                        @Html.DropDownList("ddl_status", new List<SelectListItem>
+                        <div class="vm-api-rch-filter-pair">
+                            <div class="vm-opr-field vm-dmt-field vm-radiant-field--status">
+                                @Html.DropDownList("ddl_status", new SelectList(new[]
                                 {
-                                new SelectListItem{ Text="ALL Status",Value="",},
-                                new SelectListItem{Text="SUCCESS",Value="SUCCESS"},
-                                new SelectListItem{Text="Pending",Value="PENDING"},
-                                new SelectListItem{Text="FAILED",Value="FAILED"}
-                                }, new { @class = "form-control", @style = "margin-top:0px; padding-left:0px; padding-right:0px;text-align:center;" })
-
-                                    </div>
-                                </div>
-
+                                    new SelectListItem { Text = "ALL Status", Value = "" },
+                                    new SelectListItem { Text = "SUCCESS", Value = "SUCCESS" },
+                                    new SelectListItem { Text = "Pending", Value = "PENDING" },
+                                    new SelectListItem { Text = "FAILED", Value = "FAILED" }
+                                }, "Value", "Text", selectedStatus), new { id = "ddl_status", @class = "vm-opr-select vm-dmt-select form-control for-select2", @title = "Status", data_live_search = "true" })
                             </div>
 
-                            <div class="col-md-3 rechargesecond">
-                                <div class="form-group">
-                                    <div class="" style="">
-                                        @Html.DropDownList("Operator", ViewBag.Operator as SelectList, "ALL OPERATORS", new { id = "Operator", @class = "form-control" })
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-2 rechargefiveclass">
-                                <div class="form-group">
-                                    <div class="" style="border: 1px solid #ccc;
-">
-                                        @Html.TextBox("txtmob", "", new { @class = "form-control", @placeholder = "Consumer Number", @style = "height:30px;" })
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3 rechargethrees">
-                                <div class="form-group" style="margin-bottom:0px;margin-top:1px;">
-                                    <div class="input-daterange input-group">
-                                        <div class="datesate datesates focused">
-                                            <div class="form-iconmy" style="top: 0px;left: 1px;padding: 6px 5px;"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                            @Html.TextBox("txt_frm_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd; margin-top:4px;height:32px;", autocomplete = "off" })
-                                        </div>
-                                        <span class="input-group-addon" style="display:none;">
-                                            <i class="fa fa-exchange" style="padding-top:8px;"></i>
-                                        </span>
-                                        <div class="datesate datesatese">
-                                            <div class="form-iconmy form-iconmyss" id="iconmyssee" style="top: 0px;left: 1px;padding: 6px 5px;"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                            @Html.TextBox("txt_to_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd; margin-top:4px;height:32px;", autocomplete = "off" })
-                                        </div>
-                                    </div>
-                                    <!-- /.input group -->
-                                </div>
-                            </div>
-                            <div class="col-md-2 rechargefive">
-                                <div class="form-group">
-                                    <div class="form-line" style="border-bottom:none;margin-top:0px;">
-                                        <center>
-                                            <button value="LIVE" type="submit" class="btn" id="btntype" name="btntype" style="margin-top:1px; margin-left:2px; height:32px;border:1px solid #c7c2c2;background:#dedddd;">
-                                                <i class="fa fa-search" style="top:-1px;font-size:13px;color:black;"></i>
-                                                <span style="top:-1px;color:black;">Search</span>
-                                            </button>
-
-                                        </center>
-                                    </div>
-                                </div>
+                            <div class="vm-opr-field vm-dmt-field vm-api-field--operator">
+                                @{
+                                    var operatorList = ViewBag.Operator as SelectList;
+                                }
+                                @if (operatorList != null && !string.IsNullOrEmpty(operatorList.DataValueField))
+                                {
+                                    @Html.DropDownList("Operator", new SelectList(operatorList.Items, operatorList.DataValueField, operatorList.DataTextField, selectedOperator), "Operators", new { id = "Operator", @class = "vm-opr-select vm-dmt-select form-control for-select2", @title = "All operators", data_live_search = "true", data_placeholder = "Operators" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownList("Operator", Enumerable.Empty<SelectListItem>(), "Operators", new { id = "Operator", @class = "vm-opr-select vm-dmt-select form-control for-select2", @title = "All operators", data_live_search = "true", data_placeholder = "Operators" })
+                                }
                             </div>
                         </div>
-                    }
-                    <div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 rechargepdfexal">
-                        <div style="float:right;">
-                            <span><img src="~/ashok-images/pdf.png" /><input type="button" id="btnPDF" value="PDF" style="margin-left:2px; " /></span>
-                            <span>
-                                <img src="~/ashok-images/xls.png" /><input type="button" id="btnExport" value="Export" style="margin-left:2px;" />
-                            </span>
 
-                            <button onclick="findtotal()" class="btn" id="pdfblock" style=" margin-left:2px; height:32px;border:1px solid #c7c2c2;background:#dedddd;">
-                                <span class="displaypdf" style="top:-1px;color:black;">TOTAL</span>
-                                <strong class="pdfblocks" style="display:none;float:right; width:80% !important">
-                                    <span id="successtotal" style="background-color:green !important;height: 25px !important;font-size: 18px !important"></span>
-                                    <span id="Failedtotal" style="background-color:red !important;height: 25px !important;font-size: 18px !important"></span>
-                                    <span id="Pendingtotal" style="background-color:orange !important;height: 25px !important;font-size: 18px !important"></span>
-                                </strong>
+                        <div class="vm-opr-field vm-dmt-field vm-dmt-field--mobile vm-api-field--mobile vm-rch-field--full">
+                            @Html.TextBox("txtmob", mobile, new { @class = "form-control vm-rch-mobile-input vm-api-mobile-input", id = "txtmob", type = "text", inputmode = "numeric", placeholder = "Consumer No", title = "Consumer number", autocomplete = "off" })
+                        </div>
+
+                        <div class="vm-dmt-filter-search-group">
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_frm_date", frmDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_frm_date", placeholder = "From", title = "From date" })
+                            </div>
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_to_date", toDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_to_date", placeholder = "To", title = "To date" })
+                            </div>
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search vm-radiant-search-btn" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
                             </button>
                         </div>
 
                     </div>
 
-
                 </div>
-            </div>
-        </div>
 
-        <div class="row clearfix">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="body change-iconrech-report" style="padding:12px;padding-left: 0;padding-right: 0;padding-top: 15px;">
-                        <div class="table-responsive recharge-responsive tableseconddes-master" style="position:inherit;margin-top:-10px;">
-                            <table id="tbldata" class="table table-bordered table-striped table-hover" cellspacing="0" style="width:100%;">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>#&nbsp;Category</th>
-                                        <th>Consumer&nbsp;No</th>
-                                        <th>Operator&nbsp;Name</th>
-
-
-                                        @*<th style="padding-left:2px; padding-right:2px;text-align:center;">Opt&nbsp;Type</th>*@
-
-                                        <th>Net&nbsp;Amt</th>
-                                        <th>Debit</th>
-                                        <th>Earn</th>
-                                        <th>Remain</th>
-                                        @*<th style="padding-left:2px; padding-right:2px;text-align:center;">Type</th>*@
-
-                                        @*<th style="padding-left:2px; padding-right:2px;text-align:center;">Operator&nbsp;ID</th>*@
-                                        <th>Request&nbsp;Date</th>
-                                        <th>Resp&nbsp;Date</th>
-
-                                        <th>Transition</th>
-                                        <th>Refid</th>
-                                        <th class="noExl">Action</th>
-
-                                    </tr>
-                                </thead>
-                                <tbody id="trow">
-                                    @{
-                                        Html.RenderAction("_Rechargereport", "Home", new { Model = Model });
-                                    }
-                                </tbody>
-                            </table>
-                            <div id="loadingdiv" style="text-align:center;display:none;margin-bottom:20px;">
-                                <div class="loadertablecssnew">Loading...</div>
-                            </div>
+                <div class="vm-opr-totals-panel vm-dmt-totals-panel" id="apiRechargeTotalsPanel" style="display:none;" aria-hidden="true">
+                    <div class="vm-dmt-totals-head">
+                        <div class="vm-dmt-totals-head__title">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            <span>Recharge totals</span>
                         </div>
+                        <button type="button" class="vm-dmt-totals-hide-btn" id="apiHideTotalsBtn" title="Hide totals" aria-label="Hide totals">
+                            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="vm-opr-totals-grid vm-dmt-totals-grid vm-radiant-totals-grid">
+                        <div class="vm-opr-total-card vm-opr-total-card--success">
+                            <span class="vm-opr-total-card__label">Success</span>
+                            <strong class="vm-opr-total-card__value" id="apiTotalSuccess">—</strong>
+                        </div>
+                        <div class="vm-opr-total-card vm-opr-total-card--failed">
+                            <span class="vm-opr-total-card__label">Failed</span>
+                            <strong class="vm-opr-total-card__value" id="apiTotalFailed">—</strong>
+                        </div>
+                        <div class="vm-opr-total-card vm-opr-total-card--pending">
+                            <span class="vm-opr-total-card__label">Pending</span>
+                            <strong class="vm-opr-total-card__value" id="apiTotalPending">—</strong>
+                        </div>
+                    </div>
+                </div>
 
+            </div>
+        }
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-bolt" aria-hidden="true"></i>
+                        <span>Recharge &amp; bill report</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
+                        </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" class="vm-opr-icon-btn vm-opr-totals-btn vm-dmt-totals-btn vm-radiant-totals-btn vm-sell-rch-totals-btn vm-ecom-totals-btn" id="apiToggleTotalsBtn" title="Show totals" aria-expanded="false" aria-controls="apiRechargeTotalsPanel">
+                                <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Export PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiRechargeReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Consumer&nbsp;No</th>
+                                    <th>Operator&nbsp;Name</th>
+                                    <th>Net&nbsp;Amt</th>
+                                    <th>Debit</th>
+                                    <th>Earn</th>
+                                    <th>Remain</th>
+                                    <th>Request&nbsp;Date</th>
+                                    <th>Resp&nbsp;Date</th>
+                                    <th>Transition</th>
+                                    <th>Refid</th>
+                                    <th class="noExl">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trow">
+                                @{
+                                    Html.RenderAction("_Rechargereport", "Home", new
+                                    {
+                                        area = "API",
+                                        txt_frm_date = frmDate,
+                                        txt_to_date = toDate,
+                                        ddl_status = selectedStatus,
+                                        Operator = selectedOperator,
+                                        txtmob = mobile
+                                    });
+                                }
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 
-<!-- Jquery Core Js -->
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-colorpicker/js/bootstrap-colorpicker.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/jquery.dataTables.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/skin/bootstrap/js/dataTables.bootstrap.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/dataTables.buttons.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.flash.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/jszip.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/pdfmake.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/vfs_fonts.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.html5.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.print.min.js"></script>
-<script src="~/AdminDesign/js/pages/tables/jquery-datatable.js"></script>
+@section PostVmScripts {
+    <script src="~/MainFrontDesign/js/admin-report-datepicker.js?v=3"></script>
+    <script src="~/Swalalert/sweetalert-dev.js"></script>
+    <script>
+        window.apiRchSelect2Url = '@Url.Content("~/MainFrontDesign/select2/dist/js/select2.full.min.js")';
+        window.apiRchInfiniteScrollUrl = '@Url.Action("InfiniteScroll", "Home")';
+        window.apiRchFindTotalUrl = '@Url.Action("FindTotal", "Home")';
+        window.apiRchDisputeUrl = '@Url.Action("dispute", "Home")';
+        window.apiRchExcelUrl = '@Url.Action("ExcelRechargereport", "Home")';
+        window.apiRchPdfUrl = '@Url.Action("PDFRechargereport", "Home")';
 
-<script src="~/Swalalert/sweetalert-dev.js"></script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
+        window.apiDisputeConfirm = function (id) {
+            var disp = document.getElementById('disp-' + id);
+            var confirmBtn = document.getElementById('confirm-' + id);
+            if (disp) { disp.style.display = 'none'; }
+            if (confirmBtn) { confirmBtn.style.display = ''; }
+        };
 
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
-<script src="~/MainFrontDesign/select2/dist/js/select2.full.min.js"></script>
+        window.apiDisputeSubmit = function (id) {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = apiRchFilterParams();
+            $.post(window.apiRchDisputeUrl, { id: id, txtregion: '' }, function () {
+                apiRchReloadTable($);
+            });
+        };
 
-<script>
-    function confirm(e) {
-        $('#disp-'+e).hide();
-        $('#confirm-'+e).show();
-        $('#close-'+e).show();
-    }
-    function cancel(e) {
-          $('#disp-'+e).show();
-        $('#confirm-'+e).hide();
-        $('#close-'+e).hide();
-    }
-    function disputedata(e) {
-         var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-        var txtmob = $('#txtmob').val();
-
-             $.post("@Url.Action("dispute","Home")",
-             {"id": e, "txtregion": ""},
-                 function (data) {
-                     $.post("@Url.Action("InfiniteScroll","Home")",
-             { "pageindex": pageindex, "txt_frm_date": txt_frm_date, "txt_to_date": txt_to_date,"ddl_status":ddl_status,"Operator":Operator,"txtmob":txtmob },
-                    function (data) {
-                        $("#trow").html(data.HTMLString);
-                    });
-           });
-
-    }
-</script>
-<script>
-    $('select').select2();
-</script>
-<script>
-    var txt_frm_date = $('#txt_frm_date').val();
-    var txt_to_date = $('#txt_to_date').val();
-    var ddl_status = $('#ddl_status').val();
-    var Operator = $('#Operator').val();
-    var txtmob = $('#txtmob').val();
-        var pageindex = 2;
-        var NoMoredata = false;
-        var inProgress = false;
-    $(window).scroll(function () {
-            if ($(window).scrollTop() > Number($("#tbldata").height()) / 4 && !NoMoredata && !inProgress) {
-                inProgress = true;
-                $("#loadingdiv").show();
-                $.post("@Url.Action("InfiniteScroll","Home")",
-             { "pageindex": pageindex, "txt_frm_date": txt_frm_date, "txt_to_date": txt_to_date,"ddl_status":ddl_status,"Operator":Operator,"txtmob":txtmob },
-                    function (data) {
-                        pageindex = pageindex + 1;
-                        NoMoredata = data.NoMoredata;
-                        $("#trow").append(data.HTMLString);
-                        $("#loadingdiv").hide();
-                        inProgress = false;
-                    });
-            }
-        });
-</script>
-<script type="text/javascript">
-    function GotoPDFRecharge(e) {
-                       // alert(e)
-                       var idno = e.toString();
-                       var url = '@Url.Action("RechargePDF", "Home")?Idno=' + idno + '';
-                       //window.location.href = url,;
-                       window.open(url, '_blank');
-                   }
-</script>
-
-<script>
-    function isNumber(evt) {
-        var iKeyCode = (evt.which) ? evt.which : evt.keyCode
-        if (iKeyCode != 45 && iKeyCode > 31 && (iKeyCode < 48 || iKeyCode > 57))
-            return false;
-        return true;
-    }
-</script>
-<script type="text/javascript">
-    $(document).ready(function () {
-
-        $('.input-daterange').datepicker({
-            format: "yyyy-mm-dd",
-            todayHighlight: true,
-            autoclose: true,
-            orientation: "bottom auto",
-
-        });
-        var val = '@ViewBag.chk';
-        if (val != "post") {
-            $("#txt_frm_date").datepicker("setDate", new Date());
-            $("#txt_to_date").datepicker("setDate", new Date());
+        function apiRchFilterParams() {
+            var $ = window.jQuery;
+            return {
+                txt_frm_date: $('#txt_frm_date').val() || '',
+                txt_to_date: $('#txt_to_date').val() || '',
+                ddl_status: $('#ddl_status').val() || '',
+                Operator: $('#Operator').val() || '',
+                txtmob: $('#txtmob').val() || ''
+            };
         }
 
-   });
+        function apiRchSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var value = ($('#myInput').val() || '').toLowerCase();
+            $('#apiRechargeReport tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) {
+                    return true;
+                }
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        }
 
-</script>
+        function apiRchExportQuery() {
+            var q = apiRchFilterParams();
+            return 'txt_frm_date=' + encodeURIComponent(q.txt_frm_date)
+                + '&txt_to_date=' + encodeURIComponent(q.txt_to_date)
+                + '&ddl_status=' + encodeURIComponent(q.ddl_status)
+                + '&Operator=' + encodeURIComponent(q.Operator)
+                + '&txtmob=' + encodeURIComponent(q.txtmob);
+        }
 
-<!--Dispute Id-->
-<script>
-    function findtotal() {
-        
-         var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-         var txtmob = $('#txtmob').val();
-             $.post("@Url.Action("FindTotal", "Home")",
-             {"txt_frm_date": txt_frm_date, "txt_to_date": txt_to_date,"ddl_status":ddl_status,"Operator":Operator,"txtmob":txtmob},
-                 function (data) {
-                     $('#successtotal').text(data.success);
-                     $('#Failedtotal').text(data.failed);
-                       $('#Pendingtotal').text(data.pending);
-                    });
-    }
-</script>
+        function apiRchLoadTotals(done) {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            $.post(window.apiRchFindTotalUrl, apiRchFilterParams(), function (data) {
+                $('#apiTotalSuccess').text(data.success != null ? data.success : '—');
+                $('#apiTotalFailed').text(data.failed != null ? data.failed : '—');
+                $('#apiTotalPending').text(data.pending != null ? data.pending : '—');
+                if (typeof done === 'function') { done(); }
+            });
+        }
 
-<!--Genertae Invoice-->
-<script type="text/javascript">
-    function GenrateInvoice(ultra_request_id, RechargeTo, OptName, amt, OptID, Date) {
-       var url = '@Url.Action("GotoInvoicePDF1", "Home")?Id=' + ultra_request_id + '&RechargeTo=' + RechargeTo + '&OptName=' + OptName + '&amt=' + amt + '&OptID=' + OptID + '&Date=' + Date + '';
-            window.open(url, '_blank');
-     }
-</script>
-<script>
-    $("#btnExport").click(function(){
-   var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-        var txtmob = $('#txtmob').val();
-        var url = '@Url.Action("ExcelRechargereport","Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddl_status=' + ddl_status + '&Operator=' + Operator + '&txtmob=' + txtmob;
-        location.href = url;
-});
-</script>
-<script>
-    $("#btnPDF").click(function () {
-     var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-        var txtmob = $('#txtmob').val();
-        var url = '@Url.Action("PDFRechargereport","Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddl_status=' + ddl_status + '&Operator=' + Operator + '&txtmob=' + txtmob;
-        window.open(
-url,
-  '_blank' // <- This is what makes it open in a new window.
-);
-    });
-</script>
-<script>
-    $(document).ready(function () {
-        var current = location.pathname;
-        $('.report-list-change li a').each(function () {
-            var $this = $(this);
-            if ($this.attr('href').indexOf(current) !== -1) {
-                $this.addClass('active');
-
-
+        function apiRchToggleTotals() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var panel = $('#apiRechargeTotalsPanel');
+            var btn = $('#apiToggleTotalsBtn');
+            if (panel.is(':visible')) {
+                panel.slideUp(180).attr('aria-hidden', 'true');
+                btn.attr('aria-expanded', 'false');
+                return;
             }
-        })
-    });
-</script>
-<script>
-    $(document).ready(function () {
-        $("#pdfblock").click(function () {
-            $(".pdfblocks").css("display", "block");
+            apiRchLoadTotals(function () {
+                panel.slideDown(180).attr('aria-hidden', 'false');
+                btn.attr('aria-expanded', 'true');
+            });
+        }
 
-        });
-    });
-</script>
-<script>
-    $(document).ready(function () {
-        $(".rechargefirst span.select2-selection").click(function () {
-            $(".select2-dropdown").addClass('selectcutomere');
-        });
-    });
-</script>
+        function apiRchReloadTable($) {
+            var state = window.apiRchScrollState;
+            if (!state) { return; }
+            state.pageindex = 2;
+            state.noMore = false;
+            state.busy = true;
+            $('#loadingdiv').show();
+            $.post(window.apiRchInfiniteScrollUrl, $.extend({ pageindex: 1 }, apiRchFilterParams()), function (data) {
+                $('#trow').html(data.HTMLString || '');
+                state.noMore = data.NoMoredata;
+                $('#loadingdiv').hide();
+                state.busy = false;
+            });
+        }
 
-<script>
-    $(document).ready(function () {
-        $(".rechargesecond span.select2-selection").click(function () {
-            $(".select2-dropdown").addClass('selectcutomeress');
-        });
-    });
-</script>
+        function apiRchLoadScript(src, done) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = done;
+            s.onerror = done;
+            document.body.appendChild(s);
+        }
 
+        function bootApiRechargeReport() {
+            var $ = window.jQuery;
+            if (!$ || !$.fn || !$.fn.datepicker) {
+                window.setTimeout(bootApiRechargeReport, 50);
+                return;
+            }
 
-<script>
-    $(document).ready(function () {
-        $(".rechargethrees input").click(function () {
-            $(".datepicker").addClass('datepickerrecharge');
-        });
-    });
-</script>
+            function afterPlugins() {
+                $('.saas-api-recharge-report-page .for-select2').each(function () {
+                    var $el = $(this);
+                    if ($.fn.select2 && !$el.hasClass('select2-hidden-accessible')) {
+                        var select2Opts = {
+                            width: '100%',
+                            dropdownParent: $('body'),
+                            containerCssClass: 'vm-ecom-select2',
+                            dropdownCssClass: 'vm-ecom-select2-drop',
+                            minimumResultsForSearch: 0
+                        };
+                        var placeholder = ($el.attr('data-placeholder') || '').trim();
+                        if (placeholder) {
+                            select2Opts.placeholder = placeholder;
+                            select2Opts.allowClear = false;
+                        }
+                        $el.select2(select2Opts);
+                    }
+                });
 
+                if (typeof window.initAdminReportDateForm === 'function') {
+                    window.initAdminReportDateForm('#apiRechargeReportForm');
+                } else {
+                    $('#txt_frm_date, #txt_to_date').datepicker({
+                        format: 'yyyy-mm-dd',
+                        todayHighlight: true,
+                        autoclose: true,
+                        orientation: 'bottom auto',
+                        container: 'body'
+                    });
+                    if ($('#apiRechargeReportForm').attr('data-date-mode') !== 'post') {
+                        $('#txt_frm_date').datepicker('setDate', new Date());
+                        $('#txt_to_date').datepicker('setDate', new Date());
+                    }
+                }
 
+                function pinApiDatepicker(e) {
+                    if (typeof window.repositionAdminDatepickerForMobile === 'function') {
+                        window.repositionAdminDatepickerForMobile(e && e.target ? e.target : this);
+                    }
+                }
+                $(document).off('show.apiRchDp shown.apiRchDp').on('show.apiRchDp shown.apiRchDp', '#txt_frm_date, #txt_to_date', pinApiDatepicker);
+
+                $('#myInput').off('keyup.apiRchSearch').on('keyup.apiRchSearch', apiRchSearch);
+
+                $('#btnExport').off('click.apiRchEx').on('click.apiRchEx', function () {
+                    window.location.href = window.apiRchExcelUrl + '?' + apiRchExportQuery();
+                });
+                $('#btnPDF').off('click.apiRchPdf').on('click.apiRchPdf', function () {
+                    window.open(window.apiRchPdfUrl + '?' + apiRchExportQuery(), '_blank');
+                });
+
+                $('#apiToggleTotalsBtn').off('click.apiRchTot').on('click.apiRchTot', apiRchToggleTotals);
+                $('#apiHideTotalsBtn').off('click.apiRchTotHide').on('click.apiRchTotHide', function () {
+                    $('#apiRechargeTotalsPanel').slideUp(180).attr('aria-hidden', 'true');
+                    $('#apiToggleTotalsBtn').attr('aria-expanded', 'false');
+                });
+
+                window.apiRchScrollState = { pageindex: 2, noMore: false, busy: false };
+                var state = window.apiRchScrollState;
+
+                $(window).off('scroll.apiRchInfinite').on('scroll.apiRchInfinite', function () {
+                    var $table = $('#apiRechargeReport');
+                    if (!$table.length || state.noMore || state.busy) { return; }
+                    if ($(window).scrollTop() <= $table.height() / 4) { return; }
+                    state.busy = true;
+                    $('#loadingdiv').show();
+                    $.post(window.apiRchInfiniteScrollUrl, $.extend({ pageindex: state.pageindex }, apiRchFilterParams()), function (data) {
+                        state.pageindex += 1;
+                        state.noMore = data.NoMoredata;
+                        if (data.HTMLString) {
+                            $('#trow').append(data.HTMLString);
+                        }
+                        $('#loadingdiv').hide();
+                        state.busy = false;
+                    });
+                });
+            }
+
+            if ($.fn.select2) {
+                afterPlugins();
+                return;
+            }
+            apiRchLoadScript(window.apiRchSelect2Url, afterPlugins);
+        }
+
+        if (document.readyState === 'complete') {
+            bootApiRechargeReport();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiRechargeReport);
+        } else {
+            window.setTimeout(bootApiRechargeReport, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        /* Toolbar: breadcrumb left, full filter strip right (DEALER report pattern) */
+        body.saas-admin-ui section.content.saas-api-recharge-report-page {
+            --api-rch-filter-width: 128px;
+            --api-rch-mobile-width: 116px;
+            --api-rch-date-width: 116px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 10px !important;
+            width: 100% !important;
+            overflow-x: auto !important;
+            overflow-y: visible !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-toolbar-one-line .vm-radiant-breadcrumb,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-toolbar-one-line .vm-dmt-breadcrumb {
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            margin: 0 0 0 auto !important;
+            padding: 0 !important;
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 6px !important;
+            overflow-x: auto !important;
+            overflow-y: visible !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters > .vm-opr-field,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters > .vm-dmt-field:not(.vm-api-field--mobile),
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair > .vm-opr-field,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair > .vm-dmt-field:not(.vm-api-field--mobile) {
+            flex: 0 0 var(--api-rch-filter-width) !important;
+            width: var(--api-rch-filter-width) !important;
+            min-width: var(--api-rch-filter-width) !important;
+            max-width: var(--api-rch-filter-width) !important;
+            margin: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-field--mobile {
+            flex: 0 0 var(--api-rch-mobile-width) !important;
+            width: var(--api-rch-mobile-width) !important;
+            min-width: var(--api-rch-mobile-width) !important;
+            max-width: var(--api-rch-mobile-width) !important;
+            margin: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            margin-left: 0 !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .vm-dmt-field--date {
+            flex: 0 0 var(--api-rch-date-width) !important;
+            width: var(--api-rch-date-width) !important;
+            min-width: var(--api-rch-date-width) !important;
+            max-width: var(--api-rch-date-width) !important;
+            margin: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line > .vm-opr-field,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line > .vm-dmt-field,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-opr-field,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-dmt-field {
+            flex: 0 0 var(--api-rch-filter-width) !important;
+            min-width: var(--api-rch-filter-width) !important;
+            max-width: var(--api-rch-filter-width) !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line > .vm-api-field--mobile {
+            flex: 0 0 var(--api-rch-mobile-width) !important;
+            min-width: var(--api-rch-mobile-width) !important;
+            max-width: var(--api-rch-mobile-width) !important;
+        }
+
+        /* Desktop: status + operator behave as two siblings in the toolbar flex row */
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair {
+            display: contents !important;
+        }
+
+        /* Plain text input — override DMT .form-control select chevron on #txtmob */
+        body.saas-admin-ui section.content.saas-api-recharge-report-page.saas-dmt-report-page .vm-dmt-filter-row input#txtmob.form-control.vm-rch-mobile-input,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters input#txtmob.form-control.vm-rch-mobile-input {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            line-height: 1.35 !important;
+            color: #334155 !important;
+            background: #f8fafc !important;
+            background-image: none !important;
+            background-repeat: no-repeat !important;
+            border: 1px solid #dbe4f0 !important;
+            border-radius: 9px !important;
+            padding: 0 12px !important;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            cursor: text !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page input#txtmob.form-control.vm-rch-mobile-input:hover,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page input#txtmob.form-control.vm-rch-mobile-input:focus {
+            background-image: none !important;
+            background-color: #fff !important;
+            border-color: #6366f1 !important;
+            outline: none !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page input#txtmob.form-control.vm-rch-mobile-input::placeholder {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #94a3b8 !important;
+            opacity: 1 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-status-sub {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-dispute-sure {
+            margin-left: 4px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-scroll-loader {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            z-index: 1200;
+        }
+
+        body.saas-admin-ui section.content.saas-sell-recharge-report-page.saas-api-recharge-report-page .vm-radiant-inline-filters .form-control,
+        body.saas-admin-ui section.content.saas-sell-recharge-report-page.saas-api-recharge-report-page .vm-sell-rch-table-search input.vm-sell-rch-search-input {
+            font-size: 15px !important;
+            font-weight: 600 !important;
+        }
+
+        /* Table header: normal compact size (operator-report + page override were too large) */
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table {
+            font-size: 13px !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            line-height: 1.25 !important;
+            letter-spacing: 0.03em !important;
+            text-transform: uppercase !important;
+            white-space: nowrap !important;
+            padding: 10px 8px !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table tbody td {
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+            vertical-align: middle !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table thead th:first-child,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table tbody td:first-child {
+            width: auto !important;
+            min-width: 108px !important;
+            max-width: none !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table thead th:last-child,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table tbody td:last-child {
+            min-width: 72px !important;
+            width: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
+
+        /* —— Tablet & mobile (DEALER recharge report pattern) —— */
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-recharge-report-page {
+                --api-rch-filter-width: 100%;
+                --api-rch-mobile-width: 100%;
+                --api-rch-date-width: calc(50% - 4px);
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters > .vm-dmt-field:not(.vm-api-field--mobile),
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair > .vm-dmt-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-dmt-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-field--mobile,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line > .vm-api-field--mobile {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-field--status,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-field--operator {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-page-shell {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-main-card,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-table-panel {
+                max-width: 100% !important;
+                min-width: 0 !important;
+                overflow: visible !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+                overflow-x: visible !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-toolbar-one-line .vm-radiant-breadcrumb,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-toolbar-one-line .vm-dmt-breadcrumb {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                border-right: none !important;
+                padding-right: 0 !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                justify-content: flex-start !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+                overflow: visible !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                column-gap: 0 !important;
+                row-gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 1 1 100% !important;
+                align-items: stretch !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair > .vm-dmt-field {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                flex: 1 1 100% !important;
+                margin: 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters > .vm-rch-field--full,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters > .vm-api-field--mobile.vm-rch-field--full {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line > .vm-rch-field--full,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-filter-row--one-line > .vm-api-rch-filter-pair {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .select2-container,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-api-rch-filter-pair .select2-container {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .select2-selection--single,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .select2-selection--single {
+                height: 36px !important;
+                min-height: 36px !important;
+                max-height: 36px !important;
+                font-size: 13px !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .select2-selection__rendered,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-api-rch-filter-pair .select2-selection__rendered {
+                line-height: 34px !important;
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                padding-left: 6px !important;
+                padding-right: 20px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                white-space: nowrap !important;
+                display: block !important;
+                box-sizing: border-box !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .select2-selection__placeholder {
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                color: #64748b !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .select2-selection__arrow,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-api-rch-filter-pair .select2-selection__arrow {
+                height: 34px !important;
+                right: 2px !important;
+                width: 16px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .select2-selection--single {
+                background-image: none !important;
+                padding-right: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-field--operator .select2-container--default .select2-selection--single .select2-selection__rendered {
+                padding-right: 18px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair select.for-select2,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .vm-opr-select,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-api-rch-filter-pair .vm-dmt-select {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page.saas-dmt-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page.saas-dmt-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-dmt-field {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+                margin: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .vm-dmt-field--date {
+                flex: 1 1 calc(50% - 4px) !important;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: calc(50% - 4px) !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .vm-opr-toolbar-search,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-radiant-search-btn {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 36px !important;
+                min-height: 36px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                padding: 10px 12px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-table-panel__right {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-sell-rch-table-search,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-sell-rch-table-search input.vm-sell-rch-search-input {
+                width: 100% !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-table-actions.saas-acc-export-group {
+                display: inline-flex !important;
+                flex: 0 0 auto !important;
+                flex-wrap: nowrap !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                width: auto !important;
+                max-width: 100% !important;
+                margin-left: auto !important;
+                gap: 6px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-table-actions .saas-acc-btn {
+                flex: 0 0 auto !important;
+                width: auto !important;
+                min-width: 0 !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                padding: 0 12px !important;
+                font-size: 13px !important;
+                white-space: nowrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-table-actions .vm-opr-icon-btn,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-table-actions .vm-dmt-totals-btn {
+                flex: 0 0 36px !important;
+                width: 36px !important;
+                height: 36px !important;
+                min-width: 36px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-table-wrap,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .table-responsive.vm-opr-table-scroll {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: visible !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 1020px !important;
+                max-width: none !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table thead th:first-child,
+            body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport.vm-opr-data-table tbody td:first-child {
+                min-width: 100px !important;
+            }
+        }
+
+        @@media (max-width: 767.98px) {
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-page-shell {
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-input {
+                font-size: 13px !important;
+                height: 36px !important;
+                padding-left: 32px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-table-panel__title span {
+                font-size: 14px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-totals-panel.vm-dmt-totals-panel {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
+        }
+
+        /* +1px on text from shared report CSS (breadcrumb, filters, buttons, totals) */
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-breadcrumb,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-breadcrumb,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .saas-acc-breadcrumb,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-breadcrumb a,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-breadcrumb a {
+            font-size: 14px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-table-panel__title,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-table-panel__title span {
+            font-size: 14px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .saas-acc-dp-input,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-dmt-select,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .select2-container--default .select2-selection--single .select2-selection__rendered,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .select2-container--default .select2-selection--single .select2-selection__placeholder,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-opr-toolbar-search,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-radiant-search-btn,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-radiant-inline-filters .vm-opr-toolbar-search span,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-table-actions .saas-acc-btn,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-table-actions .saas-acc-btn span {
+            font-size: 13px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-totals-head__title,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-dmt-totals-head__title span,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-total-card__label,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page .vm-opr-total-card__value {
+            font-size: 14px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport .vm-radiant-status-text,
+        body.saas-admin-ui section.content.saas-api-recharge-report-page #apiRechargeReport .vm-opr-table-empty span {
+            font-size: 14px !important;
+        }
+    </style>
+}

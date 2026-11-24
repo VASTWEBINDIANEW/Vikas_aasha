@@ -146,7 +146,7 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
                     }
                 }
             }
-            return PartialView("_PASSCODEOTP");
+            return View("PassCodeVeryFY");
         }
         public ActionResult CHECKPASSCODEPASSWORD(string Passscodes)
         {
@@ -5153,9 +5153,12 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
         #endregion
         // start Retailer Recharge 
         [HttpPost]
-        public ActionResult Recharge(string OperatorName, string OptCode, string mobileno, string Amount, string optional1, string optional2, string optional3, string optional4, string comm, string BillRefId, string servicefee, string billduedate = null, string circle = null, string Rechargepin = null)
+        public ActionResult Recharge(string OperatorName, string OptCode, string mobileno, string Amount, string optional1, string optional2, string optional3, string optional4, string comm, string BillRefId, string servicefee, string billduedate = null, string circle = null, string Rechargepin = null, string CustomerName = null)
         {
             string userid = User.Identity.GetUserId();
+
+            string custName = string.IsNullOrWhiteSpace(CustomerName) ? null : CustomerName.Trim();
+            if (custName != null && custName.Length > 200) custName = custName.Substring(0, 200);
 
 
             // 🔴 STEP 1: CHECK ADMIN PIN STATUS
@@ -5660,6 +5663,27 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
                                 {
                                     result = db.Recharge_retailer(userid, mobileno, OptCode, amount, "ONLINE", optional1, optional2, optional3, localrch, Ipaddress, macaddress, "", servicefee_user, OrderId, billduedate, false, output).Single().msg.ToString();
                                     //else if()
+
+                                    // Customer name save (saari branches ke liye ek hi jagah)
+                                    if (!string.IsNullOrWhiteSpace(CustomerName) &&
+                                        (result.ToUpper() == "OKK" || result.ToUpper().StartsWith("AOK")))
+                                    {
+                                        try
+                                        {
+                                            string custName2 = CustomerName.Trim();
+                                            if (custName2.Length > 200) custName2 = custName2.Substring(0, 200);
+                                            int lastRchId = db.Recharge_info.Where(aa => aa.Rch_from == userid)
+                                                              .OrderByDescending(aa => aa.idno).Select(c => c.idno).FirstOrDefault();
+                                            var rchName = db.Recharge_info.Where(x => x.idno == lastRchId).FirstOrDefault();
+                                            if (rchName != null)
+                                            {
+                                                rchName.CustomerName = custName2;
+                                                db.SaveChanges();
+                                            }
+                                        }
+                                        catch { }
+                                    }
+
                                     try
                                     {
                                         var retailerdetails = db.Retailer_Details.Where(aa => aa.RetailerId == userid).SingleOrDefault();
@@ -5751,6 +5775,7 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
                                         if (rchinforsss != null)
                                         {
                                             rchinforsss.BillDueDate = billduedate;
+                                            rchinforsss.CustomerName = custName;
                                             rchinforsss.Circle = circle;
                                             db.SaveChanges();
                                         }
@@ -5774,6 +5799,7 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
                                             rchinforsss.InternetTYPE = null;
                                             rchinforsss.Address = address;
                                             rchinforsss.BillDueDate = billduedate;
+                                            rchinforsss.CustomerName = custName;
                                             rchinforsss.Circle = circle;
                                             db.SaveChanges();
                                         }
@@ -5980,6 +6006,7 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
                                             rchinforsss.InternetTYPE = null;
                                             rchinforsss.Address = address;
                                             rchinforsss.BillDueDate = billduedate;
+                                            rchinforsss.CustomerName = custName;
                                             rchinforsss.Circle = circle;
                                             db.SaveChanges();
                                         }
@@ -8143,6 +8170,7 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
                 }
             }
         }
+
         public ActionResult payucall(string OrderId, decimal Amount)
         {
             var userid = User.Identity.GetUserId();
@@ -13698,6 +13726,18 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
             var retailerid = "";
             var ch = db.pdf_creator_recharge(Idno).ToList();
             retailerid = ch.First().Rch_from;
+            // Customer name (Recharge_info me, na mile to Recharge_info_old me)
+            string pdfCustName = null;
+            int rchIdInt;
+            if (int.TryParse(Idno, out rchIdInt))
+            {
+                pdfCustName = db.Recharge_info.Where(x => x.idno == rchIdInt).Select(x => x.CustomerName).FirstOrDefault();
+                if (string.IsNullOrEmpty(pdfCustName))
+                {
+                    pdfCustName = db.Recharge_info_old.Where(x => x.idno == rchIdInt).Select(x => x.CustomerName).FirstOrDefault();
+                }
+            }
+            ViewData["customername"] = pdfCustName;
             ViewData["consumerno"] = ch.First().Mobile;
             var operatorcode = ch.First().optcode;
             var operatortype = db.Operator_Code.Where(a => a.new_opt_code == operatorcode).Single().operator_Name;

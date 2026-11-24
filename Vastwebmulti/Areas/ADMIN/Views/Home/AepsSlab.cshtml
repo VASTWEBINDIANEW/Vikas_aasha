@@ -20,7 +20,7 @@
 
 <link href="~/MainFrontDesign/css/admin-prepaid-slab-mobile.css?v=8" rel="stylesheet" />
 
-<link href="~/MainFrontDesign/css/admin-dmt2-slab-modern.css?v=14" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-dmt2-slab-modern.css?v=15" rel="stylesheet" />
 
 <link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
 
@@ -257,7 +257,7 @@
 
                                 <div class="vm-pg-slab-tabs all-slab-header all-slab-header-second slab-btn-second">
 
-                                    <a href="@Url.Action("AepsSlab", "Home")" id="Comm" class="vm-pg-slab-tab vm-pg-slab-tab--active" aria-selected="true">
+                                    <a href="@Url.Action("AepsSlab", "Home")" id="Comm" class="vm-pg-slab-tab vm-pg-slab-tab--active" aria-selected="true" onclick="FormId='EditFormComm';roleshow='';">
 
                                         <span class="vm-pg-slab-tab__icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
 
@@ -451,11 +451,39 @@
 
 
 
+    function disableHiddenAepsSlabInputs() {
+
+        $('#tbodyshow, #tbodyedit, #tbodyeditAll').each(function () {
+
+            var $body = $(this);
+
+            var isHidden = $body.hasClass('vm-pg-slab-tbody--hidden') || $body.is(':hidden');
+
+            $body.find(':input').prop('disabled', isHidden);
+
+        });
+
+    }
+
+
+
+    function syncAepsSlabFormFields() {
+
+        disableHiddenAepsSlabInputs();
+
+        $('#ddlUserId, #ddldealer, #ddlUserIdrem, #role').prop('disabled', false);
+
+    }
+
+
+
     function resetSlabViewMode() {
 
         $('#tbodyshow').removeClass('vm-pg-slab-tbody--hidden').addClass('vm-pg-slab-tbody--view');
 
         $('#tbodyedit, #tbodyeditAll').addClass('vm-pg-slab-tbody--hidden').removeClass('vm-pg-slab-tbody--edit');
+
+        disableHiddenAepsSlabInputs();
 
         resetSlabSaveButtons();
 
@@ -471,11 +499,25 @@
 
 
 
+        if (!$('#tbodyeditAll').length && $('#tbodyedit').length) {
+
+            $('#tbodyedit').removeClass('vm-pg-slab-tbody--hidden').addClass('vm-pg-slab-tbody--edit');
+
+            disableHiddenAepsSlabInputs();
+
+            $('#btnEdit').hide().addClass('is-hidden');
+
+            return;
+
+        }
+
+
+
         var ddlVal = $('#ddlUserId').val();
 
-        var ddlrem = $('#ddlUserIdrem').length ? $('#ddlUserIdrem').val() : null;
+        var ddldlm = $('#ddldealer').length ? $('#ddldealer').val() : null;
 
-        var rol = $('#role').val();
+        var ddlrem = $('#ddlUserIdrem').length ? $('#ddlUserIdrem').val() : null;
 
         var useEditAll = false;
 
@@ -483,17 +525,43 @@
 
         if ($('#tbodyeditAll').length) {
 
-            if (ddlVal === '' || ddlVal === null) {
+            if (roleshow === 'Retailer') {
 
-                useEditAll = true;
+                if ((!ddldlm || ddldlm === '') && (!ddlrem || ddlrem === '')) {
 
-            } else if (ddlVal !== '' && ddlrem === '' && rol === 'Retailer') {
+                    useEditAll = true;
 
-                useEditAll = true;
+                } else {
 
-            } else if (ddlVal !== null && ddlVal !== '') {
+                    useEditAll = false;
 
-                useEditAll = false;
+                }
+
+            } else {
+
+                if (ddlVal === '' || ddlVal === null) {
+
+                    useEditAll = true;
+
+                }
+
+                if (ddlrem !== null && ddlrem === '') {
+
+                    useEditAll = true;
+
+                }
+
+                if (ddlrem !== null && ddlrem !== '') {
+
+                    useEditAll = false;
+
+                }
+
+                if (ddlVal !== null && ddlVal !== '') {
+
+                    useEditAll = false;
+
+                }
 
             }
 
@@ -512,6 +580,8 @@
         }
 
 
+
+        disableHiddenAepsSlabInputs();
 
         $('#btnEdit').hide().addClass('is-hidden');
 
@@ -667,7 +737,21 @@
 
     function funcSave() {
 
-        $("#" + FormId + "").submit();
+        syncAepsSlabFormFields();
+
+        var $form = FormId ? $('#' + FormId) : $();
+
+        if (!$form.length) {
+
+            $form = $('#divEditFormComm form').first();
+
+        }
+
+        if ($form.length) {
+
+            $form.submit();
+
+        }
 
     }
 
@@ -824,6 +908,14 @@
         resetSlabViewMode();
 
         setSlabTabActive('#Comm');
+
+
+
+        $(document).on('submit', '#divEditFormComm form', function () {
+
+            syncAepsSlabFormFields();
+
+        });
 
     });
 

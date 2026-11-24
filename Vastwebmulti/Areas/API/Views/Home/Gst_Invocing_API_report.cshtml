@@ -1,175 +1,460 @@
 ﻿@model IEnumerable<Vastwebmulti.Models.GST_Monthly_API_Result>
-@using Vastwebmulti.Models;
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "Gst_Invocing_API_report";
+    ViewBag.Title = "GST Invoice Report";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
 
-    VastwebmultiEntities DB1 = new VastwebmultiEntities();
-    var usernname = DB1.Usernicknames.Where(aa => aa.Role == "Api").ToList();
-    var favimage = "";
-    if (usernname.Count() > 0)
+    var reports = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.GST_Monthly_API_Result>();
+    var rowCount = reports.Count;
+    decimal totalGst = 0m;
+    foreach (var r in reports)
     {
-        if (usernname.SingleOrDefault().Role == "Api")
+        if (r.total.HasValue) { totalGst += r.total.Value; }
+    }
+
+    var monthLabel = (ViewBag.OldMonth ?? "").ToString();
+    if (string.IsNullOrWhiteSpace(monthLabel))
+    {
+        monthLabel = DateTime.Today.AddMonths(-1).ToString("MMMM");
+    }
+
+    string nickLabel = "";
+    try
+    {
+        using (var dbNick = new Vastwebmulti.Models.VastwebmultiEntities())
         {
-            favimage = usernname.SingleOrDefault().NickName;
-
-
+            var apiNick = dbNick.Usernicknames.FirstOrDefault(aa => aa.Role == "Api");
+            if (apiNick != null && !string.IsNullOrWhiteSpace(apiNick.NickName))
+            {
+                nickLabel = apiNick.NickName.Trim();
+            }
         }
     }
+    catch { }
 }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-<style>
-    .table.dataTable thead th, table.dataTable thead td {
-        padding: 8px 4px 6px 4px;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-gst-report-page">
 
-    .table.dataTable tbody th, table.dataTable tbody td {
-        padding: 8px 4px 6px 4px;
-    }
+    <div class="container-fluid vm-opr-page-shell">
 
-    .dropdown-menu {
-        margin-top: 81px !important;
-    }
+        <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
+            <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-    table.dataTable tbody th, table.dataTable tbody td {
-        padding: 8px 4px;
-    }
+                <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                    <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                    <li>Reports</li>
+                    <li>GST Invoice</li>
+                </ol>
 
-    .bootstrap-select.btn-group:not(.input-group-btn), .bootstrap-select.btn-group[class*="col-"] {
-        height: 20px;
-    }
-
-    .rechargepdfexal {
-        width: 100%;
-        text-align: right;
-    }
-
-    @@media only screen and (max-width:480px) {
-        .api-gst .col-md-8 {
-            padding-left: 0px;
-        }
-
-        .api-gst .col-md-2 {
-            width: 50%;
-            float: left;
-            padding: 0px;
-            padding-right: 15px;
-        }
-
-        .api-gst-table {
-            padding-left: 0px;
-        }
-    }
-</style>
-
-<section class="content">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="margin-top:0px;">
-                <div class="card" style="margin-bottom:10px;">
-                    <div class="row api-gst">
-                        <div class="col-md-8">
-                            <p style="font-size:20px;margin-top:2px;color:#555;font-weight:600;">@favimage GST Invoice Report</p>
-                        </div>
-
-
-                        <div class="col-md-2">
-                            <p style="font-size:20px;color: var(--main-bg-lcolor);border: 1px solid var(--main-bg-lcolor);width: auto;margin: 0px;text-align: center;background: #eeebeb;padding: 1px;">Month&nbsp;-&nbsp;<span>@ViewBag.OldMonth</span></p>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="rechargepdfexal" style="float:right;">
-                                <span><img src="~/ashok-images/pdf.png"><input type="button" id="btnPDF" value="PDF" style="border:0px;background:transparent"></span>
-                                <span>
-                                    <img src="~/ashok-images/xls.png"><input type="button" id="btnExport" value="Export" style="border:0px;background:transparent;">
-                                </span>
-                            </div>
-                        </div>
-
-                    </div>
-
+                <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-radiant-inline-filters vm-api-gst-toolbar-meta">
+                    <span class="vm-gstinv-month-badge" title="Billing month">
+                        <i class="fa fa-calendar" aria-hidden="true"></i> Month — @monthLabel
+                    </span>
+                    @if (!string.IsNullOrEmpty(nickLabel))
+                    {
+                        <span class="vm-api-gst-nick-badge" title="API nickname">@nickLabel</span>
+                    }
+                    <span class="vm-radiant-record-badge" title="Total records">Records: <strong>@rowCount</strong></span>
                 </div>
+
             </div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 api-gst-table">
-                <div class="card">
+        </div>
 
-                    <div>
-                        <div class="table-responsive" style="position:inherit;">
-                            <table class="table table-bordered table-striped table-hover " style="width:100%; font-size:12px;">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>Sr.No</th>
-                                        <th>Email&nbsp;ID</th>
-                                        <th>Name</th>
-                                        <th>Frim&nbsp;Name</th>
-                                        <th>Account Transfer&nbsp;Comm</th>
-                                        <th>Account Transfer&nbsp;GST</th>
-                                        <th>RCH&nbsp;Comm</th>
-                                        <th>RCH&nbsp;GST</th>
-                                        <th>Total GST</th>
-                                        <th>Print</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @{
-                                        var i = 1;
-                                    }
-
-                                    @foreach (var item in Model)
-                                    {
-                                        <tr>
-                                            <td>@i</td>
-                                            <td><p style="font-size:12px;">@item.emailid</p></td>
-                                            <td><p style="font-size:12px;">@item.username</p></td>
-                                            <td><p style="font-size:12px;">@item.farmname</p></td>
-                                            <td><p style="font-size:12px;">@item.dmtcomm</p></td>
-                                            <td><p style="font-size:12px;">@String.Format("{0:0.0#}", item.dmtgst)</p></td>
-                                            <td><p style="font-size:12px;">@item.rchcomm</p></td>
-                                            <td><p style="font-size:12px;">@item.rchgst</p></td>
-                                            <td><p style="font-size:12px;">@item.total</p></td>
-                                            <td><a href="@Url.Action("GST_Invocing_Report_Pdf","Home")" style="font-size:14px;color:blue;font-weight:500;" target="_blank">Print</a></td>
-                                        </tr>
-                                        i++;
-                                    }
-
-                                </tbody>
-
-                            </table>
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+                        <span>GST invoice report</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <span class="vm-radiant-inline-total vm-api-gst-inline-total" title="Total GST">
+                            Total GST: <strong>&#8377; @totalGst.ToString("N2")</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
                         </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Download PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiGstInvoiceReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Sr.&nbsp;No</th>
+                                    <th>Email&nbsp;ID</th>
+                                    <th>Name</th>
+                                    <th>Firm&nbsp;Name</th>
+                                    <th>A/C&nbsp;Transfer&nbsp;Comm</th>
+                                    <th>A/C&nbsp;Transfer&nbsp;GST</th>
+                                    <th>RCH&nbsp;Comm</th>
+                                    <th>RCH&nbsp;GST</th>
+                                    <th>Total&nbsp;GST</th>
+                                    <th class="noExl">Print</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiGstRows">
+                                @Html.Partial("_ApiGstInvoiceRows", reports)
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </section>
-<!-- Jquery Core Js -->
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-<!-- Demo Js -->
 
-<script src="~/AdminDesign/plugins/jquery-datatable/jquery.dataTables.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/skin/bootstrap/js/dataTables.bootstrap.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/dataTables.buttons.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.flash.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/jszip.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/pdfmake.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/vfs_fonts.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.html5.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.print.min.js"></script>
-<script src="~/AdminDesign/js/pages/tables/jquery-datatable.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>
-<script src="~/Swalalert/sweetalert-dev.js">
-</script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+@section PostVmScripts {
+    <script>
+        window.apiGstExcelUrl = '@Url.Action("ExcelGst_Invocing_API_report", "Home")';
+        window.apiGstPdfUrl = '@Url.Action("GST_Invocing_Report_Pdf", "Home")';
 
+        function apiGstSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiGstInvoiceReport tbody tr').each(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) {
+                    $(this).toggle(q.length === 0);
+                    return;
+                }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
+        }
 
+        function bootApiGstReport() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiGstReport, 50);
+                return;
+            }
 
-<script>
-    $("#btnExport").click(function () {
+            $('#myInput').on('keyup', apiGstSearch);
 
-        var url = @Url.Action("ExcelGst_Invocing_API_report", "Home");
-        location.href = url;
-});
-</script>
+            $('#btnExport').on('click', function () {
+                window.location.href = window.apiGstExcelUrl;
+            });
+
+            $('#btnPDF').on('click', function () {
+                window.open(window.apiGstPdfUrl, '_blank');
+            });
+        }
+
+        if (document.readyState === 'complete') {
+            bootApiGstReport();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiGstReport);
+        } else {
+            window.setTimeout(bootApiGstReport, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-gst-report-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-gstinv-month-badge {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #eff6ff !important;
+            border: 1px solid #bfdbfe !important;
+            color: #1d4ed8 !important;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-api-gst-nick-badge {
+            display: inline-flex !important;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-api-gst-toolbar-meta {
+            flex: 1 1 auto !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-radiant-record-badge,
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-api-gst-inline-total {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            color: #475569 !important;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-gstinv-print-btn {
+            width: 32px !important;
+            height: 32px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 8px !important;
+            border: 1px solid #bfdbfe !important;
+            background: #eff6ff !important;
+            color: #1d4ed8 !important;
+            text-decoration: none !important;
+            transition: all .15s ease !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-gstinv-print-btn:hover {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+            color: #fff !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 1040px !important;
+            max-width: none !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            line-height: 1.25 !important;
+            letter-spacing: 0.03em !important;
+            text-transform: uppercase !important;
+            white-space: nowrap !important;
+            padding: 10px 8px !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table tbody td {
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+            vertical-align: middle !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table tbody td.vm-gstinv-sr {
+            min-width: 56px !important;
+            width: auto !important;
+            max-width: none !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table tbody td.vm-gstinv-text {
+            min-width: 110px !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table thead th:nth-child(n+5):nth-child(-n+9),
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table tbody td.vm-gstinv-num {
+            min-width: 88px !important;
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table tbody td.vm-gstinv-total-cell {
+            font-weight: 800 !important;
+            color: #0f172a !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table thead th:nth-child(10),
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table tbody td.vm-gstinv-action-cell {
+            min-width: 56px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-gst-report-page {
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-page-shell {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-main-card,
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-table-panel,
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-toolbar-unified,
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-radiant-toolbar-shell {
+                max-width: 100% !important;
+                min-width: 0 !important;
+                overflow: visible !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+                align-items: stretch !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-radiant-toolbar-one-line .vm-radiant-breadcrumb,
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-radiant-toolbar-one-line .vm-dmt-breadcrumb {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                border-right: none !important;
+                padding-right: 0 !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-api-gst-toolbar-meta.vm-radiant-inline-filters {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                justify-content: flex-start !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                padding: 10px 12px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-dmt-table-panel__right {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 8px !important;
+                width: 100% !important;
+                margin-left: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-api-gst-inline-total {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-sell-rch-table-search,
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-sell-rch-table-search input.vm-sell-rch-search-input {
+                width: 100% !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-dmt-table-actions.saas-acc-export-group {
+                display: inline-flex !important;
+                flex-wrap: nowrap !important;
+                margin-left: auto !important;
+                gap: 6px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-dmt-table-actions .saas-acc-btn {
+                height: 36px !important;
+                min-height: 36px !important;
+                padding: 0 12px !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-table-wrap,
+            body.saas-admin-ui section.content.saas-api-gst-report-page .table-responsive.vm-opr-table-scroll {
+                display: block !important;
+                width: 100% !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page #apiGstInvoiceReport.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 980px !important;
+            }
+        }
+
+        @@media (max-width: 767.98px) {
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-page-shell {
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-gst-report-page .vm-opr-table-panel__title span {
+                font-size: 14px !important;
+            }
+        }
+    </style>
+}

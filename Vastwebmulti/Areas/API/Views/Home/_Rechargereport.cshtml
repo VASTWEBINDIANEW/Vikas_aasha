@@ -1,126 +1,95 @@
 ﻿@model List<Vastwebmulti.Models.Sp_Recharge_info_LazyLoad_Result>
+@using System.Linq
 @{
     Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.Sp_Recharge_info_LazyLoad_Result>();
 }
-@if (Model != null && Model.Count() > 0)
+
+@if (items.Any())
 {
-    foreach (var item in Model)
+    foreach (var item in items)
     {
-        var sts = item.Rstaus;
-        var img = "";
-        var style = "";
-        var color = "";
-        var pendingColor = "";
-        var ststaks = "";
+        var statusRaw = item.Rstaus ?? "";
+        var statusTone = "pending";
+        var statusFa = "fa-clock-o";
+        var debitCredit = "—";
 
-        if (item.Rstaus.ToUpper().Contains("REQ"))
+        if (statusRaw.ToUpper().Contains("SUCCESS") || statusRaw.ToUpper().Contains("MANUAL SUCCESS"))
         {
-            ststaks = "Debit";
-            sts = "Pending";
-            color = "#FF9800";
-            img = "../../ashok-images/clkk.png";
-            style = "height:20px;width:20px;margin-right:3px;float:left;background-color:none;font-size:0px !important;";
-            pendingColor = "#fff8d1";
+            statusTone = "success";
+            statusFa = "fa-check";
+            debitCredit = "Debit";
         }
-        if (item.Rstaus.ToUpper().Contains("SUCCESS"))
+        else if (statusRaw.ToUpper().Contains("FAILED"))
         {
-            ststaks = "Debit";
-            color = "green";
-            img = "../../ashok-images/correct.svg";
-            style = "height:20px;width:20px;margin-right:3px;float:left;background-color:none;font-size:0px !important;";
+            statusTone = "failed";
+            statusFa = "fa-times";
+            debitCredit = "Debit";
         }
-        if (item.Rstaus.ToUpper().Contains("RESEND"))
+        else if (statusRaw.ToUpper().Contains("REFUND"))
         {
-            color = "#673AB7";
-            img = "../../ashok-images/undo.svg";
-            style = "height:20px;width:20px;margin-right:3px;float:left;background-color:none;font-size:0px !important;";
+            statusTone = "failed";
+            statusFa = "fa-undo";
+            debitCredit = "Credit";
         }
-        if (item.Rstaus.ToUpper().Contains("REFUND"))
+        else if (statusRaw.ToUpper().Contains("RESEND"))
         {
-            ststaks = "Credit";
-            color = "#673AB7";
-            img = "../../ashok-images/undo.svg";
-            style = "height:20px;width:20px;margin-right:3px;float:left;background-color:none;font-size:0px !important;";
+            statusTone = "pending";
+            statusFa = "fa-refresh";
         }
-        if (item.Rstaus.ToUpper().Contains("FAILED"))
+        else if (statusRaw.ToUpper().Contains("REQ"))
         {
-            ststaks = "Debit";
-            color = "red";
-            img = "../../ashok-images/closes.svg";
-            style = "height:20px;width:20px;margin-right:3px;float:left;background-color:none;font-size:0px !important;";
+            statusTone = "pending";
+            statusFa = "fa-clock-o";
+            debitCredit = "Debit";
         }
 
-
-<tr style="background-color:@pendingColor">
-    <td>
-
-        @if (item.Rstaus.ToUpper().Contains("REFUND"))
+        var category = item.Operator_type ?? "—";
+        var statusLabel = statusRaw;
+        if (statusRaw.ToUpper().Contains("REQ"))
         {
-            var stttt = "";
-            string[] splitR = item.Rstaus.Split('(');
-            var stss = splitR[0];
-
-            var inputt = splitR[1].Replace(")", "");
-
-            var resultID = System.Text.RegularExpressions.Regex.Match(splitR[1].Replace(")", ""), @"(.{3})\s*$");
-
-            stttt = "**" + resultID;
-
-
-            <img style="@style background-color:@color;" src=@img /><span style="font-size:13px;">@stttt</span>
-        }
-        else
-        {
-            <img style="@style background-color:@color;" src=@img /><span style="font-size:0px;">@sts</span>@item.Operator_type
+            statusLabel = "Pending";
         }
 
+        var rchTime = item.Rch_time.HasValue ? item.Rch_time.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+        var respTime = item.Resp_time.HasValue ? item.Resp_time.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
 
-
-    </td>
-    <td>@item.Mobile</td>
-    <td> @item.operator_Name</td>
-
-    @*<td>@item.Operator_type</td>*@
-
-    <td>@item.amount</td>
-    <td>@ststaks</td>
-    <td>@item.income</td>
-    <td>@item.Remain</td>
-    @*<td>@item.rch_type</td>*@
-
-    @*<td>@item.OPt_id</td>*@
-
-    <td>@item.Rch_time</td>
-    <td>@item.Resp_time</td>
-    <td>@item.OPt_id</td>
-    <td>@item.refid</td>
-    <td class="noExl noExlss">
-
-        @if ((item.Rstaus.ToUpper().Contains("SUCCESS") || item.Rstaus.ToUpper() == "MANUAL SUCCESS") && item.sts == null)
-        {
-            <button id="disp-@item.idno" type="button" style="background-color:transparent; border:none;" title="dispute" onclick="confirm('@item.idno')">
-                <i class="material-icons">gavel</i>
-            </button>
-            <button id="confirm-@item.idno" class="sure-newadd" type="button" style="background-color:transparent; border:none;display:none" title="ARE YOU SURE" onclick="disputedata('@item.idno')">
-                <i class="material-icons" style="display:none;">check</i>Sure&nbsp;?
-            </button>
-            @*<button class="displaynoneadd" id="close-@item.idno" type="button" style="background-color:transparent;border:none;display:none" title="CANCEL" onclick="cancel('@item.idno')">
-                    <i class="material-icons">close</i>
-                </button>*@
-        }
-
-
-    </td>
-
-</tr>
+        <tr class="vm-dmt-row vm-dmt-row--@statusTone" data-status="@statusRaw">
+            <td class="vm-radiant-status-cell">
+                <span class="vm-dmt-status vm-dmt-status--@statusTone" title="@statusRaw">
+                    <i class="fa @statusFa" aria-hidden="true"></i>
+                </span>
+                <span class="vm-radiant-status-text">@category</span>
+                <span class="vm-api-rch-status-sub" title="@statusLabel">@statusLabel</span>
+            </td>
+            <td>@(string.IsNullOrWhiteSpace(item.Mobile) ? "—" : item.Mobile)</td>
+            <td>@(string.IsNullOrWhiteSpace(item.operator_Name) ? "—" : item.operator_Name)</td>
+            <td class="vm-dmt-amt-cell">@(item.amount.HasValue ? item.amount.Value.ToString("N2") : "—")</td>
+            <td>@debitCredit</td>
+            <td class="vm-dmt-amt-cell">@(item.income.HasValue ? item.income.Value.ToString("N2") : "—")</td>
+            <td class="vm-dmt-amt-cell">@(item.Remain.HasValue ? item.Remain.Value.ToString("N2") : "—")</td>
+            <td>@rchTime</td>
+            <td>@respTime</td>
+            <td>@(string.IsNullOrWhiteSpace(item.OPt_id) ? "—" : item.OPt_id)</td>
+            <td>@(string.IsNullOrWhiteSpace(item.refid) ? "—" : item.refid)</td>
+            <td class="vm-dmt-action-cell vm-api-rch-actions noExl noExlss">
+                @if ((statusRaw.ToUpper().Contains("SUCCESS") || statusRaw.ToUpper() == "MANUAL SUCCESS") && item.sts == null)
+                {
+                    <button type="button" id="disp-@item.idno" class="vm-opr-icon-btn vm-api-dispute-btn" title="Dispute" onclick="apiDisputeConfirm('@item.idno')">
+                        <i class="fas fa-gavel" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="confirm-@item.idno" class="vm-sell-rch-upd-btn vm-sell-rch-upd-btn--failed vm-api-dispute-sure" style="display:none;" title="Are you sure?" onclick="apiDisputeSubmit('@item.idno')">Sure?</button>
+                }
+            </td>
+        </tr>
     }
 }
-
 else
 {
-    <tr>
-        <td colspan="13"><h2 style="text-align:center;">Data Not Found</h2></td>
-
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="12" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fas fa-bolt" aria-hidden="true"></i>
+            <span>Recharge report not found.</span>
+        </td>
     </tr>
-
 }

@@ -6242,7 +6242,7 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
                     }
                 }
             }
-            return PartialView("_PASSCODEOTP");
+            return View("PassCodeVeryFY");
         }
 
 
@@ -20920,10 +20920,13 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
 */
 
         //Manual Failed Money Transfer
-        public ActionResult MoneyFailed(string txtrefidno, string bankid, string recivername, string ddl_refund, string secuirtypass, string currentstatus)
+        public ActionResult MoneyFailed(string txtrefidno, string bankid, string recivername, string ddl_refund, string secuirtypass, string currentstatus, string apiuser_response = "", decimal? apiprebal = null, decimal? apipostbal = null)
         {
             try
             {
+                var apiPreBal = apiprebal ?? 0m;
+                var apiPostBal = apipostbal ?? 0m;
+                var apiUserResponse = apiuser_response ?? "";
                 var chktranss = db.admin_new_pass.SingleOrDefault();
                 DateTime currenttime = DateTime.Now;
                 DateTime lastchangedpassdtr = Convert.ToDateTime(chktranss.lastupdatesec);
@@ -21094,7 +21097,7 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
                             //if (comm.DmtType == "DMT1")
                             //{
 
-                            db.Money_transfer_update_new_new(txtrefidno, "FAILED", bankid, recivername, ddl_refund, "", 0, 0);
+                            db.Money_transfer_update_new_new(txtrefidno, "FAILED", bankid, recivername, ddl_refund, apiUserResponse, apiPreBal, apiPostBal);
                             try
                             {
                                 var retailerdetails = db.Retailer_Details.Where(aa => aa.RetailerId == retailerid).SingleOrDefault();
@@ -21361,7 +21364,7 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
                             //if (comm1.DmtType == "DMT1")
                             //{
 
-                            db.Money_transfer_update_new_new_old(txtrefidno, "FAILED", bankid, recivername, ddl_refund, "", 0, 0);
+                            db.Money_transfer_update_new_new_old(txtrefidno, "FAILED", bankid, recivername, ddl_refund, apiUserResponse, apiPreBal, apiPostBal);
                             try
                             {
                                 var retailerdetails = db.Retailer_Details.Where(aa => aa.RetailerId == comm1.rch_from).SingleOrDefault();
@@ -88838,6 +88841,330 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
         }
         #endregion
 
+        #region Loan Model Slab Setting
+
+        public ActionResult Loan_model_Slab_setting()
+        {
+            var data = TempData.Peek("data");
+            if (data == null || data.ToString() == "")
+                return RedirectToAction("tran_passslabsetting");
+
+            var model = new LoanModelSlab { common = LoanSlabRows("ALL") };
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult _Loan_comm(LoanModelSlab model)
+        {
+            if (!PassKeyOk()) return new HttpStatusCodeResult(403);
+
+            foreach (var item in model.common ?? new List<LoanModelCommon>())
+            {
+                decimal v = item.retailercomm ?? 0;
+                if (v < 0 || v > 100) continue;
+
+                var entry = db.LoanSlabs.FirstOrDefault(x => x.Userid == "ALL" && x.LoanType == item.LoanType);
+                if (entry == null) db.LoanSlabs.Add(new LoanSlab { Userid = "ALL", LoanType = item.LoanType, Commission = v });
+                else entry.Commission = v;
+            }
+            db.SaveChanges();
+
+            ViewBag.LoanSlabMsg = "Common loan slab saved.";
+            return PartialView("_Loan_comm", new LoanModelSlab { common = LoanSlabRows("ALL") });
+        }
+
+        [HttpPost]
+        public PartialViewResult _UserModelLoanSlab(
+            string ddlUserId,
+            LoanModelSlab model2,
+            string Button)
+        {
+            if (string.IsNullOrWhiteSpace(Button))
+            {
+                return PartialView(
+                    "_UserModelLoanSlab",
+                    LoadRetailerLoanSlab(ddlUserId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(ddlUserId))
+            {
+                if (model2.Users != null)
+                {
+                    foreach (var item in model2.Users)
+                    {
+                        decimal value = item.comm ?? 0;
+
+                        if (value < 0 || value > 100)
+                            continue;
+
+                        SaveUserSlab(
+                            ddlUserId,
+                            item.LoanType,
+                            value);
+                    }
+                }
+            }
+            else
+            {
+                if (model2.UpdateAll != null)
+                {
+                    var retailerIds = db.Retailer_Details
+                        .Where(x => x.ISDeleteuser == false)
+                        .Select(x => x.RetailerId)
+                        .ToList();
+
+                    foreach (var item in model2.UpdateAll)
+                    {
+                        decimal value = item.comm ?? 0;
+
+                        if (value < 0 || value > 100)
+                            continue;
+
+                        foreach (var retailerId in retailerIds)
+                        {
+                            SaveUserSlab(
+                                retailerId,
+                                item.LoanType,
+                                value);
+                        }
+
+                        if (Button == "Update Existing & New Users")
+                        {
+                            var common = db.LoanSlabs.FirstOrDefault(x =>
+                                x.Userid == "ALL" &&
+                                x.LoanType == item.LoanType);
+
+                            if (common == null)
+                            {
+                                db.LoanSlabs.Add(new LoanSlab
+                                {
+                                    Userid = "ALL",
+                                    LoanType = item.LoanType,
+                                    Commission = value
+                                });
+                            }
+                            else
+                            {
+                                common.Commission = value;
+                            }
+                        }
+                    }
+                }
+            }
+
+            db.SaveChanges();
+
+            return PartialView(
+                "_UserModelLoanSlab",
+                LoadRetailerLoanSlab(ddlUserId));
+        }
+
+        private LoanModelSlab LoadRetailerLoanSlab(string selectedUserId)
+        {
+            var model = new LoanModelSlab();
+
+            var loanTypes = db.LoanTypes
+                .Where(x => x.IsActive == true)
+                .OrderBy(x => x.Name)
+                .ToList();
+
+            var retailers = db.Retailer_Details
+                .Where(x => x.ISDeleteuser == false)
+                .OrderBy(x => x.Frm_Name)
+                .ToList();
+
+            model.UserId = retailers.Select(x => new SelectListItem
+            {
+                Text = x.Frm_Name,
+                Value = x.RetailerId,
+                Selected = x.RetailerId == selectedUserId
+            }).ToList();
+
+            model.SelectedUserId = selectedUserId;
+            model.role = "Retailer";
+
+            var commonSlabs = db.LoanSlabs
+                .Where(x => x.Userid == "ALL")
+                .ToList();
+
+            model.common = loanTypes.Select(loan =>
+            {
+                var slab = commonSlabs.FirstOrDefault(x =>
+                    x.LoanType == loan.Id);
+
+                return new LoanModelCommon
+                {
+                    idno = slab != null ? slab.idno : 0,
+                    LoanType = loan.Id,
+                    LoanTypeName = loan.Name,
+                    retailercomm = slab != null
+                        ? (decimal?)slab.Commission
+                        : null
+                };
+            }).ToList();
+
+            model.UpdateAll = model.common.Select(x =>
+                new UpdateLoanModelRetailer
+                {
+                    idno = x.idno,
+                    LoanType = x.LoanType,
+                    LoanTypeName = x.LoanTypeName,
+                    comm = x.retailercomm
+                }).ToList();
+
+            if (!string.IsNullOrWhiteSpace(selectedUserId))
+            {
+                var retailer = retailers.FirstOrDefault(x =>
+                    x.RetailerId == selectedUserId);
+
+                if (retailer != null)
+                {
+                    model.Name = retailer.RetailerName;
+                    model.Email = retailer.Email;
+                    model.Phone = retailer.Mobile;
+                }
+
+                var retailerSlabs = db.LoanSlabs
+                    .Where(x => x.Userid == selectedUserId)
+                    .ToList();
+
+                model.Users = loanTypes.Select(loan =>
+                {
+                    var retailerSlab = retailerSlabs.FirstOrDefault(x =>
+                        x.LoanType == loan.Id);
+
+                    var commonSlab = commonSlabs.FirstOrDefault(x =>
+                        x.LoanType == loan.Id);
+
+                    return new LoanModelRetailer
+                    {
+                        idno = retailerSlab != null ? retailerSlab.idno : 0,
+                        userid = selectedUserId,
+                        Email = retailer != null ? retailer.Email : "",
+                        LoanType = loan.Id,
+                        LoanTypeName = loan.Name,
+                        comm = retailerSlab != null
+                            ? (decimal?)retailerSlab.Commission
+                            : commonSlab != null
+                                ? (decimal?)commonSlab.Commission
+                                : null
+                    };
+                }).ToList();
+            }
+            else
+            {
+                model.Users = new List<LoanModelRetailer>();
+                model.Name = "";
+                model.Email = "";
+                model.Phone = "";
+            }
+
+            return model;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult _UpdateLoanSlab(LoanModelSlab model, string ddlUserId)
+        {
+            if (!PassKeyOk()) return new HttpStatusCodeResult(403);
+
+            if (model.UpdateAll != null && model.UpdateAll.Any())
+            {
+                foreach (var u in model.UpdateAll)
+                {
+                    if (!u.comm.HasValue || u.comm < 0 || u.comm > 100) continue;
+                }
+            }
+            else if (model.Users != null)
+            {
+                foreach (var r in model.Users)
+                {
+                    if (r.comm.HasValue && (r.comm < 0 || r.comm > 100)) continue;
+                    SaveUserSlab(r.userid, r.LoanType, r.comm ?? 0);
+                }
+            }
+            db.SaveChanges();
+
+            ViewBag.LoanSlabMsg = "Loan slab saved.";
+            return PartialView("_UserModelLoanSlab", BuildUserSlabModel(model.role, ddlUserId));
+        }
+
+        private bool PassKeyOk()
+        {
+            var data = TempData.Peek("data");
+            return data != null && data.ToString() != "";
+        }
+
+        private void SaveUserSlab(string userid, int loanType, decimal value)
+        {
+            var row = db.LoanSlabs.FirstOrDefault(x =>
+                x.Userid == userid &&
+                x.LoanType == loanType);
+
+            if (value == 0)
+            {
+                if (row != null)
+                    db.LoanSlabs.Remove(row);
+
+                return;
+            }
+
+            if (row == null)
+            {
+                db.LoanSlabs.Add(new LoanSlab
+                {
+                    Userid = userid,
+                    LoanType = loanType,
+                    Commission = value
+                });
+            }
+            else
+            {
+                row.Commission = value;
+            }
+        }
+
+        private LoanModelSlab BuildUserSlabModel(string role, string userid)
+        {
+            var types = db.LoanTypes.OrderBy(t => t.Id).ToList();
+            var slabs = db.LoanSlabs.Where(s => s.Userid == userid).ToList();
+
+            return new LoanModelSlab
+            {
+                role = role,
+                SelectedUserId = userid,
+                Users = (from t in types
+                         select new LoanModelRetailer
+                         {
+                             userid = "ALL",
+                             RolesName = role,
+                             LoanType = t.Id,
+                             LoanTypeName = t.Name,
+                             comm = slabs.Where(s => s.Userid == "ALL" && s.LoanType == t.Id).Select(s => (decimal?)s.Commission).FirstOrDefault()
+                         }).ToList(),
+                UpdateAll = types.Select(t => new UpdateLoanModelRetailer { LoanType = t.Id, LoanTypeName = t.Name }).ToList()
+            };
+        }
+
+        private List<LoanModelCommon> LoanSlabRows(string userid)
+        {
+            return (from t in db.LoanTypes
+                    join s in db.LoanSlabs.Where(x => x.Userid == userid)
+                         on t.Id equals s.LoanType into slabs
+                    from s in slabs.DefaultIfEmpty()
+                    orderby t.Id
+                    select new LoanModelCommon
+                    {
+                        idno = s == null ? 0 : s.idno,
+                        LoanType = t.Id,
+                        LoanTypeName = t.Name,
+                        retailercomm = s == null ? 0m : s.Commission
+                    }).ToList();
+        }
+
+        #endregion
+
         #region Security Slab Setting
         public ActionResult Security_Slab_setting()
         {
@@ -96483,48 +96810,89 @@ aa => aa.Operator_type == "Broadband" || aa.Operator_type == "Electricity"
         [HttpPost]
         public ActionResult _common_aeps(AEPSCommonModel model)
         {
-            foreach (var item in model.common)
+            if (model?.common != null)
             {
-                var entry = db.Aeps_Common_Comm.Find(item.idno);
-                entry.aadharpay = item.aadharpay;
-                entry.ministatement = item.ministatement;
-                entry.per_500_999 = item.per_500_999;
-                entry.rs_500_999 = item.rs_500_999;
-                entry.maxrs_500_999 = item.maxrs_500_999;
-                entry.Type_500_999 = item.Type_500_999;
-                entry.per_1000_1499 = item.per_1000_1499;
-                entry.rs_1000_1499 = item.rs_1000_1499;
-                entry.maxrs_1000_1499 = item.maxrs_1000_1499;
-                entry.Type_1000_1499 = item.Type_1000_1499;
-                entry.per_1500_1999 = item.per_1500_1999;
-                entry.rs_1500_1999 = item.rs_1500_1999;
-                entry.maxrs_1500_1999 = item.maxrs_1500_1999;
-                entry.Type_1500_1999 = item.Type_1500_1999;
-                entry.per_2000_2499 = item.per_2000_2499;
-                entry.rs_2000_2499 = item.rs_2000_2499;
-                entry.maxrs_2000_2499 = item.maxrs_2000_2499;
-                entry.Type_2000_2499 = item.Type_2000_2499;
-                entry.per_2500_2999 = item.per_2500_2999;
-                entry.rs_2500_2999 = item.rs_2500_2999;
-                entry.maxrs_2500_2999 = item.maxrs_2500_2999;
-                entry.Type_2500_2999 = item.Type_2500_2999;
-                entry.per_3000_3499 = item.per_3000_3499;
-                entry.rs_3000_3499 = item.rs_3000_3499;
-                entry.maxrs_3000_3499 = item.maxrs_3000_3499;
-                entry.Type_3000_3499 = item.Type_3000_3499;
-                entry.per_3500_5000 = item.per_3500_5000;
-                entry.rs_3500_5000 = item.rs_3500_5000;
-                entry.maxrs_3500_5000 = item.maxrs_3500_5000;
-                entry.Type_3500_5000 = item.Type_3500_5000;
-                entry.per_5001_10000 = item.per_5001_10000;
-                entry.rs_5001_10000 = item.rs_5001_10000;
-                entry.maxrs_5001_10000 = item.maxrs_5001_10000;
-                entry.Type_5001_10000 = item.Type_5001_10000;
-                db.SaveChanges();
+                foreach (var item in model.common)
+                {
+                    var entry = db.Aeps_Common_Comm.Find(item.idno);
+                    if (entry == null)
+                    {
+                        continue;
+                    }
+                    entry.aadharpay = item.aadharpay;
+                    entry.ministatement = item.ministatement;
+                    entry.per_500_999 = item.per_500_999;
+                    entry.rs_500_999 = item.rs_500_999;
+                    entry.maxrs_500_999 = item.maxrs_500_999;
+                    entry.Type_500_999 = item.Type_500_999;
+                    entry.per_1000_1499 = item.per_1000_1499;
+                    entry.rs_1000_1499 = item.rs_1000_1499;
+                    entry.maxrs_1000_1499 = item.maxrs_1000_1499;
+                    entry.Type_1000_1499 = item.Type_1000_1499;
+                    entry.per_1500_1999 = item.per_1500_1999;
+                    entry.rs_1500_1999 = item.rs_1500_1999;
+                    entry.maxrs_1500_1999 = item.maxrs_1500_1999;
+                    entry.Type_1500_1999 = item.Type_1500_1999;
+                    entry.per_2000_2499 = item.per_2000_2499;
+                    entry.rs_2000_2499 = item.rs_2000_2499;
+                    entry.maxrs_2000_2499 = item.maxrs_2000_2499;
+                    entry.Type_2000_2499 = item.Type_2000_2499;
+                    entry.per_2500_2999 = item.per_2500_2999;
+                    entry.rs_2500_2999 = item.rs_2500_2999;
+                    entry.maxrs_2500_2999 = item.maxrs_2500_2999;
+                    entry.Type_2500_2999 = item.Type_2500_2999;
+                    entry.per_3000_3499 = item.per_3000_3499;
+                    entry.rs_3000_3499 = item.rs_3000_3499;
+                    entry.maxrs_3000_3499 = item.maxrs_3000_3499;
+                    entry.Type_3000_3499 = item.Type_3000_3499;
+                    entry.per_3500_5000 = item.per_3500_5000;
+                    entry.rs_3500_5000 = item.rs_3500_5000;
+                    entry.maxrs_3500_5000 = item.maxrs_3500_5000;
+                    entry.Type_3500_5000 = item.Type_3500_5000;
+                    entry.per_5001_10000 = item.per_5001_10000;
+                    entry.rs_5001_10000 = item.rs_5001_10000;
+                    entry.maxrs_5001_10000 = item.maxrs_5001_10000;
+                    entry.Type_5001_10000 = item.Type_5001_10000;
+                    db.SaveChanges();
+
+                    var slabRole = ResolveAepsCommonSlabRole(entry.usertype);
+                    if (!string.IsNullOrEmpty(slabRole))
+                    {
+                        db.Update_AEPS_All_userSlab_Again(slabRole, item.aadharpay, item.ministatement, item.per_500_999, item.rs_500_999,
+                            item.maxrs_500_999, item.Type_500_999, item.per_1000_1499, item.rs_1000_1499, item.maxrs_1000_1499,
+                            item.Type_1000_1499, item.per_1500_1999, item.rs_1500_1999, item.maxrs_1500_1999, item.Type_1500_1999,
+                            item.per_2000_2499, item.rs_2000_2499, item.maxrs_2000_2499, item.Type_2000_2499, item.per_2500_2999,
+                            item.rs_2500_2999, item.maxrs_2500_2999, item.Type_2500_2999, item.per_3000_3499, item.rs_3000_3499,
+                            item.maxrs_3000_3499, item.Type_3000_3499, item.per_3500_5000, item.rs_3500_5000, item.maxrs_3500_5000,
+                            item.Type_3500_5000, item.per_5001_10000, item.rs_5001_10000, item.maxrs_5001_10000, item.Type_5001_10000);
+                    }
+                }
             }
             var commonSlab = db.Aeps_Common_Comm.ToList();
             model.common = commonSlab;
-            return PartialView(model);
+            return PartialView("_common_Aeps", model);
+        }
+
+        private static string ResolveAepsCommonSlabRole(string usertype)
+        {
+            if (string.IsNullOrWhiteSpace(usertype))
+            {
+                return null;
+            }
+            switch (usertype.Trim())
+            {
+                case "Master":
+                    return "Master";
+                case "Distributor":
+                    return "Dealer";
+                case "Retailer":
+                    return "Retailer";
+                case "WhiteLabel":
+                case "Whitelabel":
+                    return "Whitelabel";
+                default:
+                    return null;
+            }
         }
         [HttpPost]
         public PartialViewResult _UserAepsSlab(string role, string userid, AEPSCommonModel model2, string ddlUserId, string Button, string ddlUserIdrem, string dlmid, string ddldealer)

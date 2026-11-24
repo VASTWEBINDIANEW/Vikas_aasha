@@ -747,8 +747,6 @@ namespace Vastwebmulti.Models
         public virtual DbSet<Usernickname> Usernicknames { get; set; }
         public virtual DbSet<Blocked_Recharge_Slip> Blocked_Recharge_Slip { get; set; }
         public virtual DbSet<AAdharPanEKYC_Verify> AAdharPanEKYC_Verify { get; set; }
-        public virtual DbSet<Recharge_info> Recharge_info { get; set; }
-        public virtual DbSet<Recharge_info_old> Recharge_info_old { get; set; }
         public virtual DbSet<RechargeapiInfo> RechargeapiInfoes { get; set; }
         public virtual DbSet<Upload_Link> Upload_Link { get; set; }
         public virtual DbSet<Printer_paperSize_Changes> Printer_paperSize_Changes { get; set; }
@@ -936,6 +934,8 @@ namespace Vastwebmulti.Models
         public virtual DbSet<LoanExistingDetail> LoanExistingDetails { get; set; }
         public virtual DbSet<LoanSlab> LoanSlabs { get; set; }
         public virtual DbSet<LoanCommission> LoanCommissions { get; set; }
+        public virtual DbSet<Recharge_info> Recharge_info { get; set; }
+        public virtual DbSet<Recharge_info_old> Recharge_info_old { get; set; }
     
         public virtual ObjectResult<show_all_account_Result> show_all_account(Nullable<System.DateTime> from, Nullable<System.DateTime> to, Nullable<int> pageIndex, Nullable<int> pageSize)
         {

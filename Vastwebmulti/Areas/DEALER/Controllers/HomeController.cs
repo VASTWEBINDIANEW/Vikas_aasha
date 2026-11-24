@@ -662,7 +662,7 @@ namespace Vastwebmulti.Areas.DEALER.Controllers
                     }
                 }
             }
-            return PartialView("_PASSCODEOTP");
+            return View("PassCodeVeryFY");
         }
 
 

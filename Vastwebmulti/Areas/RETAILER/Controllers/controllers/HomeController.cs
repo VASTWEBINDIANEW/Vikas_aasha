@@ -178,7 +178,7 @@ namespace Vastwebmulti.Areas.RETAILER.Controllers
                     }
                 }
             }
-            return PartialView("_PASSCODEOTP");
+            return View("PassCodeVeryFY");
         }
         public ActionResult CHECKPASSCODEPASSWORD(string Passscodes)
         {

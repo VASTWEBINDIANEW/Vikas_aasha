@@ -1339,7 +1339,7 @@ namespace Vastwebmulti.Areas.MASTER.Controllers
                     }
                 }
             }
-            return PartialView("_PASSCODEOTP");
+            return View("PassCodeVeryFY");
         }
 
 

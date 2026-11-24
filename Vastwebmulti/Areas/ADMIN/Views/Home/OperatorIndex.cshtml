@@ -20,7 +20,7 @@
 <link href="~/MainFrontDesign/css/admin-fund-transfer-modern.css?v=27" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-fund-transfer-mobile.css?v=23" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-master-list-modern.css?v=19" rel="stylesheet" />
-<link href="~/MainFrontDesign/css/admin-operator-index-modern.css?v=29" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-index-modern.css?v=30" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-operator-index-modals.css?v=9" rel="stylesheet" />
 
 <style>
@@ -1910,56 +1910,8 @@
 
 
 <script>
-    $('#btnAddoperator').click(function () {
-         $.ajax({
-        type: 'POST',
-             url: '@Url.Action("AddnewOperatorWithSecure", "Home")',
-             data: { optnm: $('#operator_Name').val(), opttype: $('#onlyoptype').val(), optcode: $('#new_opt_code').val(), SECPWD: $('#txtSecurityPassword').val() },
-             success: function (data) {
-                 if (data==1) {
-                     //swal("Good job!", "Operator Name has been Created !", "success");
-
-                     ToastrMessage();
-                     toastr.success("New Operator has been Added Successfully !");
-
-                    $('#onlyoptype').val('').trigger('change');
-                     $('#new_opt_code').val('');
-                     $('#operator_Name').val('');
-                     $('#txtSecurityPassword').val('');
-                     $('#addoprmodal11').modal('hide');
-                     top.location.href = '@Url.Action("OperatorIndex", "Home")';//redirection
-
-                 }
-                 if (data==0) {
-                     //swal("Sorry!", " Wrong Security Password Please Check  !", "error");
-                     ToastrMessage();
-                     toastr.error("Wrong Security Password Please Check !");
-
-                    $('#onlyoptype').val('').trigger('change');
-                     $('#new_opt_code').val('');
-                     $('#operator_Name').val('');
-                     $('#txtSecurityPassword').val('');
-
-                 }
-
-        },
-        error: function (textStatus, errorThrown) {
-            //swal("Sorry!", "Server Busy Please Try After Some Time!", "error");
-            ToastrMessage();
-            toastr.error("Server Busy Please Try After Some Time !");
-
-            $('#onlyoptype').val();
-                     $('#new_opt_code').val('');
-                     $('#operator_Name').val('');
-                     $('#txtSecurityPassword').val('');
-
-        }
-    });
-
-
-
-
-    })
+    /* Add Operator — table refresh via PostVmScripts (window.oiAddNewOperator); legacy binder kept as fallback */
+    window.oiAddOperatorUrl = '@Url.Action("AddnewOperatorWithSecure", "Home")';
 
     $('#btnoncreditblock').click(function (e) {
         e.preventDefault();
@@ -2047,174 +1999,147 @@
 </script>
 
 <script>
-    //Delete PrePaid Operator code
-    function DeleteOPTCodePrePaid(Opt_ID, Opt_Name) {
-        $.ajax({
-            type: 'POST',
-            url: '@Url.Action("delOptCode", "Home")',
-            data: { OptId: Opt_ID, OptName: Opt_Name, opertype: 'PrePaid'},
-            success: function (result) {
-                $('#prepaiddthtable').html(result);
-            }
-        });
-    }
+    /* Operator table AJAX — jQuery only ($ breaks after $.noConflict() lower on this page) */
+    (function ($) {
+        window.oiAfterOperatorPartialLoad = function ($container) {
+            if (!$container || !$container.length) return;
+            $container.find('.table .second-button').removeClass('oi-delete-confirm').addClass('oi-delete-hidden');
+            $container.find('.table .first-botton').removeClass('oi-delete-hidden');
+        };
 
-        //Delete Postpaid Operator code
-    function DeleteOPTCodePostpaid(Opt_ID, Opt_Name) {
-        $.ajax({
-            type: 'POST',
-            url: '@Url.Action("delOptCode", "Home")',
-            data: { OptId: Opt_ID, OptName: Opt_Name, opertype: 'Postpaid'},
-            success: function (result) {
-                $('#Utilitytableshow').html(result);
+        function oiOperatorTableAlert(title, msg, type) {
+            if (typeof window.oiSwal === 'function') {
+                window.oiSwal(title, msg, type);
+            } else if (window.swal) {
+                swal(title, msg, type);
+            } else {
+                alert(msg);
             }
-        });
-    }
-
-        //Delete Finance Operator code
-    function DeleteOPTCodeFinance(Opt_ID, Opt_Name) {
-        $.ajax({
-            type: 'POST',
-            url: '@Url.Action("delOptCode", "Home")',
-            data: { OptId: Opt_ID, OptName: Opt_Name, opertype: 'Finance'},
-            success: function (result) {
-                $('#Financetable').html(result);
-            }
-        });
-    }
-
-        //Delete Travel Operator code
-    function DeleteOPTCodeTravel(Opt_ID, Opt_Name) {
-        $.ajax({
-            type: 'POST',
-            url: '@Url.Action("delOptCode", "Home")',
-            data: { OptId: Opt_ID, OptName: Opt_Name, opertype: 'Travel'},
-            success: function (result) {
-                $('#Travelstables').html(result);
-            }
-        });
-    }
-
-        //Delete Other Operator code
-    function DeleteOPTCodeOther(Opt_ID, Opt_Name) {
-        $.ajax({
-            type: 'POST',
-            url: '@Url.Action("delOptCode", "Home")',
-            data: { OptId: Opt_ID, OptName: Opt_Name, opertype: 'Other'},
-            success: function (result) {
-                $('#OthersRelatedtable').html(result);
-            }
-        });
-    }
-</script>
-<script>
-    function OperatorCodestatusupdate(id, status, opertype) {
-        var ids = id;
-        var datetimes = '';
-        var category = '';
-        var lbltext = "";
-        if (opertype == 'PrePaid') {
-            datetimes = $('#blockdatetime').val();
-            category = $('#OperatorCategory').val();
-           lbltext= $('#blockdatetimet');
-        }
-        if (opertype == 'Postpaid') {
-            datetimes = $('#UTBlockdatetime').val();
-            category = $('#UtilityService').val();
-            lbltext= $('#UTBlockdatetimet');
-
-        }
-        if (opertype == 'Finance') {
-            datetimes = $('#FincBlockdatetime').val();
-            category = $('#FinanceServices').val();
-             lbltext= $('#FincBlockdatetimet');
-        }
-         if (opertype == 'Travel') {
-            datetimes = $('#TravelBlockdatetime').val();
-             category = $('#TravelsServices').val();
-              lbltext= $('#TravelBlockdatetimet');
-        }
-         if (opertype == 'Other') {
-            datetimes = $('#OthersBlocktime').val();
-             category = $('#OthersServices').val();
-              lbltext= $('#OthersBlocktimet');
         }
 
-      //  $("#HDoptypeselection").val(optype);
-        if (status == 'N') {
+        function oiOperatorTableAjaxFail() {
+            oiOperatorTableAlert('Sorry!', 'Server busy, please try after some time!', 'error');
+        }
+
+        function oiApplyDeletedOperatorTable($t, result, optName) {
+            $t.html(result);
+            window.oiAfterOperatorPartialLoad($t);
+            var label = (optName && optName.length) ? ('"' + optName + '" ') : '';
+            oiOperatorTableAlert('Good job!', label + 'Operator deleted successfully!', 'success');
+        }
+
+        function oiReplaceOperatorTable(opertype, data) {
+            if (typeof window.oiPutTableByOpertype === 'function') {
+                window.oiPutTableByOpertype(opertype, data);
+                return;
+            }
+            var selector = {
+                PrePaid: '#prepaiddthtable',
+                Postpaid: '#Utilitytableshow',
+                Finance: '#Financetable',
+                Travel: '#Travelstables',
+                Other: '#OthersRelatedtable'
+            };
+            var sel = selector[opertype];
+            if (!sel) return;
+            var $t = $(sel);
+            $t.html(data);
+            window.oiAfterOperatorPartialLoad($t);
+        }
+
+        window.oiReplaceOperatorTable = oiReplaceOperatorTable;
+
+        function oiPostOperatorDelete(opertype, selector, Opt_ID, Opt_Name) {
+            var $t = $(selector);
             $.ajax({
                 type: 'POST',
-                url: '@Url.Action("BlockOperatorPrepaid", "Home")',
-                data: { id: ids, blockdate: null, statuschk: status, category:category , opertype:opertype },
-                success: function (data) {
-
-                    if (opertype == 'PrePaid') {
-                     $('#prepaiddthtable').html(data);
-                    }
-                    if (opertype == 'Postpaid') {
-
-                          $('#Utilitytableshow').html(data);
-                    }
-                     if (opertype == 'Finance') {
-
-                          $('#Financetable').html(data);
-                    }
-                     if (opertype == 'Travel') {
-
-                          $('#Travelstables').html(data);
-                    }
-                    if (opertype == 'Other') {
-            $('#OthersRelatedtable').html(data);
-        }
-
-
-                }
+                url: '@Url.Action("delOptCode", "Home")',
+                data: { OptId: Opt_ID, OptName: Opt_Name, opertype: opertype },
+                success: function (result) {
+                    oiApplyDeletedOperatorTable($t, result, Opt_Name);
+                },
+                error: oiOperatorTableAjaxFail
             });
         }
-        else if (status == 'Y') {
-            if (datetimes == "" || datetimes == null) {
 
-                lbltext.text('Please Select date!')
-                //swal("Sorry !", "Pls Select date!", "error");
-                return false;
+        window.DeleteOPTCodePrePaid = function (Opt_ID, Opt_Name) {
+            oiPostOperatorDelete('PrePaid', '#prepaiddthtable', Opt_ID, Opt_Name);
+        };
+        window.DeleteOPTCodePostpaid = function (Opt_ID, Opt_Name) {
+            oiPostOperatorDelete('Postpaid', '#Utilitytableshow', Opt_ID, Opt_Name);
+        };
+        window.DeleteOPTCodeFinance = function (Opt_ID, Opt_Name) {
+            oiPostOperatorDelete('Finance', '#Financetable', Opt_ID, Opt_Name);
+        };
+        window.DeleteOPTCodeTravel = function (Opt_ID, Opt_Name) {
+            oiPostOperatorDelete('Travel', '#Travelstables', Opt_ID, Opt_Name);
+        };
+        window.DeleteOPTCodeOther = function (Opt_ID, Opt_Name) {
+            oiPostOperatorDelete('Other', '#OthersRelatedtable', Opt_ID, Opt_Name);
+        };
+
+        window.OperatorCodestatusupdate = function (id, status, opertype) {
+            var ids = id;
+            var datetimes = '';
+            var category = '';
+            var lbltext = $();
+            if (opertype === 'PrePaid') {
+                datetimes = $('#blockdatetime').val();
+                category = $('#OperatorCategory').val();
+                lbltext = $('#blockdatetimet');
+            } else if (opertype === 'Postpaid') {
+                datetimes = $('#UTBlockdatetime').val();
+                category = $('#UtilityService').val();
+                lbltext = $('#UTBlockdatetimet');
+            } else if (opertype === 'Finance') {
+                datetimes = $('#FincBlockdatetime').val();
+                category = $('#FinanceServices').val();
+                lbltext = $('#FincBlockdatetimet');
+            } else if (opertype === 'Travel') {
+                datetimes = $('#TravelBlockdatetime').val();
+                category = $('#TravelsServices').val();
+                lbltext = $('#TravelBlockdatetimet');
+            } else if (opertype === 'Other') {
+                datetimes = $('#OthersBlocktime').val();
+                category = $('#OthersServices').val();
+                lbltext = $('#OthersBlocktimet');
             }
-            else if (datetimes != "") {
 
+            function oiStatusSuccess(data) {
+                oiReplaceOperatorTable(opertype, data);
+                if (status === 'N') {
+                    oiOperatorTableAlert('Good job!', 'Operator is now ON (service unblocked).', 'success');
+                } else {
+                    oiOperatorTableAlert('Good job!', 'Operator blocked successfully!', 'success');
+                }
+            }
+
+            if (status === 'N') {
                 $.ajax({
-        type: 'POST',
+                    type: 'POST',
                     url: '@Url.Action("BlockOperatorPrepaid", "Home")',
-                    data: { id: ids, blockdate: datetimes, statuschk: status,opertype:opertype },
-        success: function (data) {
-
-
-
-             if (opertype == 'PrePaid') {
-                     $('#prepaiddthtable').html(data);
-                    }
-                    if (opertype == 'Postpaid') {
-
-                          $('#Utilitytableshow').html(data);
-                    }
-             if (opertype == 'Finance') {
-
-                          $('#Financetable').html(data);
-                    }
-             if (opertype == 'Travel') {
-
-                          $('#Travelstables').html(data);
+                    data: { id: ids, blockdate: null, statuschk: status, category: category, opertype: opertype },
+                    success: oiStatusSuccess,
+                    error: oiOperatorTableAjaxFail
+                });
+            } else if (status === 'Y') {
+                if (!datetimes) {
+                    if (lbltext.length) lbltext.text('Please Select date!');
+                    oiOperatorTableAlert('Sorry!', 'Please select Block Date & Time first!', 'error');
+                    return false;
+                }
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("BlockOperatorPrepaid", "Home")',
+                    data: { id: ids, blockdate: datetimes, statuschk: status, opertype: opertype },
+                    success: oiStatusSuccess,
+                    error: oiOperatorTableAjaxFail
+                });
             }
-             if (opertype == 'Other') {
-            $('#OthersRelatedtable').html(data);
-        }
-
-
-        }
-    });
-        }
-
-            }
-
-    }
+        };
+    })(jQuery);
+</script>
+<script>
 
 
      $('#TravelsServices').change(function () {
@@ -3402,7 +3327,7 @@
 
 
     var val1 = "";
-    function EditOperator(id, optnm, optcode, resendcounter, resendtime, nillcount, nilltime, dublicatetime, minimum, maximum, optype) {
+    window.EditOperator = function EditOperator(id, optnm, optcode, resendcounter, resendtime, nillcount, nilltime, dublicatetime, minimum, maximum, optype) {
 
         $('#HDOPID').val(id);
         $("#txtprepaidoptnm").val(optnm);
@@ -3424,7 +3349,7 @@
         // $("#rprepaidCounter").val(resendcounter);
     }
 
-      function EditOperatorCODE(id, optcode,optnm,opertype) {
+    window.EditOperatorCODE = function EditOperatorCODE(id, optcode, optnm, opertype) {
         $('#HDOPDCODENEW').val(id);
         $("#txtPrepaidpoptcode").val(optcode);
          $('#lblopname').text(optnm)
@@ -3453,7 +3378,7 @@
             "</tr>";
     }
 
-    function oiRenderBlockAmountTable(result) {
+    window.oiRenderBlockAmountTable = function oiRenderBlockAmountTable(result) {
         var tblHtml = "";
 
         if (result && result.length > 0) {
@@ -3465,9 +3390,9 @@
         }
 
         $("#blockamounttable > tbody").html(tblHtml);
-    }
+    };
 
-    function BlockAmountStatusUpdate(id, optnm, status) {
+    window.BlockAmountStatusUpdate = function BlockAmountStatusUpdate(id, optnm, status) {
         optnm = decodeURI(optnm);
           $.ajax({
             type: 'POST',
@@ -3862,7 +3787,7 @@ $('#OthersBlocktime').on('blur', function(event) {
 
 
 
-    function BlockAmountStatusDelete(id, optnm) {
+    window.BlockAmountStatusDelete = function BlockAmountStatusDelete(id, optnm) {
          optnm = decodeURI(optnm);
          $.ajax({
             type: 'POST',
@@ -3873,7 +3798,7 @@ $('#OthersBlocktime').on('blur', function(event) {
                 }
             });
     }
-     function EditAmountBlock(optnm,opertype) {
+    window.EditAmountBlock = function EditAmountBlock(optnm, opertype) {
 
        $.ajax({
             type: 'POST',
@@ -4110,6 +4035,7 @@ $('#OthersBlocktime').on('blur', function(event) {
         } catch (e) { }
         alert(msg);
     }
+    window.oiSwal = oiSwal;
     function oiValidateBlock(userSel, catSel, svcSel, svcWrap, userLabel) {
         var u = $(userSel).val(), c = $(catSel).val();
         if (!u) { oiSwal("Sorry!", "Please select " + userLabel + " first!", "error"); return false; }
@@ -4187,7 +4113,10 @@ $('#OthersBlocktime').on('blur', function(event) {
 </script>
 
 <script>
-    var j = $.noConflict();
+    var j = jQuery.noConflict();
+    /* Legacy onclick/AJAX on this page still needs $ — noConflict alone breaks Delete / On-Off */
+    window.$ = jQuery;
+    window.jQuery = jQuery;
 
     function oiDestroySelect2($el) {
         if (!$.fn.select2 || !$el || !$el.length) {
@@ -4352,6 +4281,8 @@ $('#OthersBlocktime').on('blur', function(event) {
             oiCloseHistory();
         };
 
+        window.oiSwitchLeftTab = oiSwitchLeftTab;
+        window.oiSwitchRightTab = oiSwitchRightTab;
         window.oiRefreshSearch = oiRefreshSearch;
 
         function oiScheduleHistoryOpen(panelSelector) {
@@ -4396,11 +4327,28 @@ $('#OthersBlocktime').on('blur', function(event) {
                 oiSwitchRightTab($(this));
             });
 
-            $(document).on('click', '.OperatorIndex_Page .first-botton', function () {
+            $(document).on('click', '.OperatorIndex_Page .first-botton', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
                 var $delete = $(this);
-                var $confirm = $delete.siblings('.second-button');
-                $delete.hide();
-                $confirm.removeClass('oi-delete-hidden').addClass('oi-delete-confirm').show();
+                var $confirm = $delete.prev('.second-button');
+                if (!$confirm.length) {
+                    $confirm = $delete.siblings('.second-button').first();
+                }
+                $delete.addClass('oi-delete-hidden');
+                $confirm.removeClass('oi-delete-hidden').addClass('oi-delete-confirm');
+            });
+
+            $(document).on('click', '.OperatorIndex_Page .onoffswitch-secondclass [data-oi-id]', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var $el = $(this);
+                var id = $el.attr('data-oi-id');
+                var st = $el.attr('data-oi-st');
+                var opertype = $el.attr('data-oi-type');
+                if (id && st && opertype && typeof window.OperatorCodestatusupdate === 'function') {
+                    window.OperatorCodestatusupdate(id, st, opertype);
+                }
             });
 
             $(document).on('click', '.OperatorIndex_Page button.for-Distr', function (e) {
@@ -4444,3 +4392,368 @@ $('#OthersBlocktime').on('blur', function(event) {
         });
     })(jQuery);
 </script>
+
+@section PostVmScripts {
+<script>
+(function ($) {
+    'use strict';
+  if (!$('.OperatorIndex_Page').length) return;
+  window.$ = window.$ || $;
+
+  var urls = {
+    bindOp: '@Url.Action("BindOperatorname", "Home")',
+    bindTable: '@Url.Action("BindTableOperatorname", "Home")',
+    showTable: '@Url.Action("ShowPrePaidDTHService", "Home")',
+    blockAll: '@Url.Action("BlockAllOperatorList", "Home")',
+    unblockAll: '@Url.Action("UnBlockAllOperatorList", "Home")',
+    addOperator: window.oiAddOperatorUrl || '@Url.Action("AddnewOperatorWithSecure", "Home")',
+    editSetting: '@Url.Action("Edit_opt_Setting", "Home")',
+    editOpcode: '@Url.Action("EditnewOpCode", "Home")',
+    addAmountBlock: '@Url.Action("AddAmountBlock", "Home")'
+  };
+
+  function oiTableSelector(opertype) {
+    var m = {
+      PrePaid: '#prepaiddthtable',
+      Postpaid: '#Utilitytableshow',
+      Finance: '#Financetable',
+      Travel: '#Travelstables',
+      Other: '#OthersRelatedtable'
+    };
+    return m[opertype] || '#prepaiddthtable';
+  }
+
+  window.oiPutTableByOpertype = function (opertype, html) {
+    oiPutTable(oiTableSelector(opertype), html);
+  };
+
+  function oiMsg(title, msg, type) {
+    if (typeof window.oiSwal === 'function') window.oiSwal(title, msg, type);
+    else if (window.swal) swal(title, msg, type);
+    else if (type === 'error') alert(msg);
+  }
+
+  function oiPutTable(sel, html) {
+    var $t = $(sel);
+    $t.html(html);
+    if (window.oiAfterOperatorPartialLoad) window.oiAfterOperatorPartialLoad($t);
+  }
+
+  function oiSpinBtn($btn, label) {
+    setTimeout(function () { $btn.text(label); }, 500);
+  }
+
+  /* ---- Right service tabs (layout jQuery reload wipes earlier .click binds) ---- */
+  $('#oi-right-tabs li').off('click').on('click', function (e) {
+    e.preventDefault();
+    var $li = $(this), tabId = $li.attr('data-tab');
+    if (window.oiCloseHistory) window.oiCloseHistory();
+    $('#oi-right-tabs li').removeClass('current2');
+    $('.OperatorIndex_Page .oprindex-right .tab-content2').removeClass('current2');
+    $li.addClass('current2');
+    if (tabId) {
+      $('#' + tabId).addClass('current2');
+      if (window.oiInitOperatorIndexSelects) window.oiInitOperatorIndexSelects('#' + tabId);
+    }
+    if (window.oiRefreshSearch) window.oiRefreshSearch();
+  });
+
+  $('#oi-left-tabs li').off('click.oiPost').on('click.oiPost', function (e) {
+    e.preventDefault();
+    if (typeof window.oiSwitchLeftTab === 'function') window.oiSwitchLeftTab($(this));
+  });
+
+  window.PrePaidTabeOpen = window.UtilityTabeOpen = function () {
+    if (window.oiCloseHistory) window.oiCloseHistory();
+  };
+
+  /* ---- Delete + status (re-bind after final jQuery) ---- */
+  $(document).off('click.oiDel', '.OperatorIndex_Page .first-botton').on('click.oiDel', '.OperatorIndex_Page .first-botton', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $delete = $(this);
+    var $confirm = $delete.prev('.second-button');
+    if (!$confirm.length) $confirm = $delete.siblings('.second-button').first();
+    $delete.addClass('oi-delete-hidden');
+    $confirm.removeClass('oi-delete-hidden').addClass('oi-delete-confirm');
+  });
+
+  $(document).off('click.oiSt', '.OperatorIndex_Page .onoffswitch-secondclass [data-oi-id]').on('click.oiSt', '.OperatorIndex_Page .onoffswitch-secondclass [data-oi-id]', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $el = $(this);
+    var id = $el.attr('data-oi-id'), st = $el.attr('data-oi-st'), opertype = $el.attr('data-oi-type');
+    if (id && st && opertype && typeof window.OperatorCodestatusupdate === 'function') {
+      window.OperatorCodestatusupdate(id, st, opertype);
+    }
+  });
+
+  $('.OperatorIndex_Page .table .second-button').addClass('oi-delete-hidden');
+
+  /* ---- Category / service filters → refresh operator table ---- */
+  function oiBindCategoryChange(catSel, opSel, tableSel, opertype) {
+    $(document).off('change.oiCat', catSel).on('change.oiCat', catSel, function () {
+      var name = $(catSel).val();
+      $(opSel).empty();
+      $.ajax({ type: 'POST', url: urls.bindOp, data: { name: name }, success: function (data) {
+        $(opSel).append($('<option></option>').text('Select Category').val(''));
+        $.each(data, function (i, item) {
+          $(opSel).append($('<option></option>').text(item.Text).val(item.Value));
+        });
+        if (window.oiPgReinitSelect2) window.oiPgReinitSelect2(opSel);
+      }});
+      $.ajax({ type: 'POST', url: urls.bindTable, data: { name: name, opertype: opertype }, success: function (data) {
+        oiPutTable(tableSel, data);
+      }});
+    });
+  }
+
+  function oiBindOperatorFilter(catSel, opSel, tableSel, opertype) {
+    $(document).off('change.oiOp', opSel).on('change.oiOp', opSel, function () {
+      var catename = $(catSel).val(), operatorid = $(opSel).val();
+      $.ajax({
+        type: 'POST', url: urls.showTable,
+        data: { id: operatorid, catename: catename, opertype: opertype },
+        success: function (data) { oiPutTable(tableSel, data); }
+      });
+    });
+  }
+
+  oiBindCategoryChange('#OperatorCategory', '#Operatoenamelist', '#prepaiddthtable', 'PrePaid');
+  oiBindCategoryChange('#UtilityService', '#UtilityOperatorname', '#Utilitytableshow', 'Postpaid');
+  oiBindCategoryChange('#FinanceServices', '#FinanceOperatorname', '#Financetable', 'Finance');
+  oiBindCategoryChange('#TravelsServices', '#TravelsOperatorname', '#Travelstables', 'Travel');
+  oiBindCategoryChange('#OthersServices', '#OthersOperatorname', '#OthersRelatedtable', 'Other');
+
+  oiBindOperatorFilter('#OperatorCategory', '#Operatoenamelist', '#prepaiddthtable', 'PrePaid');
+  oiBindOperatorFilter('#UtilityService', '#UtilityOperatorname', '#Utilitytableshow', 'Postpaid');
+  oiBindOperatorFilter('#FinanceServices', '#FinanceOperatorname', '#Financetable', 'Finance');
+  oiBindOperatorFilter('#TravelsServices', '#TravelsOperatorname', '#Travelstables', 'Travel');
+  oiBindOperatorFilter('#OthersServices', '#OthersOperatorname', '#OthersRelatedtable', 'Other');
+
+  /* ---- Block all / Unblock all ---- */
+  function oiBlockAll(btnSel, dateSel, lblSel, catSel, opSel, tableSel, opertype) {
+    $(document).off('click.oiBlk', btnSel).on('click.oiBlk', btnSel, function () {
+      var $btn = $(this);
+      $btn.html("<i class='fa fa-spinner fa-spin'></i>");
+      var blockdate = $(dateSel).val(), Category = $(catSel).val(), Operatoename = $(opSel).val();
+      if (!blockdate) {
+        if (lblSel) $(lblSel).text('Please Select date!');
+        oiMsg('Sorry!', 'Please select Block Date & Time first!', 'error');
+        oiSpinBtn($btn, 'Block All');
+        return;
+      }
+      $.ajax({
+        type: 'POST', url: urls.blockAll,
+        data: { blockdate: blockdate, Category: Category, Operatoename: Operatoename, opertype: opertype },
+        success: function (result) { oiPutTable(tableSel, result); oiMsg('Good job!', 'Operators blocked successfully!', 'success'); },
+        error: function () { oiMsg('Sorry!', 'Server busy, please try after some time!', 'error'); },
+        complete: function () { oiSpinBtn($btn, 'Block All'); }
+      });
+    });
+  }
+
+  function oiUnblockAll(btnSel, catSel, opSel, tableSel, opertype) {
+    $(document).off('click.oiUnblk', btnSel).on('click.oiUnblk', btnSel, function () {
+      var $btn = $(this);
+      $btn.html("<i class='fa fa-spinner fa-spin'></i>");
+      var Category = $(catSel).val(), Operatoename = $(opSel).val();
+      $.ajax({
+        type: 'POST', url: urls.unblockAll,
+        data: { Category: Category, Operatoename: Operatoename, opertype: opertype },
+        success: function (result) { oiPutTable(tableSel, result); oiMsg('Good job!', 'Operators unblocked successfully!', 'success'); },
+        error: function () { oiMsg('Sorry!', 'Server busy, please try after some time!', 'error'); },
+        complete: function () { oiSpinBtn($btn, 'Unblock All'); }
+      });
+    });
+  }
+
+  oiBlockAll('#blockOperatorPreDTH', '#blockdatetime', '#blockdatetimet', '#OperatorCategory', '#Operatoenamelist', '#prepaiddthtable', 'PrePaid');
+  oiUnblockAll('#unblockOperatorPreDTH', '#OperatorCategory', '#Operatoenamelist', '#prepaiddthtable', 'PrePaid');
+  oiBlockAll('#UTServiceBlock', '#UTBlockdatetime', '#UTBlockdatetimet', '#UtilityService', '#UtilityOperatorname', '#Utilitytableshow', 'Postpaid');
+  oiUnblockAll('#UTServiceUnblocked', '#UtilityService', '#UtilityOperatorname', '#Utilitytableshow', 'Postpaid');
+  oiBlockAll('#FinanceServiceBlock', '#FincBlockdatetime', '#FincBlockdatetimet', '#FinanceServices', '#FinanceOperatorname', '#Financetable', 'Finance');
+  oiUnblockAll('#FinanceServiceunblock', '#FinanceServices', '#FinanceOperatorname', '#Financetable', 'Finance');
+  oiBlockAll('#Travelsblock', '#TravelBlockdatetime', '#TravelBlockdatetimet', '#TravelsServices', '#TravelsOperatorname', '#Travelstables', 'Travel');
+  oiUnblockAll('#Travelsunblock', '#TravelsServices', '#TravelsOperatorname', '#Travelstables', 'Travel');
+  oiBlockAll('#Othersblock', '#OthersBlocktime', '#OthersBlocktimet', '#OthersServices', '#OthersOperatorname', '#OthersRelatedtable', 'Other');
+  oiUnblockAll('#Othersunblock', '#OthersServices', '#OthersOperatorname', '#OthersRelatedtable', 'Other');
+
+  /* ---- Date/time pickers (re-init after layout scripts) ---- */
+  if ($.fn.datepicker) {
+    var start = new Date(), prevDay, startHours = 9;
+    start.setHours(24);
+    start.setMinutes(0);
+    if ([6, 0].indexOf(start.getDay()) !== -1) { start.setHours(24); startHours = 9; }
+    try {
+      $('.OperatorIndex_Page .timepicker-actions-exmpl').datepicker({
+        timepicker: true,
+        language: 'en',
+        startDate: start,
+        minHours: startHours,
+        maxHours: 24,
+        onSelect: function (fd, d, picker) {
+          if (!d) return;
+          var day = d.getDay();
+          if (prevDay !== undefined && prevDay === day) return;
+          prevDay = day;
+          picker.update({ minHours: 24, maxHours: 24 });
+        }
+      });
+    } catch (ex) { }
+  }
+
+  function oiResolveOperatorPanel(opttype) {
+    var t = (opttype || '').toString();
+    var prepaid = ['PrePaid', 'DTH'];
+    var utility = ['PostPaid', 'Electricity', 'Landline', 'Broadband', 'Water', 'Gas', 'LPG Gas', 'Fastag'];
+    var finance = ['Money', 'INDO NEPAL', 'PAN', 'Loan', 'DigitalVoucher', 'Insurance', 'Digital Voucher'];
+    var travel = ['Bus', 'Hotel', 'Flight'];
+    var other = ['DTH-Booking'];
+    if (prepaid.indexOf(t) >= 0) return { opertype: 'PrePaid', table: '#prepaiddthtable', tab: 'tab-5', name: t };
+    if (utility.indexOf(t) >= 0) return { opertype: 'Postpaid', table: '#Utilitytableshow', tab: 'tab-6', name: t };
+    if (finance.indexOf(t) >= 0) return { opertype: 'Finance', table: '#Financetable', tab: 'tab-7', name: t };
+    if (travel.indexOf(t) >= 0) return { opertype: 'Travel', table: '#Travelstables', tab: 'tab-8', name: t };
+    if (other.indexOf(t) >= 0) return { opertype: 'Other', table: '#OthersRelatedtable', tab: 'tab-9', name: t };
+    return { opertype: 'PrePaid', table: '#prepaiddthtable', tab: 'tab-5', name: t };
+  }
+
+  function oiActivateRightTab(tabId) {
+    var $li = $('#oi-right-tabs li[data-tab="' + tabId + '"]');
+    if (!$li.length) return;
+    if (window.oiCloseHistory) window.oiCloseHistory();
+    $('#oi-right-tabs li').removeClass('current2');
+    $('.OperatorIndex_Page .oprindex-right .tab-content2').removeClass('current2');
+    $li.addClass('current2');
+    $('#' + tabId).addClass('current2');
+    if (window.oiRefreshSearch) window.oiRefreshSearch();
+    if (window.oiInitOperatorIndexSelects) window.oiInitOperatorIndexSelects('#' + tabId);
+  }
+
+  function oiRefreshTableAfterAdd(opttype) {
+    var p = oiResolveOperatorPanel(opttype);
+    oiActivateRightTab(p.tab);
+    $.ajax({
+      type: 'POST',
+      url: urls.bindTable,
+      data: { name: p.name, opertype: p.opertype },
+      success: function (html) { oiPutTable(p.table, html); },
+      error: function () { oiMsg('Sorry!', 'Operator saved but table could not refresh. Please reload the page.', 'error'); }
+    });
+  }
+
+  window.oiAddNewOperator = function () {
+    var optnm = $('#operator_Name').val();
+    var opttype = $('#onlyoptype').val();
+    var optcode = $('#new_opt_code').val();
+    var secPwd = $('#txtSecurityPassword').val();
+    if (!opttype) { oiMsg('Sorry!', 'Please select Particular Service.', 'error'); return; }
+    if (!optcode || !optnm) { oiMsg('Sorry!', 'Please enter Operator Code and Name.', 'error'); return; }
+    if (!secPwd) { oiMsg('Sorry!', 'Please enter Security Password.', 'error'); return; }
+  $.ajax({
+      type: 'POST',
+      url: urls.addOperator,
+      dataType: 'json',
+      data: { optnm: optnm, opttype: opttype, optcode: optcode, SECPWD: secPwd },
+      success: function (data) {
+        var ok = data === 1 || data === '1' || data === true;
+        var badPwd = data === 0 || data === '0';
+        if (ok) {
+          if (typeof ToastrMessage === 'function') ToastrMessage();
+          if (window.toastr) toastr.success('New Operator has been Added Successfully !');
+          oiMsg('Good job!', 'New Operator has been added successfully!', 'success');
+          try { $('#onlyoptype').val('').trigger('change'); } catch (e0) { $('#onlyoptype').val(''); }
+          $('#new_opt_code, #operator_Name, #txtSecurityPassword').val('');
+          $('#addoprmodal11').modal('hide');
+          oiRefreshTableAfterAdd(opttype);
+        } else if (badPwd) {
+          if (typeof ToastrMessage === 'function') ToastrMessage();
+          if (window.toastr) toastr.error('Wrong Security Password Please Check !');
+          oiMsg('Sorry!', 'Wrong Security Password. Please check!', 'error');
+        } else {
+          oiMsg('Sorry!', 'Could not add operator. Please try again.', 'error');
+        }
+      },
+      error: function () {
+        oiMsg('Sorry!', 'Server busy, please try after some time!', 'error');
+      }
+    });
+  };
+
+  $('#btnAddoperator').off('click.oiAdd').on('click.oiAdd', function (e) {
+    e.preventDefault();
+    window.oiAddNewOperator();
+  });
+
+  /* Edit limit (defaultModal2) */
+  $('#btnEditopRes').off('click.oiEditLim').on('click.oiEditLim', function (e) {
+    e.preventDefault();
+    var opertype = $('#HDoptypeselection').val();
+    $.ajax({
+      type: 'POST',
+      url: urls.editSetting,
+      data: {
+        id: $('#HDOPID').val(),
+        resendtime: $('#txtprepaidresendtime').val(),
+        nillcount: $('#txtprepaidnillcount').val(),
+        nilltime: $('#txtprepaidnilltime').val(),
+        dublicatetime: $('#txtdublicatetime').val(),
+        minimum: $('#txtprepaidminimum').val(),
+        maximum: $('#txtprepaidmaximum').val(),
+        resendcount: $('#rprepaidCounter').val(),
+        opertype: opertype
+      },
+      success: function (result) {
+        $('#HDOPID').val(0);
+        $('#defaultModal2').modal('hide');
+        window.oiPutTableByOpertype(opertype, result);
+        oiMsg('Good job!', 'Operator limit settings saved successfully!', 'success');
+      },
+      error: function () { oiMsg('Sorry!', 'Could not save limit settings. Please try again.', 'error'); }
+    });
+  });
+
+  /* Edit operator code (defaultModal12) */
+  $('#btnupdateopcode').off('click.oiEditCode').on('click.oiEditCode', function (e) {
+    e.preventDefault();
+    var opertype = $('#HDoptypeselection').val();
+    var opcod = $('#txtnewPrepaidoptcode').val();
+    if (!opcod) { oiMsg('Sorry!', 'Please enter operator code.', 'error'); return; }
+    $.ajax({
+      type: 'POST',
+      url: urls.editOpcode,
+      data: { id: $('#HDOPDCODENEW').val(), opcode: opcod, opertype: opertype },
+      success: function (result) {
+        $('#HDOPDCODENEW').val(0);
+        $('#txtnewPrepaidoptcode').val('');
+        $('#defaultModal12').modal('hide');
+        window.oiPutTableByOpertype(opertype, result);
+        oiMsg('Good job!', 'Operator code updated successfully!', 'success');
+      },
+      error: function () { oiMsg('Sorry!', 'Could not update operator code.', 'error'); }
+    });
+  });
+
+  /* Amount block modal */
+  $('#btnAddAmountBlock').off('click.oiAmtBlk').on('click.oiAmtBlk', function (e) {
+    e.preventDefault();
+    var name = $('#HDOptnameforAmount').val();
+    $.ajax({
+      type: 'POST',
+      url: urls.addAmountBlock,
+      data: { amount: $('#txtblockamount').val(), User: $('#txtblockuser').val(), name: name },
+      dataType: 'json',
+      success: function (result) {
+        $('#txtblockamount').val('');
+        if (window.oiRenderBlockAmountTable) window.oiRenderBlockAmountTable(result);
+        oiMsg('Good job!', 'Amount block added successfully!', 'success');
+      },
+      error: function () { oiMsg('Sorry!', 'Could not save amount block.', 'error'); }
+    });
+  });
+
+  if (window.oiInitOperatorIndexSelects) window.oiInitOperatorIndexSelects('.OperatorIndex_Page');
+  if (window.oiRefreshSearch) window.oiRefreshSearch();
+})(window.vmAdminJq || window.jQuery);
+</script>
+}

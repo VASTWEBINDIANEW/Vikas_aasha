@@ -1,200 +1,155 @@
 ﻿@model IEnumerable<Vastwebmulti.Models.api_total_fund_recive_by_admin_Result>
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "ReceiveFund_by_admin";
+    ViewBag.Title = "Fund Receive From Admin";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var reports = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.api_total_fund_recive_by_admin_Result>();
+    var rowCount = reports.Count;
+
+    var frmDate = (Request["txt_frm_date"] ?? "").Trim();
+    var toDate = (Request["txt_to_date"] ?? "").Trim();
+    if (string.IsNullOrEmpty(frmDate)) { frmDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+    if (string.IsNullOrEmpty(toDate)) { toDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+
+    var dateMode = ViewBag.chk != null && ViewBag.chk.ToString() == "post" ? "post" : "get";
+
+    var totalTransfer = reports.Sum(x => x.balance ?? 0m);
+    var totalNet = reports.Sum(x => x.TotalFund ?? 0m);
+    var totalCredit = reports.Sum(x => x.cr ?? 0m);
+    var totalOldCredit = reports.Sum(x => x.oldcrbalance ?? 0m);
+    var totalRemainPre = reports.Sum(x => x.remianold ?? 0m);
+    var totalRemainPost = reports.Sum(x => x.remainamount ?? 0m);
 }
-<style>
-    .dropdown-menu {
-        margin-top: 81px !important;
-    }
 
-    .btn-group, .btn-group-vertical {
-        box-shadow: none;
-    }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-    .ppp {
-        margin-top: -20px !important;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-userwise-comm-page saas-receive-fund-admin-page saas-api-receive-fund-page">
 
-    .form-inline .bootstrap-select.btn-group, .form-horizontal .bootstrap-select.btn-group, .form-group .bootstrap-select.btn-group {
-        height: 29px;
-    }
+    <div class="container-fluid vm-opr-page-shell">
 
-    .form-iconmy {
-        top: 0px;
-        padding: 6px 7px;
-    }
-
-    .rechargepdfexal {
-        width: 100%;
-        text-align: right;
-    }
-    .recivefund-api table tr td p {
-        margin: 0px !important;
-    }
-    .recivefund-api table {
-        background: #f5f5f5;
-    }
-    .recivefund-api table tr td button.btn{background:transparent !important;}
-
-    @@media screen and (max-width:1366px) and (min-width:766px) {
-        .input-daterange.input-group input {
-            text-align: right;
+        @{
+            var rfFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiReceiveFundForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode },
+                { "data-frm-date", frmDate },
+                { "data-to-date", toDate }
+            };
         }
-    }
+        @using (Html.BeginForm("ReceiveFund_by_admin", "Home", FormMethod.Post, rfFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
 
-    @@media screen and (max-width:991px) {
-        .usrwise-pageheader {
-            width: 100% !important;
-            float: left;
-        }
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-        .col-md-1, .rechargepdfexal {
-            margin-top: 0px !important;
-        }
-    }
+                    <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>Reports</li>
+                        <li>Fund Receive</li>
+                    </ol>
 
-    @@media only screen and (max-width:766px) {
-        .ls-closed section.content {
-            margin-left: 0px;
-            padding: 0px 10px;
-        }
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters">
 
-        .recieve-fund-api .col-md-6 {
-            padding: 0px;
-            margin-bottom: 5px;
-        }
-
-        .recieve-fund-api .col-md-3 .form-group {
-            margin-bottom: 5px;
-        }
-
-        .recieve-fund-api .col-md-1 {
-            padding: 0px !important;
-            width: auto;
-            float: left;
-        }
-
-        .recieve-fund-api .col-md-2 {
-            width: 50%;
-            float: left;
-            padding: 0px;
-        }
-
-        .recieve-fund-api .col-md-1 button {
-            width: 98%;
-        }
-
-        .receive-fund-table {
-            padding: 0px;
-            margin-top: 10px;
-        }
-        .col-md-1 {
-            width: auto;
-            float: left !important;
-            padding-left: 0px !important;
-        }
-
-        .bread-same-all-page.breadsameall-second ul {
-            margin-bottom: 0;
-        }
-
-        .col-md-3 {
-            width: 100%;
-            float: left;
-        }
-        .col-md-3 {
-            margin-top: 4px;
-        }
-
-    }
-
-</style>
-<section class="content">
-    <div class="container-fluid">
-
-        <!--Four-Design-Api-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>Fund Receive From Admin History</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                @*<li><a href="javascript:void(0);">Basic Setting&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>*@
-                <li><a href="javascript:void(0);">Fund Receive</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Api-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-md-12">
-                <div class="card" style="margin-bottom:0px;">
-                    @using (Html.BeginForm("ReceiveFund_by_admin", "Home", FormMethod.Post))
-                    {
-                    <div class="row recieve-fund-api">
-                        <div class="col-md-6 usrwise-pageheader" style="width:auto;float:left;">
-                            <div class="bread-same-all-page breadsameall-second" style="width:100%;float:left;">
-                                <ul class="">
-                                    <li class="smli">
-                                        <a href="@Url.Action("Dashboard","Home")" class="fullbodydycolorbg tmw-total-color-one">
-                                            Dashboard&nbsp;<img src="../../ashok-images/rightaeps.svg" alt="right-arrow" style="width:12px;margin-top:-2px;">
-                                        </a>
-                                    </li>
-                                    <li class="fullbodydycolorbg tmw-total-color-one">
-                                        Fund Receive History
-                                    </li>
-                                </ul>
+                        <div class="vm-dmt-filter-search-group">
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_frm_date", frmDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_frm_date", placeholder = "From", title = "From date" })
                             </div>
-
-
-
-                        </div>
-                        <div class="col-md-2" style="width:auto !important;float:right !important;">
-                            <div class="rechargepdfexal" style="float:right;">
-                                <span><img src="~/ashok-images/pdf.png"><input type="button" id="btnPDF" value="PDF" style="border:0px;background:transparent"></span>
-                                <span>
-                                    <img src="~/ashok-images/xls.png"><input type="button" id="btnExport" value="Export" style="border:0px;background:transparent;">
-                                </span>
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_to_date", toDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_to_date", placeholder = "To", title = "To date" })
                             </div>
-                        </div>
-
-                        <div class="col-md-1" style="padding:0px 5px;float:right;">
-
-                            <button type="submit" class="btn  waves-effect" style=" height:32px;background:transparent;border:1px solid #ddd;">
-                                <i class="fa fa-search" style="top:-1px;font-size:16px;color:black;"></i>
-                                <span style="top:-2px;color:black;">Search</span>
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search vm-radiant-search-btn" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
                             </button>
-
                         </div>
 
-                        <div class="col-md-3" style="padding:0px;float:right;">
-                            <div class="form-group">
-                                <div class="input-daterange input-group">
-                                    <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg" aria-hidden="true"></i></div>
-                                    @Html.TextBox("txt_frm_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd;height:32px; ", autocomplete = "off" })
-                                    <span class="input-group-addon" style="padding:0px;min-width:5px;">
-
-                                    </span>
-                                    <div style="position:relative;width:100%;float:left;">
-                                        <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg" aria-hidden="true"></i></div>
-                                        @Html.TextBox("txt_to_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd;height:32px; ", autocomplete = "off" })
-                                    </div>
-                                </div>
-                                <!-- /.input group -->
-                            </div>
-                        </div>
                     </div>
 
-                        
-                    }
                 </div>
-            </div>
-        </div>
-        <div class="row clearfix recivefund-api">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 receive-fund-table">
-                <div class="card">
 
-                    <div class="table-responsive tableseconddes-master" style="position:inherit;">
-                        <table class="table table-bordered table-striped table-hover  " style="width:100%;">
-                            <thead style="background-color:whitesmoke;">
+                <div class="vm-opr-totals-panel vm-dmt-totals-panel" id="apiRfTotalsPanel" style="display:none;" aria-hidden="true">
+                    <div class="vm-dmt-totals-head">
+                        <div class="vm-dmt-totals-head__title">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            <span>Receive fund totals</span>
+                        </div>
+                        <button type="button" class="vm-dmt-totals-hide-btn" id="apiRfHideTotalsBtn" title="Hide totals" aria-label="Hide totals">
+                            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="vm-opr-totals-grid vm-dmt-totals-grid vm-radiant-totals-grid">
+                        <div class="vm-opr-total-card vm-opr-total-card--primary">
+                            <span class="vm-opr-total-card__label">Net amount</span>
+                            <strong class="vm-opr-total-card__value">&#8377; @totalNet.ToString("N2")</strong>
+                        </div>
+                        <div class="vm-opr-total-card vm-opr-total-card--success">
+                            <span class="vm-opr-total-card__label">Total transfer</span>
+                            <strong class="vm-opr-total-card__value">@totalTransfer.ToString("N2")</strong>
+                        </div>
+                        <div class="vm-opr-total-card vm-opr-total-card--pending">
+                            <span class="vm-opr-total-card__label">Current credit</span>
+                            <strong class="vm-opr-total-card__value">@totalCredit.ToString("N2")</strong>
+                        </div>
+                        <div class="vm-opr-total-card vm-opr-total-card--failed">
+                            <span class="vm-opr-total-card__label">Old credit</span>
+                            <strong class="vm-opr-total-card__value">@totalOldCredit.ToString("N2")</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        }
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-hand-holding-usd" aria-hidden="true"></i>
+                        <span>Fund receive from admin history</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <span class="vm-radiant-record-badge" title="Total records">
+                            Records: <strong>@rowCount</strong>
+                        </span>
+                        <span class="vm-radiant-inline-total" title="Total net amount">
+                            Total: <strong>&#8377; @totalNet.ToString("N2")</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
+                        </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" class="vm-opr-icon-btn vm-opr-totals-btn vm-dmt-totals-btn vm-rf-admin-totals-btn" id="apiRfToggleTotalsBtn" title="Show totals" aria-expanded="false" aria-controls="apiRfTotalsPanel">
+                                <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Export PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiReceiveFundReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
                                 <tr>
                                     <th>Admin&nbsp;Info</th>
                                     <th>Total&nbsp;Transfer</th>
@@ -205,141 +160,388 @@
                                     <th>Old&nbsp;Credit</th>
                                     <th>Net&nbsp;Amt</th>
                                     <th>Date</th>
-
                                 </tr>
                             </thead>
-                            <tbody>
-                                @foreach (var item in Model)
-                                {
-                                    <tr style="background:no-repeat;">
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <div class="btn-group" role="group">
-                                                    <button type="button" class="btn btn-default waves-effect dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Click to All information">
-                                                        @item.email
-                                                    </button>
-                                                    <ul class="dropdown-menu ppp">
-                                                        <li>
-                                                            <a href="javascript:void(0);" class="waves-effect waves-block" style="border-bottom:1px solid #f1efef;line-height:11px;">
-                                                                @item.Name
-                                                                <p style="font-size: 11px;">Name</p>
-                                                            </a>
-                                                        </li>
-
-                                                        <li>
-                                                            <a href="javascript:void(0);" class="waves-effect waves-block" style="border-bottom:1px solid #f1efef;line-height:11px;">
-                                                                @item.comment
-                                                                <p style="font-size: 11px;">Comment</p>
-                                                            </a>
-                                                        </li>
-
-                                                    </ul>
-
-                                                </div>
-                                            </div>
-
-                                        </td>
-                                        <td><p>@item.balance</p></td>
-                                        <td><p>@item.bal_type</p></td>
-                                        <td><p>@item.remianold</p></td>
-                                        <td><p>@item.remainamount</p></td>
-                                        <td><p>@item.cr</p></td>
-                                        <td><p>@item.oldcrbalance</p></td>
-                                        <td><p>@item.TotalFund</p></td>
-                                        <td><p>@item.date</p></td>
-
-                                    </tr>
-                                }
+                            <tbody id="apiRfRows">
+                                @Html.Partial("_ApiReceiveFundRows", reports)
                             </tbody>
-                            @*<tfoot style="background-color:whitesmoke;">
-                                    <tr>
-                                        <td>Total</td>
-                                        <td>@Model.Sum(m => m.balance)</td>
+                            @if (reports.Any())
+                            {
+                                <tfoot>
+                                    <tr class="vm-rf-admin-table-foot">
+                                        <td><strong>Total</strong></td>
+                                        <td class="vm-rf-admin-num"><strong>@totalTransfer.ToString("N2")</strong></td>
                                         <td></td>
-                                        <td>@Model.Sum(m => m.remianold)</td>
-                                        <td>@Model.Sum(m => m.remainamount)</td>
-                                        <td>@Model.Sum(m => m.cr)</td>
-                                        <td>@Model.Sum(m => m.oldcrbalance)</td>
-                                        <td>@Model.Sum(m => m.TotalFund)</td>
+                                        <td class="vm-rf-admin-num"><strong>@totalRemainPre.ToString("N2")</strong></td>
+                                        <td class="vm-rf-admin-num"><strong>@totalRemainPost.ToString("N2")</strong></td>
+                                        <td class="vm-rf-admin-num"><strong>@totalCredit.ToString("N2")</strong></td>
+                                        <td class="vm-rf-admin-num"><strong>@totalOldCredit.ToString("N2")</strong></td>
+                                        <td class="vm-rf-admin-num"><strong>@totalNet.ToString("N2")</strong></td>
                                         <td></td>
-
                                     </tr>
-                                </tfoot>*@
+                                </tfoot>
+                            }
                         </table>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
-    
 </section>
 
+<div class="modal fade saas-admin-modal vm-dmt-modal vm-dmt-detail-modal vm-rf-admin-detail-modal" id="apiRfDetailModal" tabindex="-1" role="dialog" aria-labelledby="apiRfDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header saas-admin-modal-header accent-violet">
+                <div class="saas-admin-modal-head-main">
+                    <div class="saas-admin-modal-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></div>
+                    <div class="saas-admin-modal-title-wrap">
+                        <h4 class="modal-title saas-admin-modal-title" id="apiRfDetailTitle">Admin details</h4>
+                        <span class="saas-admin-modal-subtitle">Fund receive information</span>
+                    </div>
+                </div>
+                <button type="button" class="saas-admin-modal-close" data-dismiss="modal" aria-label="Close">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body saas-admin-modal-body saas-admin-modal-scroll vm-dmt-modal-body">
+                <div class="vm-dmt-modal-grid vm-dmt-modal-grid--2">
+                    <div class="vm-dmt-modal-field">
+                        <label>Email</label>
+                        <div class="vm-dmt-modal-readonly" id="apiRfDetEmail">—</div>
+                    </div>
+                    <div class="vm-dmt-modal-field">
+                        <label>Name</label>
+                        <div class="vm-dmt-modal-readonly" id="apiRfDetName">—</div>
+                    </div>
+                    <div class="vm-dmt-modal-field vm-dmt-modal-field--full">
+                        <label>Comment</label>
+                        <div class="vm-dmt-modal-readonly" id="apiRfDetComment">—</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer saas-admin-modal-footer">
+                <button type="button" class="saas-admin-modal-btn saas-admin-modal-btn--ghost" data-dismiss="modal">
+                    <i class="fas fa-times" aria-hidden="true"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
+@section PostVmScripts {
+    <script src="~/MainFrontDesign/js/admin-report-datepicker.js?v=3"></script>
+    <script>
+        window.apiRfExcelUrl = '@Url.Action("ExcelReceiveFund_by_admin", "Home")';
+        window.apiRfPdfUrl = '@Url.Action("PDFReceiveFund_by_admin", "Home")';
 
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<script src="~/Swalalert/sweetalert-dev.js">
-</script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-
-<script>
-
-    $(document).ready(function()
-    {
-        $('.input-daterange').datepicker({
-            format: "yyyy-mm-dd",
-            todayHighlight: true,
-            autoclose: true,
-            orientation: "bottom auto",
-
-        });
-        var val = '@ViewBag.chk';
-        if (val != "post") {
-            $("#txt_frm_date").datepicker("setDate", new Date());
-            $("#txt_to_date").datepicker("setDate", new Date());
+        function apiRfSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiReceiveFundReport tbody tr').each(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) {
+                    $(this).toggle(q.length === 0);
+                    return;
+                }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
         }
-    });
-</script>
 
-<script>
-    $(document).ready(function () {
-        $('#example').DataTable({
-            dom: 'Bfrtip',
-            buttons: [
-                'copyHtml5',
-                'excelHtml5',
-                'csvHtml5',
-                'pdfHtml5',
-                'print'
-            ]
-        });
-    });
-</script>
+        function apiRfExportQuery() {
+            return 'txt_frm_date=' + encodeURIComponent($('#txt_frm_date').val() || '')
+                + '&txt_to_date=' + encodeURIComponent($('#txt_to_date').val() || '');
+        }
 
-<script>
-    $("#btnExport").click(function(){
-        var txt_frm_date = $('#txt_frm_date').val();
-        var txt_to_date = $('#txt_to_date').val();
+        function apiRfOpenDetail($btn) {
+            var $ = window.jQuery;
+            if (!$ || !$btn || !$btn.length) { return; }
+            $('#apiRfDetEmail').text($btn.attr('data-email') || '—');
+            $('#apiRfDetName').text($btn.attr('data-name') || '—');
+            $('#apiRfDetComment').text($btn.attr('data-comment') || '—');
+            $('#apiRfDetailModal').modal('show');
+        }
 
-        var url = '@Url.Action("ExcelReceiveFund_by_admin", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date;
+        function bootApiReceiveFund() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiReceiveFund, 50);
+                return;
+            }
 
-        location.href = url;
-});
-</script>
+            if (typeof window.initAdminReportDateForm === 'function') {
+                window.initAdminReportDateForm('#apiReceiveFundForm');
+            } else if ($.fn.datepicker) {
+                $('#txt_frm_date, #txt_to_date').datepicker({
+                    format: 'yyyy-mm-dd',
+                    todayHighlight: true,
+                    autoclose: true,
+                    orientation: 'bottom auto',
+                    container: 'body'
+                });
+                if ($('#apiReceiveFundForm').attr('data-date-mode') !== 'post') {
+                    $('#txt_frm_date').datepicker('setDate', new Date());
+                    $('#txt_to_date').datepicker('setDate', new Date());
+                }
+            }
 
+            $('#myInput').on('keyup', apiRfSearch);
 
-<script>
-    $("#btnPDF").click(function () {
-        var txt_frm_date = $('#txt_frm_date').val();
-        var txt_to_date = $('#txt_to_date').val();
+            $('#btnExport').on('click', function () {
+                window.location.href = window.apiRfExcelUrl + '?' + apiRfExportQuery();
+            });
 
-        var url = '@Url.Action("PDFReceiveFund_by_admin", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date;
-        window.open(
-url,
-  '_blank' // <- This is what makes it open in a new window.
-);
-    });
-</script>
+            $('#btnPDF').on('click', function () {
+                window.open(window.apiRfPdfUrl + '?' + apiRfExportQuery(), '_blank');
+            });
+
+            $(document).on('click', '.vm-rf-admin-detail-btn', function () {
+                apiRfOpenDetail($(this));
+            });
+
+            var $panel = $('#apiRfTotalsPanel');
+            var $toggle = $('#apiRfToggleTotalsBtn');
+            var $hide = $('#apiRfHideTotalsBtn');
+
+            function hideTotals() {
+                $panel.hide().attr('aria-hidden', 'true');
+                $toggle.attr('aria-expanded', 'false');
+            }
+
+            $toggle.on('click', function () {
+                if ($panel.is(':visible')) {
+                    hideTotals();
+                } else {
+                    $panel.show().attr('aria-hidden', 'false');
+                    $toggle.attr('aria-expanded', 'true');
+                }
+            });
+
+            $hide.on('click', hideTotals);
+        }
+
+        if (document.readyState === 'complete') {
+            bootApiReceiveFund();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiReceiveFund);
+        } else {
+            window.setTimeout(bootApiReceiveFund, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-receive-fund-page {
+            --api-rch-date-width: 116px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+            flex: 1 1 auto !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field {
+            flex: 0 0 var(--api-rch-date-width) !important;
+            width: var(--api-rch-date-width) !important;
+            max-width: var(--api-rch-date-width) !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 1080px !important;
+            max-width: none !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tbody td,
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tfoot td {
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            white-space: nowrap !important;
+            padding: 10px 8px !important;
+            text-transform: uppercase !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tbody td,
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tfoot td {
+            font-size: 13px !important;
+            vertical-align: middle !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table thead th:first-child,
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tbody td.vm-rf-admin-info-cell {
+            min-width: 140px !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tbody td.vm-rf-admin-text {
+            min-width: 88px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table thead th:nth-child(n+2):nth-child(-n+8),
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tbody td.vm-rf-admin-num,
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tfoot td.vm-rf-admin-num {
+            min-width: 96px !important;
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table thead th:nth-child(9),
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table tbody td.vm-rf-admin-date {
+            min-width: 130px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport tbody td.vm-rf-admin-net {
+            font-weight: 800 !important;
+            color: #0f172a !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport tfoot tr.vm-rf-admin-table-foot td {
+            background: #f8fafc !important;
+            border-top: 2px solid #e2e8f0 !important;
+            font-weight: 800 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport tbody td.vm-opr-table-empty {
+            text-align: center !important;
+            white-space: normal !important;
+            font-weight: 600 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-receive-fund-page {
+                --api-rch-date-width: calc(50% - 4px);
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-opr-page-shell {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-toolbar-one-line .vm-dmt-breadcrumb {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                border-right: none !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-inline-filters.vm-dmt-filter-row,
+            body.saas-admin-ui section.content.saas-api-receive-fund-page.saas-ticket-report-page .vm-dmt-filter-row--ticket.vm-dmt-filter-row--one-line {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                flex-wrap: wrap !important;
+                justify-content: flex-start !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field {
+                flex: 1 1 calc(50% - 4px) !important;
+                max-width: calc(50% - 4px) !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .vm-opr-toolbar-search {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                height: 36px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+                flex-direction: column !important;
+                gap: 8px !important;
+                padding: 10px 12px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-dmt-table-panel__right {
+                flex-wrap: wrap !important;
+                width: 100% !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-sell-rch-table-search {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-sell-rch-table-search input {
+                width: 100% !important;
+                height: 36px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-opr-table-wrap,
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .table-responsive.vm-opr-table-scroll {
+                display: block !important;
+                width: 100% !important;
+                overflow-x: auto !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-receive-fund-page #apiReceiveFundReport.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 980px !important;
+            }
+        }
+
+        @@media (max-width: 767.98px) {
+            body.saas-admin-ui section.content.saas-api-receive-fund-page .vm-opr-page-shell {
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+        }
+    </style>
+}

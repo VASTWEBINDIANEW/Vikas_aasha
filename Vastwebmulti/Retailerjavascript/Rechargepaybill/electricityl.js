@@ -1,5 +1,34 @@
 ﻿/*get electricty dropdown text function */
+function vmRchElectricityResetExtraFields() {
+    var extraIds = ["divprocessingcycle", "divbillunit", "divcity", "divcitytamilnaduoperator", "divbillRefId"];
+    var i;
+    for (i = 0; i < extraIds.length; i++) {
+        var el = document.getElementById(extraIds[i]);
+        if (el) {
+            el.style.display = "none";
+        }
+    }
+    var cityCell = document.getElementById("divcity");
+    if (cityCell) {
+        cityCell.className = "vm-rch-fcell vm-rch-fop";
+    }
+    var tamilCell = document.getElementById("divcitytamilnaduoperator");
+    if (tamilCell) {
+        tamilCell.className = "vm-rch-fcell vm-rch-fop";
+    }
+}
+
 function electricitydropdown(x) {
+    vmRchElectricityResetExtraFields();
+
+    if (!x || x === "Select Operators") {
+        document.getElementById("txtelectricity").placeholder = "Consumer Number";
+        document.getElementById("electricitymessage").style.display = "none";
+        document.getElementById("btncontinue").style.display = "block";
+        document.getElementById("txtelectricity").value = "";
+        return;
+    }
+
     if (x === "MSEDC - MAHARASHTRA") {
 
         $("#divpayamount").addClass("col-md-1");
@@ -218,8 +247,8 @@ function electricitydropdown(x) {
         document.getElementById("divbillunit").style.display = "none";
         document.getElementById("divcity").style.display = "block";
         document.getElementById("txtelectricity").value = "";
-        document.getElementById("divcity").className = "col-md-2";
-        document.getElementById("btngetviewbill").style.marginLeft = "-11px";
+        document.getElementById("divcity").className = "vm-rch-fcell vm-rch-fop";
+        document.getElementById("btngetviewbill").style.marginLeft = "";
         document.getElementById("ddlcitymessage").style.marginTop = "-27px";
         document.getElementById("divcitytamilnaduoperator").style.display = "none";
     }
@@ -234,8 +263,8 @@ function electricitydropdown(x) {
         document.getElementById("divcity").style.display = "none";
         document.getElementById("divcitytamilnaduoperator").style.display = "block";
         document.getElementById("txtelectricity").value = "";
-        document.getElementById("divcitytamilnaduoperator").className = "col-md-2";
-        document.getElementById("btngetviewbill").style.marginLeft = "-11px";
+        document.getElementById("divcitytamilnaduoperator").className = "vm-rch-fcell vm-rch-fop";
+        document.getElementById("btngetviewbill").style.marginLeft = "";
         document.getElementById("ddlcitymessage").style.marginTop = "-27px";
 
     }

@@ -1,154 +1,95 @@
-﻿@model Vastwebmulti.Areas.RETAILER.Models.remmulti
+﻿
+@model Vastwebmulti.Areas.RETAILER.Models.remmulti
 
-@* vm-rch: purana loader <style> hataya — retailer-recharge-modern.css (sec-12) me port *@
-<div id="elecpay" class="vm-rch-formgrid elecpaymyclass fund-transfer-form">
+@* vm-rch: purana loader/row layout hataya — retailer-recharge-modern.css (Water/Landline jaisa) *@
+<div id="elecpay" class="vm-rch-formgrid vm-rch-elec-grid fund-transfer-form">
     <div class="vm-rch-fcell vm-rch-fop elecpay-first">
         <div>
             <p id="electricityoperator" class="vm-rch-err"></p>
         </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="input-group">
-                @Html.DropDownList("eddltype", ViewBag.opeartor as SelectList, "Select Operators", new { id = "eddltype", @class = "form-control", required = "required", onchange = "electricityddl(this)" })
-                <div class="input-group-addon in-addon">
-
-                </div>
-
-            </div>
-            <!-- /.input group -->
-        </div>
-
+        <i class="fa fa-bolt vm-rch-in-ico vm-rch-in-ico--op" aria-hidden="true"></i>
+        @Html.DropDownList("eddltype", ViewBag.opeartor as SelectList, "Select Operators", new { id = "eddltype", @class = "form-control", required = "required", onchange = "electricityddl(this)" })
     </div>
-
 
     <div class="vm-rch-fcell vm-rch-fnum" id="divconsumerno">
         <div>
             <p id="electricitymessage" class="vm-rch-err"></p>
-
         </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="txtelectricity1" style="margin-top:-2px; height:37px;" id="elecity">
-                <input type="text" id="txtelectricity" name="txtelectricity" class="form-control" placeholder="Consumer Number">
-            </div>
+        <i class="fa fa-id-card vm-rch-in-ico" aria-hidden="true"></i>
+        <div id="elecity" class="txtelectricity1">
+            <input type="text" id="txtelectricity" name="txtelectricity" class="form-control" placeholder="Consumer Number" autocomplete="off">
         </div>
     </div>
-
-    <!--Paybillamount-->
 
     <div class="vm-rch-fcell vm-rch-famt" id="divpayamount">
         <div>
             <p id="amountelectricityMessage" class="vm-rch-err"></p>
         </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="txtelectricity1" style="margin-top:-1px; height:37px;">
-                <input type="text" id="electricityAmount" name="electricityAmount" class="form-control" placeholder="Amount" onkeypress="return AmountWithDecimal(this,event)" />
-
-                <!--Add Button View-->
-                <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 wamount-input-type" id="btngetviewbill">
-                    <div class="form-group" style="margin-bottom:0px;">
-                        <div class="form-line" style="border-bottom:none;">
-                            <input type="button" id="btnnn2" class="btn bg-blue-grey" value="View Bill" style="height:37px;float:left;border:0;border-radius:8px;background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;font-weight:700;" onclick="Getviewbill('eddltype')" />
-                        </div>
-                    </div>
-                </div>
-                <!--Add Button View-->
-            </div>
+        <i class="fa fa-inr vm-rch-in-ico" aria-hidden="true"></i>
+        <input type="text" id="electricityAmount" name="electricityAmount" class="form-control" placeholder="Amount" onkeypress="return AmountWithDecimal(this,event)" autocomplete="off" />
+        <input type="hidden" id="electricityCustomerName" value="" />
+        <div class="wamount-input-type" id="btngetviewbill">
+            <input type="button" id="btnnn2" class="btn bg-blue-grey" value="View Bill" onclick="Getviewbill('eddltype')" />
         </div>
     </div>
-    <!--billRefId in instantpay BBPS-->
-    <div class="col-md-1" id="divbillRefId" style="display: none;">
+
+    <div class="vm-rch-fcell vm-rch-fcircle" id="divbillRefId" style="display:none;">
+        <input type="text" id="BillRefId" name="BillRefId" class="form-control" style="display:none;" />
+    </div>
+
+    <div class="vm-rch-fcell vm-rch-fcircle" id="divprocessingcycle" style="display:none;">
         <div>
-            <p id="amountelectricityMessage" style="margin-top: 10px;
-        color: #E91E63;
-        font-size: 10px;
-        padding-left: 1px;
-        top: -15px !important;
-"></p>
+            <p id="processingcycle" class="vm-rch-err"></p>
         </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="" style="margin-top:-1px;border:1px solid #dddddd; height:37px;">
-                <input type="text" id="BillRefId" name="BillRefId" class="form-control" style="display:none;" />
-            </div>
-        </div>
+        <input type="text" id="ProcessingCycle" name="ProcessingCycle" class="form-control" placeholder="Cycle Number" onkeypress="return isNumber(event)" autocomplete="off" />
     </div>
-    <!--Processing cycle number-->
-    <div class="col-md-1" id="divprocessingcycle" style="display:none;padding-left: 4px;padding-right: 0;">
-        <div style="height:28px;">
-            <p id="processingcycle" style="margin-top:10px; color:#E91E63; font-size:10px; padding-left:1px;position: absolute;top: -16px;margin: 0;"></p>
-        </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="" style="margin-top:-29px;">
-                <input type="text" id="ProcessingCycle" name="ProcessingCycle" class="form-control" placeholder="Cycle Number" onkeypress="return isNumber(event)" style="border:1px solid #dddddd;" />
-            </div>
-        </div>
-    </div>
-    <!--Bill Uit-->
-    <div class="col-md-1" id="divbillunit" style="display:none;padding:0px;padding-left:4px;">
-        <div style="height:28px;position:absolute;top:-16px;">
-            <p id="billunitmessage" style="margin: 0px; color: #E91E63; font-size: 10px; padding-left: 1px;"></p>
-        </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="" style="margin-top: -2px; border: 1px solid #dddddd; height: 37px;">
-                <input type="text" id="billunit" name="billunit" class="form-control" placeholder="Bill Unit" onkeypress="return isNumber(event)" style="padding-left: 3px; font-size: 12px; padding-right: 0;" />
-            </div>
-        </div>
-    </div>
-    <!--City-->
-    <div class="col-md-3" style="display:none;" id="divcity">
-        <div style="height:28px;position:absolute;top:-16px;">
-            <p id="ddlcitymessage" style="margin:0px; color:#E91E63; font-size:10px; padding-left:1px;"></p>
-        </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="" id="ddlcty" style="border-bottom:1px solid red;border:1px solid #dddddd; height:37px;">
-                <select id="ddlcity" name="ddlcity" class="form-control">
-                    <option value="">Select City</option>
-                    <option value="Ahmedabad">Ahmedabad</option>
-                    <option value="Surat">Surat</option>
-                    <option value="Agra">Agra</option>
-                    <option value="Bhiwandi">Bhiwandi</option>
-                    <option value="Dahej">Dahej</option>
-                </select>
-            </div>
 
+    <div class="vm-rch-fcell vm-rch-fcircle" id="divbillunit" style="display:none;">
+        <div>
+            <p id="billunitmessage" class="vm-rch-err"></p>
         </div>
+        <input type="text" id="billunit" name="billunit" class="form-control" placeholder="Bill Unit" onkeypress="return isNumber(event)" autocomplete="off" />
+    </div>
 
-    </div>
-    <div class="col-md-3" style="display:none;" id="divcitytamilnaduoperator">
-        <div style="height:28px;position:absolute;">
-            <p id="ddlcitymessage" style="margin-top:10px; color:#E91E63; font-size:10px; padding-left:1px;"></p>
+    <div class="vm-rch-fcell vm-rch-fop" id="divcity" style="display:none;">
+        <div>
+            <p id="ddlcitymessage" class="vm-rch-err"></p>
         </div>
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="" id="ddlctytamil" style="margin-top:0px; border-bottom:1px solid red;border:1px solid #dddddd; height:37px;">
-                <select id="ddlcitytamilnadu" name="ddlcitytamilnadu" class="form-control">
-                    <option value="">Select City</option>
-                    <option value="ChennaiNorth">Chennai North</option>
-                    <option value="ChennaiSouth">Chennai South</option>
-                    <option value="Coimbatore">Coimbatore</option>
-                    <option value="Erode">Erode</option>
-                    <option value="Madurai">Madurai</option>
-                    <option value="Tirunelveli">Tirunelveli</option>
-                    <option value="Trichy">Trichy</option>
-                    <option value="Vellore">Vellore</option>
-                    <option value="Villupuram">Villupuram</option>
-                </select>
-            </div>
+        <div id="ddlcty">
+            <select id="ddlcity" name="ddlcity" class="form-control">
+                <option value="">Select City</option>
+                <option value="Ahmedabad">Ahmedabad</option>
+                <option value="Surat">Surat</option>
+                <option value="Agra">Agra</option>
+                <option value="Bhiwandi">Bhiwandi</option>
+                <option value="Dahej">Dahej</option>
+            </select>
         </div>
     </div>
-    <!--Continue button-->
+
+    <div class="vm-rch-fcell vm-rch-fop" id="divcitytamilnaduoperator" style="display:none;">
+        <div>
+            <p id="ddlcitymessage" class="vm-rch-err"></p>
+        </div>
+        <div id="ddlctytamil">
+            <select id="ddlcitytamilnadu" name="ddlcitytamilnadu" class="form-control">
+                <option value="">Select City</option>
+                <option value="ChennaiNorth">Chennai North</option>
+                <option value="ChennaiSouth">Chennai South</option>
+                <option value="Coimbatore">Coimbatore</option>
+                <option value="Erode">Erode</option>
+                <option value="Madurai">Madurai</option>
+                <option value="Tirunelveli">Tirunelveli</option>
+                <option value="Trichy">Trichy</option>
+                <option value="Vellore">Vellore</option>
+                <option value="Villupuram">Villupuram</option>
+            </select>
+        </div>
+    </div>
+
     <div class="vm-rch-fcell vm-rch-fbtn2" id="btncontinue">
-        <input type="submit" id="btn2" class="btn bg-blue-grey" value="Continue" onclick="GetSelectedTextValue('eddltype')" />
+        <input type="submit" id="btn2" class="btn bg-blue-grey" value="Pay Bill" onclick="GetSelectedTextValue('eddltype')" />
     </div>
-    <!--View Bill button-->
-    <!--
-    <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1" id="btngetviewbill">
-        <div class="form-group" style="margin-bottom:0px;">
-            <div class="form-line" style="margin-top:25px !important; border-bottom:none;">
-                <input type="button" id="btnnn" class="btn bg-blue-grey" value="View Bill" style="height:37px;float:left;border:0;border-radius:8px;background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;font-weight:700;" onclick="Getviewbill('eddltype')" />
-            </div>
-        </div>
-    </div>
-
-    -->
-
 </div>
 
 <div id="elecmsgBox" style="margin-top:10px;"></div>
@@ -158,6 +99,7 @@
         <th style="width:10%;"></th>
         <th style="width:25%;">Operator</th>
         <th style="width:25%;">Recharge to</th>
+        <th style="width:20%;" id="thcustnameelec">Customer Name</th>
         <th style="width:10%;">amount</th>
         <th style="width:15%;display:none;">Service Fee </th>
 
@@ -173,6 +115,7 @@
         </td>
         <td style="font-size: 18px;"><b><span id="showoptelec"></span> </b></td>
         <td class="border-centerbe" style="font-size: 24px;"><b> <span id="shownumberelec"></span> </b></td>
+        <td class="border-centerbe" id="tdcustnameelec" style="font-size: 18px;"><b><span id="showcustnameelec"></span></b></td>
         <td class="border-centerbe" style="font-size: 24px;"><b><span id="showamountelec"></span></b></td>
         <td style="display:none;">
             <input type="number" class="form-control" id="servicefeelectricty" placeholder="Enter Fee" value="0" style="display:none;" />
@@ -197,13 +140,13 @@
 
         <td>
             <button style="        float: right;
-        background: linear-gradient(135deg, #1e40af, #3b82f6) !important; border: 0px;color: #fff; padding: 4px 19px;font-size: 20px;" onclick="elecprocessToPay()">
+        background: linear-gradient(to right, var(--main-bg-lcolor), var(--main-bg-rcolor)) !important; border: 0px;color: #fff; padding: 4px 19px;font-size: 20px;" onclick="elecprocessToPay()">
                 Procces To Pay
             </button>
         </td>
         @*<td>
                 <button style="        float: right;
-            background: linear-gradient(135deg, #1e40af, #3b82f6) !important; border: 0px;color: #fff; padding: 4px 19px;font-size: 20px;" onclick="elecrechargeconfirm()">
+            background: linear-gradient(to right, var(--main-bg-lcolor), var(--main-bg-rcolor)) !important; border: 0px;color: #fff; padding: 4px 19px;font-size: 20px;" onclick="elecrechargeconfirm()">
                     Procces To Pay
                 </button>
             </td>*@
@@ -219,7 +162,7 @@
     <tr>
         <td style="font-size: 20px;"><b> <span id="rchstatuschkelec"></span> </b></td>
         <td class="border-centerbe border-centerbess" style="font-size: 20px;"><b><span id="rchmsgelec"></span></b></td>
-        <td><button style="float: right;background: linear-gradient(135deg, #1e40af, #3b82f6) !important;border: 0px;color: #fff;padding: 4px 19px;font-size: 20px;" onclick="Rechargeagainelec()">Recharge Again</button></td>
+        <td><button style="float: right;background: linear-gradient(to right , var(--main-bg-lcolor), var(--main-bg-rcolor)) !important;border: 0px;color: #fff;padding: 4px 19px;font-size: 20px;" onclick="Rechargeagainelec()">Recharge Again</button></td>
     </tr>
 </table>
 
@@ -286,6 +229,7 @@
         var cycleno = $("#ProcessingCycle").val();
         var billunit = $("#billunit").val();
         var Amount = $("#electricityAmount").val();
+        $('#electricityCustomerName').val('');
         var ddlcity = $("#ddlcity").val();
         var ddlcitytamil = $("#ddlcitytamilnadu").val();
 
@@ -336,12 +280,25 @@
                $('.loader').hide();
                if (result.Response == 'SUCCESS') {
                    var displayValues = "";
-                   $.each(JSON.parse(result.DisplayValues), function (key, val) {
-                       if (!val.label.includes('Incentive')) {
+                   var customerName = "";
+                   var dv = JSON.parse(result.DisplayValues);
+                   if (typeof dv === "string") {
+                       // Mobikwik: sirf name string aati hai
+                       customerName = dv;
+                       displayValues = "Customer Name : " + dv + "</br>";
+                   } else {
+                       $.each(dv, function (key, val) {
+                           var lbl = (val && val.label) ? val.label : "";
+                           if (lbl.indexOf('Incentive') === -1) {
+                               displayValues = displayValues + lbl + ' : ' + val.value + "</br>";
+                           }
+                           if (customerName == "" && /(customer|consumer)\s*name|^\s*name\s*$/i.test(lbl)) {
+                               customerName = val.value;
+                           }
+                       });
+                   }
+                   $('#electricityCustomerName').val(customerName);
 
-                           displayValues = displayValues + val.label + ' : ' + val.value + "</br>";
-                       }
-                   });
 
                    var newrow = "<table class='col-sm-4 table-responsive table-bordered'><tr>";
                    newrow += "<td>" + displayValues +"</td></tr>";
@@ -384,6 +341,7 @@
                                   ""+result.Message+""
                    "</div>";
                    $('#electricityAmount').val('');
+                   $('#electricityCustomerName').val('');
                    $('#electricityduedate').val('');
                    $('#ElectricityCustomerTbl').append(newRow);
                    $('#ElectricityCustomerInfo').css('display', 'block');
@@ -398,6 +356,7 @@
         j('#eddltype').select2().trigger('change');
         $('#txtelectricity').text("");
         $('#electricityAmount').text("");
+        $('#electricityCustomerName').val('');
         $('#BillRefId').text("");
         $('#ProcessingCycle').text("");
         $('#billunit').text("");
@@ -441,6 +400,13 @@
             $('#showoptelec').text(eleddl);
             $('#shownumberelec').text(txtval);
             $('#showamountelec').text(Amount);
+            var custName = $('#electricityCustomerName').val();
+            $('#showcustnameelec').text(custName);
+            if (custName) {
+                $('#thcustnameelec, #tdcustnameelec').show();
+            } else {
+                $('#thcustnameelec, #tdcustnameelec').hide();   // view bill nahi kiya to column chhup jayega
+            }
             $('#electricityduedate').text(duedate);
             $('#ElectricityCustomerInfo').hide();
             $('#elecpay').hide();
@@ -475,6 +441,7 @@
         var cycleno = $("#ProcessingCycle").val();
         var billunit = $("#billunit").val();
         var Amount = $("#electricityAmount").val();
+
         var duedate = $("#electricityduedate").val();
         var ddlcity = "";
         if (eleddl === "TNEB-Tamil Nadu") {
@@ -484,6 +451,7 @@
             ddlcity = $("#ddlcity").val();
         }
         var BillRefId = $("#BillRefId").val();
+        var CustomerName = $('#electricityCustomerName').val();
         var servicefeelectricty = $("#servicefeelectricty").val();
         if (servicefeelectricty != "") {
             /* call function*/
@@ -501,7 +469,7 @@
                     $.ajax({
                         type: "POST",
                         url: "@Url.Action("Recharge","Home")",
-                        data: { OperatorName: eleddl, OptCode: eleddlvalue, mobileno: txtval, Amount: Amount, optional1: optional1, optional2: cycleno, optional3: "", optional4: "", comm: "", BillRefId: BillRefId, servicefee: servicefeelectricty, billduedate: duedate, Rechargepin: pinValue },
+                        data: { OperatorName: eleddl, OptCode: eleddlvalue, mobileno: txtval, Amount: Amount, optional1: optional1, optional2: cycleno, optional3: "", optional4: "", comm: "", BillRefId: BillRefId, servicefee: servicefeelectricty, billduedate: duedate, Rechargepin: pinValue, CustomerName: CustomerName },
                         cache: false,
                         dataType: 'json',
                         beforeSend: function () {
@@ -616,4 +584,8 @@
               $("#servicefeelectricty").css("border-color", "#FF0000");
         }
     }
+</script>
+<script>
+    $('#txtelectricity').on('input', function () { $('#electricityCustomerName').val(''); });
+    $('#eddltype').on('change', function () { $('#electricityCustomerName').val(''); });
 </script>

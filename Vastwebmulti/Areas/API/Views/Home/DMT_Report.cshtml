@@ -1,424 +1,739 @@
 ﻿@model List<Vastwebmulti.Models.money_transfer_report_paging_Result>
+@using System.Collections.Generic
 @{
-    ViewBag.Title = "DMT_Report";
+    ViewBag.Title = "Financial Services";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var frmDate = (Request["txt_frm_date"] ?? "").Trim();
+    var toDate = (Request["txt_to_date"] ?? "").Trim();
+    if (string.IsNullOrEmpty(frmDate)) { frmDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+    if (string.IsNullOrEmpty(toDate)) { toDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+
+    var selectedStatus = (Request["ddl_status"] ?? "ALL").Trim();
+    if (selectedStatus == "Status") { selectedStatus = "ALL"; }
+    var selectedType = (Request["ddl_Type"] ?? "ALL").Trim();
+    if (selectedType == "Type") { selectedType = "ALL"; }
+    var dateMode = ViewBag.chk != null && ViewBag.chk.ToString() == "post" ? "post" : "get";
+    var reportRows = Model ?? new List<Vastwebmulti.Models.money_transfer_report_paging_Result>();
 }
-<style>
-    .table.dataTable thead th, table.dataTable thead td {
-        padding: 8px 4px 6px 4px;
-    }
 
-    .table.dataTable tbody th, table.dataTable tbody td {
-        padding: 8px 4px 6px 4px;
-    }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-    .dropdown-menu {
-        margin-top: 75px !important;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-dmt-report-page">
 
-    .bootstrap-select.btn-group:not(.input-group-btn), .bootstrap-select.btn-group[class*="col-"] {
-        height: 20px;
-    }
+    <div class="container-fluid vm-opr-page-shell">
 
-    .rechargepdfexal {
-        width: 100%;
-    }
-
-        .rechargepdfexal button span {
-            height: 20px !important;
+        @{
+            var dmtFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiDmtReportForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode },
+                { "data-frm-date", frmDate },
+                { "data-to-date", toDate }
+            };
         }
+        @using (Html.BeginForm("DMT_Report", "Home", FormMethod.Post, dmtFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
 
-    #pdfblock .pdfblocks {
-        position: static;
-        border: 0px;
-        padding: 0px 9px;
-        height: 32px;
-    }
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-    #successtotal, #Failedtotal, #Pendingtotal {
-        float: right;
-    }
+                    <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>Reports</li>
+                        <li>Financial Services</li>
+                    </ol>
 
-    .form-iconmy {
-        padding: 6px 7px;
-        top: 0px;
-    }
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters">
 
-    @@media only screen and (max-width:991px) {
-        .dmt_report .col-md-2 {
-            padding: 0px;
-            width: 50%;
-            float: left;
-            padding-right: 0px !important;
-        }
-
-            .dmt_report .col-md-2 .select2 {
-                width: 100% !important;
-            }
-
-        .ls-closed section.content {
-            margin-left: 5px;
-            margin-right: 5px;
-        }
-
-        .dmt_report .col-md-5 {
-            width: 100%;
-            float: left;
-        }
-
-        .dmt_report .col-md-2 .form-group {
-            margin-bottom: 5px;
-        }
-
-        .col-md-2.api-dmt-search {
-            padding: 0px !important;
-            margin-top: 5px;
-        }
-
-            .col-md-2.api-dmt-search button {
-                width: 98%;
-            }
-
-        .dmt-pdf {
-            padding: 0px;
-        }
-
-        .rechargepdfexal {
-            width: 100%;
-        }
-
-        .col-md-12.dmt-table {
-            padding: 0px;
-            margin-top: 10px;
-        }
-
-        .dmt_report .col-md-5 {
-            margin-top: 5px;
-        }
-
-        .col-md-2.api-dmt-search {
-            width: auto;
-            float: left;
-        }
-
-        .col-lg-4.col-md-4.col-sm-4.col-xs-4.rechargepdfexal {
-            position: absolute;
-            right: 0;
-            bottom: 5px;
-            padding-right: 0px !important;
-        }
-    }
-</style>
-<section class="content">
-    <div class="container-fluid">
-
-        <!--Four-Design-Admin-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>Financial Services</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                @*<li><a href="javascript:void(0);">Developer's&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>*@
-                <li><a href="javascript:void(0);">Financial Services</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Admin-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-md-12">
-                <div class="">
-                    <div class="row">
-                        <div class="col-md-8">
-                            <div class="row">
-                                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 selecttwo-full">
-                                    @using (Html.BeginForm("DMT_Report", "Home", FormMethod.Post))
-                                    {
-                                        <div class="">
-                                            <div class="row dmt_report">
-
-
-                                                <div class="col-md-2" style="padding-right:0px;">
-                                                    <div class="form-group">
-                                                        <div class="">
-                                                            @Html.DropDownList("ddl_status", new List<SelectListItem>
-                                                    {
-                                                    new SelectListItem{ Text="Status",Value="ALL",},
-                                                    new SelectListItem{Text="SUCCESS",Value="SUCCESS"},
-                                                    new SelectListItem{Text="Pending",Value="PENDING"},
-                                                    new SelectListItem{Text="FAILED",Value="FAILED"}
-                                                    }, new { @class = "for-select2 form-control", data_live_search = "true" })
-
-                                                        </div>
-                                                    </div>
-                                               </div>
-                                                <div class="col-md-2" style="padding:0px 5px;">
-                                                    <div class="form-group">
-                                                        <div class="">
-                                                            @Html.DropDownList("ddl_Type", new List<SelectListItem>
-                                                    {
-                                                     new SelectListItem{ Text="Type",Value="ALL",},
-                                                     new SelectListItem{Text="Transfer",Value="IMPS"},
-                                                     new SelectListItem{Text="Verify",Value="IMPS_VERIFY"}
-                                                    }, new { @class = "for-select2 form-control", data_live_search = "true" })
-
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-md-5" style="padding:0px;">
-                                                    <div class="form-group" style="margin-bottom:0px;margin-top:0px;">
-                                                        <div class="input-daterange input-group">
-                                                            <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                                            @Html.TextBox("txt_frm_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd; height:32px;", autocomplete = "off" })
-                                                            <span class="input-group-addon" style="min-width:5px;padding:0px;">
-
-                                                            </span>
-                                                            <div style="position:relative;width:100%;float:left;">
-                                                                <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                                                @Html.TextBox("txt_to_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd; height:32px;", autocomplete = "off" })
-                                                            </div>
-                                                        </div>
-                                                        <!-- /.input group -->
-                                                    </div>
-                                                </div>
-
-
-                                                <div class="col-md-2 api-dmt-search" style="padding:0px 5px;">
-                                                    <div class="form-group">
-                                                        <div class="form-line" style="border-bottom:none;">
-
-                                                            <button type="submit" class="btn" style=" height:32px;border:1px solid #c7c2c2;background:transparent;">
-                                                                <i class="fa fa-search" style="top:-1px;font-size:13px;color:black;"></i>
-                                                                <span style="top:-1px;color:black;">Search</span>
-                                                            </button>
-
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    }
-
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 rechargepdfexal" style="width:auto;float:right;padding-right:15px;">
-                            <div style="float:right;">
-                                @*<span><img src="~/ashok-images/pdf.png"><input type="button" id="btnPDF" value="PDF" style="margin-left:2px; "></span>*@
-                                <span>
-                                    <img src="~/ashok-images/xls.png"><input type="button" id="btnExport" value="Export" style="margin-left:2px;">
-                                </span>
-
-                                @*<button onclick="findtotal()" class="btn" id="pdfblock" style=" margin-left:2px; height:32px;border:1px solid #c7c2c2;background:#dedddd;margin-top:-3px;">
-                                    <span class="displaypdf" style="top:-1px;color:black;">TOTAL</span>
-                                    <strong class="pdfblocks" style="display:none;float:right; width:80% !important">
-                                        <span id="successtotal" style="background-color:green !important;height: 25px !important;font-size: 18px !important"></span>
-                                        <span id="Failedtotal" style="background-color:red !important;height: 25px !important;font-size: 18px !important"></span>
-                                        <span id="Pendingtotal" style="background-color:orange !important;height: 25px !important;font-size: 18px !important"></span>
-                                    </strong>
-                                </button>*@
+                        <div class="vm-api-rch-filter-pair">
+                            <div class="vm-opr-field vm-dmt-field vm-radiant-field--status">
+                                @Html.DropDownList("ddl_status", new SelectList(new[]
+                                {
+                                    new SelectListItem { Text = "ALL Status", Value = "ALL" },
+                                    new SelectListItem { Text = "SUCCESS", Value = "SUCCESS" },
+                                    new SelectListItem { Text = "Pending", Value = "PENDING" },
+                                    new SelectListItem { Text = "FAILED", Value = "FAILED" }
+                                }, "Value", "Text", selectedStatus), new { id = "ddl_status", @class = "vm-opr-select vm-dmt-select form-control for-select2", @title = "Status", data_live_search = "true" })
                             </div>
 
+                            <div class="vm-opr-field vm-dmt-field vm-api-field--operator">
+                                @Html.DropDownList("ddl_Type", new SelectList(new[]
+                                {
+                                    new SelectListItem { Text = "ALL Types", Value = "ALL" },
+                                    new SelectListItem { Text = "Transfer", Value = "IMPS" },
+                                    new SelectListItem { Text = "Verify", Value = "IMPS_VERIFY" }
+                                }, "Value", "Text", selectedType), new { id = "ddl_Type", @class = "vm-opr-select vm-dmt-select form-control for-select2", @title = "Transfer type", data_live_search = "true", data_placeholder = "Type" })
+                            </div>
+                        </div>
+
+                        <div class="vm-dmt-filter-search-group">
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_frm_date", frmDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_frm_date", placeholder = "From", title = "From date" })
+                            </div>
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_to_date", toDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_to_date", placeholder = "To", title = "To date" })
+                            </div>
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search vm-radiant-search-btn" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
+                            </button>
                         </div>
 
                     </div>
 
-                    <div>
-
-                    </div>
-                </div>
-            </div>
-
-
-
-        </div>
-        <div class="row clearfix">
-            <div class="col-md-12 dmt-table">
-                <div class="card">
-                    <div>
-                        <div class="table-responsive" style="position:inherit;">
-                            <table id="example1" class="table table-bordered table-striped table-hover tableseconddes-master" style="width:100%; font-size:12px;">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th style="width:100px;">Status</th>
-                                        <th>Sender&nbsp;No</th>
-                                        <th>Beneficiary&nbsp;A/C</th>
-                                        <th>Amount</th>
-                                        <th>Charge</th>
-                                        <th>Debit ₹</th>
-                                        <th>Pre ₹</th>
-                                        <th>Post ₹</th>
-                                        <th>Request&nbsp;Date</th>
-                                        <th>Response&nbsp;Date</th>
-                                        <th>Print</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (Model != null)
-                                    {
-                                        foreach (var item in Model)
-                                        {
-                                            DateTime Req_time = Convert.ToDateTime(item.trans_time);
-                                            DateTime resp_time = Convert.ToDateTime(item.response_time);
-                                            var color = "";
-                                            var fontsize = "";
-
-                                            if (item.status.Contains("REFUND") || item.status.Contains("REFUND AGAINST"))
-                                            {
-                                                color = "#673AB7";
-                                                fontsize = "9px;";
-                                            }
-                                            if (item.status.ToUpper().Contains("PENDING"))
-                                            {
-                                                color = "#FF9800";
-                                            }
-                                            if (item.status.ToUpper().Contains("SUCCESS"))
-                                            {
-                                                color = "green";
-                                            }
-                                            if (item.status.ToUpper().Contains("FAILED"))
-                                            {
-                                                color = "red";
-                                            }
-
-                                            <tr>
-                                                @{
-                                                    decimal debit1 = 0;
-                                                    decimal amount1 = 0;
-                                                    decimal usercomm = 0;
-                                                    if (item.Roles == "API")
-                                                    {
-                                                        if (item.Trans_type.Contains("IMPS_VERIFY"))
-                                                        {
-                                                            debit1 = Convert.ToDecimal(item.rem_comm);
-                                                        }
-                                                        else
-                                                        {
-                                                            amount1 = Convert.ToDecimal(item.amount);
-                                                            usercomm = Convert.ToDecimal(item.rem_comm);
-                                                            debit1 = amount1 + usercomm;
-                                                        }
-                                                    }
-                                                }
-
-                                                <td style="color:@color;font-weight:700;font-size:@fontsize;">@item.status&nbsp;</td>
-                                                <td>@item.senderno</td>
-                                                <td><span style="color:@color;">@item.Trans_type</span>&nbsp;⇒&nbsp;@item.accountno&nbsp;@item.recivername</td>
-                                                <td>@item.amount</td>
-                                                <td>@item.charge</td>
-                                                <td>@debit1</td>
-                                                <td>@item.user_remain_pre</td>
-                                                <td>@item.user_remain</td>
-                                                <td>@Req_time.ToString("d-MMM-yyyy HH:mm:ss")</td>
-                                                @if (item.response_time != null)
-                                                {
-                                                    <td>@resp_time.ToString("d-MMM-yyyy HH:mm:ss")</td>
-                                                }
-                                                else
-                                                {
-                                                    <td>@item.response_time</td>
-                                                }
-                                                <td>
-                                                    @if (item.status.ToUpper().Contains("SUCCESS"))
-                                                    {
-                                                        <button id="but" onclick="GotoPDF('@item.trans_common_id')" href="#" style="border:none;background:none;" data-toggle="tooltip" data-placement="bottom" title="Click To Print Generate Invoice"><i class="material-icons">print</i></button>
-                                                    }
-                                                    else if (item.status.ToUpper().Contains("PENDING"))
-                                                    {
-                                                        <button id="but" onclick="GotoPDF('@item.trans_common_id')" href="#" style="border:none;background:none;" data-toggle="tooltip" data-placement="bottom" title="Click To Print Generate Invoice"><i class="material-icons">print</i></button>
-                                                    }
-                                                </td>
-                                            </tr>
-                                        }
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-
-                    </div>
                 </div>
 
             </div>
+        }
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                        <span>Financial services report</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
+                        </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiDmtReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Sender&nbsp;No</th>
+                                    <th>Beneficiary&nbsp;A/C</th>
+                                    <th>Amount</th>
+                                    <th>Charge</th>
+                                    <th>Debit</th>
+                                    <th>Pre</th>
+                                    <th>Post</th>
+                                    <th>Request&nbsp;Date</th>
+                                    <th>Resp&nbsp;Date</th>
+                                    <th class="noExl">Print</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiDmtRows">
+                                @Html.Partial("_ApiDmtReportRows", reportRows)
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
+
     </div>
-
-
 </section>
 
-<!-- Jquery Core Js -->
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-colorpicker/js/bootstrap-colorpicker.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/jquery.dataTables.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/skin/bootstrap/js/dataTables.bootstrap.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/dataTables.buttons.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.flash.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/jszip.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/pdfmake.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/vfs_fonts.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.html5.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.print.min.js"></script>
-<script src="~/AdminDesign/js/pages/tables/jquery-datatable.js"></script>
+@section PostVmScripts {
+    <script src="~/MainFrontDesign/js/admin-report-datepicker.js?v=3"></script>
+    <script>
+        window.apiDmtSelect2Url = '@Url.Content("~/MainFrontDesign/select2/dist/js/select2.full.min.js")';
+        window.apiDmtExcelUrl = '@Url.Action("ExcelDMT_Report", "Home")';
 
-<script src="~/Swalalert/sweetalert-dev.js"></script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
+        window.apiDmtGotoPdf = function (id) {
+            var url = '@Url.Action("IMPSPDF", "Home")?Idno=' + encodeURIComponent(id || '');
+            window.open(url, '_blank');
+        };
 
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
-<script src="~/MainFrontDesign/select2/dist/js/select2.full.min.js"></script>
-<script>
-    function isNumber(evt) {
-        var iKeyCode = (evt.which) ? evt.which : evt.keyCode
-        if (iKeyCode != 45 && iKeyCode > 31 && (iKeyCode < 48 || iKeyCode > 57))
-            return false;
-        return true;
-    }
-</script>
-<!--Calendar Javascript-->
-<script>
-    $(document).ready(function()
-    {
-
-        $('.input-daterange').datepicker({
-            format: "yyyy-mm-dd",
-            todayHighlight: true,
-            autoclose: true,
-            orientation: "bottom auto",
-
-        });
-        var val = '@ViewBag.chk';
-        if (val != "post") {
-            $("#txt_frm_date").datepicker("setDate", new Date());
-            $("#txt_to_date").datepicker("setDate", new Date());
+        function apiDmtSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiDmtReport tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
         }
 
-    })
-</script>
+        function apiDmtExportQuery() {
+            return 'txt_frm_date=' + encodeURIComponent($('#txt_frm_date').val() || '')
+                + '&txt_to_date=' + encodeURIComponent($('#txt_to_date').val() || '')
+                + '&ddl_status=' + encodeURIComponent($('#ddl_status').val() || 'ALL')
+                + '&ddl_Type=' + encodeURIComponent($('#ddl_Type').val() || 'ALL');
+        }
 
-<script type="text/javascript">
-                   function GotoPDF(e) {
-                       // alert(e)
-                       var idno = e.toString();
-                       var url = '@Url.Action("IMPSPDF", "Home")?Idno=' + idno + '';
-                       //window.location.href = url,;
-                       window.open(url, '_blank');
-                   }
-</script>
-<script>
-    var jq = $.noConflict();
-    jq('.for-select2').select2();
-</script>
+        function bootApiDmtReport() {
+            var $ = window.jQuery;
+            if (!$ || !$.fn || !$.fn.datepicker) {
+                window.setTimeout(bootApiDmtReport, 50);
+                return;
+            }
 
-<script>
-    $("#btnExport").click(function () {
-        var txt_frm_date = $('#txt_frm_date').val();
-        var txt_to_date = $('#txt_to_date').val();
-        var ddl_status = $('#ddl_status').val();
-        var ddl_Type = $('#ddl_Type').val();
-        var url = '@Url.Action("ExcelDMT_Report", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddl_status=' + ddl_status + '&ddl_Type=' + ddl_Type ;
-        location.href = url;
-});
-</script>
+            function afterPlugins() {
+                $('.saas-api-dmt-report-page .for-select2').each(function () {
+                    var $el = $(this);
+                    if ($.fn.select2 && !$el.hasClass('select2-hidden-accessible')) {
+                        var opts = {
+                            width: '100%',
+                            dropdownParent: $('body'),
+                            containerCssClass: 'vm-ecom-select2',
+                            dropdownCssClass: 'vm-ecom-select2-drop',
+                            minimumResultsForSearch: 0
+                        };
+                        var ph = ($el.attr('data-placeholder') || '').trim();
+                        if (ph) {
+                            opts.placeholder = ph;
+                            opts.allowClear = false;
+                        }
+                        $el.select2(opts);
+                    }
+                });
+
+                if (typeof window.initAdminReportDateForm === 'function') {
+                    window.initAdminReportDateForm('#apiDmtReportForm');
+                } else {
+                    $('#txt_frm_date, #txt_to_date').datepicker({
+                        format: 'yyyy-mm-dd',
+                        todayHighlight: true,
+                        autoclose: true,
+                        orientation: 'bottom auto',
+                        container: 'body'
+                    });
+                    if ($('#apiDmtReportForm').attr('data-date-mode') !== 'post') {
+                        $('#txt_frm_date').datepicker('setDate', new Date());
+                        $('#txt_to_date').datepicker('setDate', new Date());
+                    }
+                }
+
+                $('#myInput').on('keyup', apiDmtSearch);
+                $('#btnExport').on('click', function () {
+                    window.location.href = window.apiDmtExcelUrl + '?' + apiDmtExportQuery();
+                });
+            }
+
+            if ($.fn.select2) {
+                afterPlugins();
+                return;
+            }
+            var s = document.createElement('script');
+            s.src = window.apiDmtSelect2Url;
+            s.onload = afterPlugins;
+            document.body.appendChild(s);
+        }
+
+        if (document.readyState === 'complete') {
+            bootApiDmtReport();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiDmtReport);
+        } else {
+            window.setTimeout(bootApiDmtReport, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-dmt-report-page {
+            --api-rch-filter-width: 128px;
+            --api-rch-date-width: 116px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair {
+            display: contents !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+            flex: 1 1 auto !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair > .vm-opr-field,
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair > .vm-dmt-field {
+            flex: 0 0 var(--api-rch-filter-width) !important;
+            width: var(--api-rch-filter-width) !important;
+            min-width: var(--api-rch-filter-width) !important;
+            max-width: var(--api-rch-filter-width) !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field {
+            flex: 0 0 var(--api-rch-date-width) !important;
+            width: var(--api-rch-date-width) !important;
+            max-width: var(--api-rch-date-width) !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
+
+        /* Operator-report CSS squeezes col1/col2 to 42px/52px + table-layout:fixed — reset for API DMT */
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 1100px !important;
+            max-width: none !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            line-height: 1.25 !important;
+            letter-spacing: 0.03em !important;
+            text-transform: uppercase !important;
+            white-space: nowrap !important;
+            padding: 10px 8px !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table tbody td {
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+            vertical-align: middle !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table tbody td:nth-child(1) {
+            min-width: 108px !important;
+            width: auto !important;
+            max-width: none !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table tbody td:nth-child(2) {
+            min-width: 104px !important;
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table tbody td.vm-dmt-beneficiary-cell {
+            min-width: 148px !important;
+            width: auto !important;
+            max-width: none !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(5),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(7),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(8) {
+            min-width: 76px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(9),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(10) {
+            min-width: 124px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table thead th:nth-child(11),
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table tbody td.vm-dmt-action-cell {
+            min-width: 56px !important;
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-status {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-status em { font-style: normal; }
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-status--success { background: #e7f7ee; color: #15803d; }
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-status--failed { background: #fdecec; color: #c62828; }
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-status--pending { background: #fff7e0; color: #a16207; }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-beneficiary-cell {
+            max-width: 220px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-type-chip {
+            display: inline-block;
+            margin-right: 4px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: #eef1f6;
+            color: #5b6b82;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-ellipsis {
+            display: inline-block;
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-amt-cell {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-time-chip {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-act-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #5b6b82;
+            cursor: pointer;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Tablet & mobile — match API Recharge Index (higher specificity than desktop nowrap) */
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-dmt-report-page {
+                --api-rch-filter-width: 100%;
+                --api-rch-date-width: calc(50% - 4px);
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair > .vm-dmt-field,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-dmt-field {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-field--status,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-field--operator {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-page-shell {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-main-card,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-table-panel {
+                max-width: 100% !important;
+                min-width: 0 !important;
+                overflow: visible !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-toolbar-unified,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-toolbar-shell {
+                max-width: 100% !important;
+                min-width: 0 !important;
+                overflow: visible !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+                overflow-x: visible !important;
+                gap: 8px !important;
+                align-items: stretch !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-toolbar-one-line .vm-radiant-breadcrumb,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-toolbar-one-line .vm-dmt-breadcrumb {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                border-right: none !important;
+                padding-right: 0 !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters.vm-dmt-filter-row,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page.saas-ticket-report-page .vm-dmt-filter-row--ticket.vm-dmt-filter-row--one-line {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                justify-content: flex-start !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+                overflow: visible !important;
+            }
+
+            /* Undo flight/ticket mobile 50% cols when filter-pair uses display:contents on small screens */
+            body.saas-admin-ui section.content.saas-api-dmt-report-page.saas-ticket-report-page .vm-dmt-filter-row--ticket > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page.saas-ticket-report-page .vm-dmt-filter-row--ticket > .vm-dmt-field {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                column-gap: 0 !important;
+                row-gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                flex: 1 1 100% !important;
+                align-items: stretch !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-filter-row--one-line > .vm-api-rch-filter-pair {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page.saas-dmt-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-opr-field,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page.saas-dmt-report-page .vm-dmt-filter-row--one-line .vm-api-rch-filter-pair > .vm-dmt-field {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair .select2-container,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-api-rch-filter-pair .select2-container {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair .select2-selection--single,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .select2-selection--single {
+                height: 36px !important;
+                min-height: 36px !important;
+                max-height: 36px !important;
+                font-size: 13px !important;
+                box-sizing: border-box !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair .select2-selection__rendered,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-api-rch-filter-pair .select2-selection__rendered {
+                line-height: 34px !important;
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                padding-left: 6px !important;
+                padding-right: 20px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                white-space: nowrap !important;
+                display: block !important;
+                box-sizing: border-box !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair select.for-select2,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair .vm-opr-select,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-api-rch-filter-pair .vm-dmt-select {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                display: flex !important;
+                flex-wrap: wrap !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                margin: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .vm-dmt-field--date {
+                flex: 1 1 calc(50% - 4px) !important;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: calc(50% - 4px) !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-input {
+                width: 100% !important;
+                min-width: 0 !important;
+                height: 36px !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .vm-opr-toolbar-search,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-radiant-search-btn {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                margin: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                padding: 10px 12px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-table-panel__right {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-sell-rch-table-search,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-sell-rch-table-search input.vm-sell-rch-search-input {
+                width: 100% !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                font-size: 13px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-table-actions.saas-acc-export-group {
+                display: inline-flex !important;
+                flex: 0 0 auto !important;
+                flex-wrap: nowrap !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                width: auto !important;
+                max-width: 100% !important;
+                margin-left: auto !important;
+                gap: 6px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-dmt-table-actions .saas-acc-btn {
+                flex: 0 0 auto !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                padding: 0 12px !important;
+                font-size: 13px !important;
+                white-space: nowrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-table-wrap,
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .table-responsive.vm-opr-table-scroll {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: visible !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 980px !important;
+                max-width: none !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page #apiDmtReport tbody td.vm-opr-table-empty {
+                display: table-cell !important;
+                text-align: center !important;
+                padding: 16px 12px !important;
+            }
+        }
+
+        @@media (max-width: 767.98px) {
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-page-shell {
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-input {
+                font-size: 13px !important;
+                height: 36px !important;
+                padding-left: 32px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dmt-report-page .vm-opr-table-panel__title span {
+                font-size: 14px !important;
+            }
+        }
+    </style>
+}
