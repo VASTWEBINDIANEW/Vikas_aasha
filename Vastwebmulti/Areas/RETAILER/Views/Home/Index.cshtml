@@ -1171,6 +1171,11 @@
                 <label>Bill Number:</label>
                 <input type="text" name="billNumber" required>
             </div>
+
+            <div class="form-group" id="fgCustomerName" style="display:none;">
+                <label>Customer Name:</label>
+                <input type="text" name="customerName" readonly>
+            </div>
             
             @*<div class="form-group">
                 <label>Bill Due Date:</label>
@@ -1206,8 +1211,10 @@
             </div>
 
             <div class="actions">
-                <button style="float:right;" type="submit" class="btn-submit">Ok</button>
-                
+                <button type="button" class="btn-print" onclick="printPayConfirmation()">
+                    <i class="fa fa-print" aria-hidden="true"></i> Print
+                </button>
+                <button type="submit" class="btn-submit">Ok</button>
             </div>
         </form>
     </div>
@@ -1242,7 +1249,49 @@
 @*<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>*@
 <!--hide and show viewplanand bestplan onchnage prepaidddl-->
 
+<script>
+    function printPayConfirmation() {
+        var rows = '';
+        $('#paymentForm .form-group').each(function () {
+            var label = $(this).find('label').text();
+            var val = $(this).find('input').val() || '';
+            rows += '<tr><td class="l">' + label + '</td><td>' + $('<div>').text(val).html() + '</td></tr>';
+        });
 
+        var logo = '@Url.Content("~/AdminDesign/BAssured.png")';
+        var html =
+            '<html><head><title>Payment Confirmation</title>' +
+            '<style>' +
+            'body{font-family:Arial,sans-serif;margin:30px;color:#222;}' +
+            '.hd{overflow:hidden;margin-bottom:15px;}' +
+            '.hd h2{color:#0b6fb8;margin:0 0 6px;}' +
+            '.hd p{margin:0;font-size:13px;}' +
+            '.hd img{width:110px;float:right;}' +
+            '.st{background:#dbe9f6;border:1px solid #7aa7cf;padding:8px 10px;font-weight:bold;margin:12px 0;}' +
+            'table{width:100%;border-collapse:collapse;}' +
+            'td{border:1px solid #ccc;padding:9px 10px;font-size:14px;}' +
+            'td.l{width:38%;background:#f2f2f2;font-weight:bold;}' +
+            '</style></head><body>' +
+            '<div class="hd"><img src="' + logo + '" alt="" />' +
+            '<h2>Bharat Connect - Payment Confirmation</h2>' +
+            '<p>Thank You. We have received your payment request.</p></div>' +
+            '<div class="st">Transaction Details</div>' +
+            '<table>' + rows + '</table>' +
+            '</body></html>';
+
+        var w = window.open('', '_blank', 'width=800,height=700');
+        if (!w) { return; }
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+        setTimeout(function () { w.focus(); w.print(); }, 600);
+    }
+
+    $(document).on('submit', '#paymentForm', function (e) {
+        e.preventDefault();
+        $('#payConfirmationPopup').hide();
+    });
+</script>
 
 <script type="text/javascript">
     $(document).ready(function () {

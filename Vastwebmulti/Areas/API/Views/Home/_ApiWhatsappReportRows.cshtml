@@ -1,0 +1,71 @@
+@model List<Vastwebmulti.Models.whatsapp_report_Result>
+@using System.Linq
+@{
+    Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.whatsapp_report_Result>();
+}
+
+@if (items.Any())
+{
+    var i = 1;
+    foreach (var item in items)
+    {
+        var stsRaw = item.sts ?? "";
+        var tone = "pending";
+        var fa = "fa-clock-o";
+
+        if (stsRaw.IndexOf("fail", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || stsRaw.IndexOf("reject", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || stsRaw.IndexOf("error", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            tone = "failed";
+            fa = "fa-times";
+        }
+        else if (stsRaw.IndexOf("success", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || stsRaw.IndexOf("sent", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || stsRaw.IndexOf("deliver", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            tone = "success";
+            fa = "fa-check";
+        }
+        else if (stsRaw.IndexOf("pending", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || stsRaw.IndexOf("queue", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            tone = "pending";
+            fa = "fa-clock-o";
+        }
+
+        var mobile = string.IsNullOrWhiteSpace(item.mobile) ? "—" : item.mobile;
+        var message = string.IsNullOrWhiteSpace(item.message) ? "—" : item.message;
+        var apiMsg = string.IsNullOrWhiteSpace(item.rchmessage) ? "—" : item.rchmessage;
+        var sendTime = "—";
+        if (item.sendtime.HasValue)
+        {
+            sendTime = item.sendtime.Value.ToString("dd-MMM-yyyy HH:mm:ss");
+        }
+
+        <tr class="vm-dmt-row vm-dmt-row--@tone">
+            <td class="vm-dmt-sr-cell">@i</td>
+            <td>@mobile</td>
+            <td class="vm-dmt-status-cell">
+                <span class="vm-dmt-status vm-dmt-status--@tone" title="@stsRaw">
+                    <i class="fa @fa" aria-hidden="true"></i>
+                    <em>@(string.IsNullOrWhiteSpace(stsRaw) ? "—" : stsRaw)</em>
+                </span>
+            </td>
+            <td class="vm-dmt-text-cell" title="@message">@message</td>
+            <td><span class="vm-dmt-time-chip">@sendTime</span></td>
+            <td class="vm-dmt-text-cell" title="@apiMsg">@apiMsg</td>
+        </tr>
+        i++;
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="6" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+            <span>No WhatsApp records found for selected dates.</span>
+        </td>
+    </tr>
+}

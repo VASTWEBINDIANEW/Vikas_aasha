@@ -1,263 +1,448 @@
-﻿@model IEnumerable<Vastwebmulti.Models.show_dispute_list_Result>
+﻿@model List<Vastwebmulti.Models.show_dispute_list_Result>
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "Dispute_Report";
+    ViewBag.Title = "Dispute Report";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var frmDate = (Request["txt_frm_date"] ?? "").Trim();
+    var toDate = (Request["txt_to_date"] ?? "").Trim();
+    if (string.IsNullOrEmpty(frmDate)) { frmDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+    if (string.IsNullOrEmpty(toDate)) { toDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+
+    var dateMode = ViewBag.chk != null && ViewBag.chk.ToString() == "post" ? "post" : "get";
+    var reportRows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.show_dispute_list_Result>();
+    var recordCount = reportRows.Count;
 }
-<style>
-    .dropdown-menu {
-        margin-top: 81px !important;
-    }
-    .form-iconmy {
-        top: 0px;padding: 6px 7px;
-    }
-     .rechargepdfexal{width:100%;text-align:right;}
 
-    .dealer-four-design.master-four-design .dropdown-menu {
-        margin-top: 0 !important;
-    }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-    @@media screen and (max-width:1366px) and (min-width:766px) {
-        .input-daterange.input-group input {
-            text-align: right;
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-dmt-report-page saas-api-dispute-report-page">
+
+    <div class="container-fluid vm-opr-page-shell">
+
+        @{
+            var disputeFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiDisputeReportForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode },
+                { "data-frm-date", frmDate },
+                { "data-to-date", toDate }
+            };
         }
-    }
+        @using (Html.BeginForm("Dispute_Report", "Home", FormMethod.Post, disputeFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
 
-    @@media screen and (max-width:991px) {
-        .usrwise-pageheader {
-            width: 100% !important;
-            float: left;
-        }
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-        .col-md-1, .rechargepdfexal {
-            margin-top: 0px !important;
-        }
-    }
+                    <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>Reports</li>
+                        <li>Dispute Report</li>
+                    </ol>
 
-    @@media only screen and (max-width:766px){
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters">
 
-    .ls-closed section.content {
-    margin-left: 0px;
-    padding: 0px 10px;
-}   
-    .dispute-filter .col-md-6{padding:0px;margin-bottom:5px;}
-    .dispute-filter .col-md-1 {padding: 0px !important;
-width: 50%;float:left;margin: 5px 0px;}
-      .dispute-filter .col-md-1 button{width:98%;}
-      .dispute-filter .col-md-2{width:50%;float:left;margin:5px 0px;padding:0px;}
-      .dispute-filter-table{padding:0px;}
-        .dispute-filter .col-md-1{width:auto !important;}
-        .col-md-1 {
-            width: auto;
-            float: left !important;
-            padding-left: 0px !important;
-        }
-
-        .bread-same-all-page.breadsameall-second ul {
-            margin-bottom: 0;
-        }
-
-        .col-md-3 {
-            width: 100%;
-            float: left;
-        }
-
-        .col-md-3 {
-            margin-top: 4px;
-        }
-    }
-
-</style>
-<section class="content">
-    <div class="container-fluid">
-
-        <!--Four-Design-Admin-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>All Dispute Report</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Basic Setting&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Dispute Report</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Admin-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="card" style="margin-bottom:10px;">
-                    @using (Html.BeginForm("Dispute_Report", "Home", FormMethod.Post))
-                    {
-                    <div class="row dispute-filter">
-                        <div class="col-md-6 usrwise-pageheader" style="width:auto;float:left;">
-                            <div class="dealer-none-fourclass">
-                                <div class="bread-same-all-page breadsameall-second" style="width:100%;float:left;">
-                                    <ul class="">
-                                        <li class="smli">
-                                            <a href="@Url.Action("Dashboard","Home")" class="fullbodydycolorbg tmw-total-color-one">
-                                                Dashboard&nbsp;<img src="../../ashok-images/rightaeps.svg" alt="right-arrow" style="width:12px;margin-top:-2px;">
-                                            </a>
-                                        </li>
-                                        <li class="fullbodydycolorbg tmw-total-color-one">
-                                            All Dispute Report
-                                        </li>
-                                    </ul>
-                                </div>
-
-
-
+                        <div class="vm-dmt-filter-search-group">
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_frm_date", frmDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_frm_date", placeholder = "From", title = "From date" })
                             </div>
-                        </div>
-                        <div class="col-md-2" style="width:auto;float:right;">
-                            <div class="rechargepdfexal" style="float:right;">
-                                <span><img src="~/ashok-images/pdf.png"><input type="button" id="btnPDF" value="PDF" style="border:0px;background:transparent"></span>
-                                <span>
-                                    <img src="~/ashok-images/xls.png"><input type="button" id="btnExport" value="Export" style="border:0px;background:transparent;">
-                                </span>
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_to_date", toDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_to_date", placeholder = "To", title = "To date" })
                             </div>
-                        </div>
-
-                        <div class="col-md-1" style="padding:0px 5px;float:right;">
-
-                            <button type="submit" class="btn  waves-effect" style="height:32px;border:1px solid #ddd;background:transparent;width:100%;">
-                                <i class="fa fa-search" style="top:-1px;font-size:16px;color:black;"></i>
-                                <span style="top:-2px;color:black;">Search</span>
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search vm-radiant-search-btn" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
                             </button>
-
                         </div>
-                        <div class="col-md-3" style="padding:0px;float:right;">
-                            <div class="form-group" style="margin-bottom:0px;">
-                                <div class="input-daterange input-group">
-                                    <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                    @Html.TextBox("txt_frm_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd; height:32px;", autocomplete = "off" })
-                                    <span class="input-group-addon" style="min-width:5px;padding:0px;">
-
-                                    </span>
-                                    <div style="position:relative;width:100%;float:left;">
-                                        <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                        @Html.TextBox("txt_to_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd;height:32px;", autocomplete = "off" })
-                                    </div>
-                                </div>
-                                <!-- /.input group -->
-                            </div>
-                        </div>
-
-
-
 
                     </div>
-                    }
-                </div>
-            </div>
-        </div>
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 dispute-filter-table">
-                <div class="card">
 
-                    <div>
-                        <div class="table-responsive tableseconddes-master" style="position:inherit;">
-                            <table class="table table-bordered table-striped table-hover  " style="width:100%;">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>SR</th>
-                                        <th>Rch&nbsp;Number</th>
-                                        <th>Operator Name</th>
-                                        <th>Amount</th>
-                                        <th>Recharge Date</th>
-                                        <th>Dispute Reason</th>
-                                        <th>Response</th>
-                                        <th>Dispute Date</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @{int i = 1;}
-                                    @foreach (var item in Model)
-                                    {
-                                        <tr>
-                                            <td>@i</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.rch_number)</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.operator_Name)</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.rch_amount)</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.rch_time)</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.dispute_region)</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.comment)</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.dis_time)</td>
-                                            <td style="">@Html.DisplayFor(modelItem => item.sts)</td>
-                                        </tr>
-                                        i++;
-                                    }
-                                </tbody>
-                            </table>
+                </div>
+
+            </div>
+        }
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>All dispute report</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <span class="vm-radiant-record-badge" title="Total records">
+                            Records: <strong>@recordCount</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
                         </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Export PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiDisputeReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>SR</th>
+                                    <th>Rch&nbsp;Number</th>
+                                    <th>Operator&nbsp;Name</th>
+                                    <th>Amount</th>
+                                    <th>Recharge&nbsp;Date</th>
+                                    <th>Dispute&nbsp;Reason</th>
+                                    <th>Response</th>
+                                    <th>Dispute&nbsp;Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiDisputeRows">
+                                @Html.Partial("_ApiDisputeReportRows", reportRows)
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </section>
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
 
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-<!-- Demo Js -->
-<script src="~/AdminDesign/plugins/bootstrap-colorpicker/js/bootstrap-colorpicker.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/jquery.dataTables.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/skin/bootstrap/js/dataTables.bootstrap.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/dataTables.buttons.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.flash.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/jszip.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/pdfmake.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/vfs_fonts.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.html5.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.print.min.js"></script>
-<script src="~/AdminDesign/js/pages/tables/jquery-datatable.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<script src="~/Swalalert/sweetalert-dev.js">
+@section PostVmScripts {
+    <script src="~/MainFrontDesign/js/admin-report-datepicker.js?v=3"></script>
+    <script>
+        window.apiDisputeExcelUrl = '@Url.Action("ExcelDispute_Report", "Home")';
+        window.apiDisputePdfUrl = '@Url.Action("PDFDispute_Report", "Home")';
 
-</script>
-<script src="~/AdminDesign/plugins/jquery-validation/jquery.validate.js"></script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-<script>
-    $(document).ready(function () {
-        $('.input-daterange').datepicker({
-            format: "yyyy-mm-dd",
-            todayHighlight: true,
-            autoclose: true,
-            orientation: "bottom auto",
-
-        });
-        var val = '@ViewBag.chk';
-        if (val != "post") {
-            $("#txt_frm_date").datepicker("setDate", new Date());
-            $("#txt_to_date").datepicker("setDate", new Date());
+        function apiDisputeSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiDisputeReport tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
         }
-    })
-</script>
 
+        function apiDisputeExportQuery() {
+            return 'txt_frm_date=' + encodeURIComponent($('#txt_frm_date').val() || '')
+                + '&txt_to_date=' + encodeURIComponent($('#txt_to_date').val() || '');
+        }
 
-<script>
-    $("#btnExport").click(function(){
-        var txt_frm_date = $('#txt_frm_date').val();
-        var txt_to_date = $('#txt_to_date').val();
+        function bootApiDisputeReport() {
+            var $ = window.jQuery;
+            if (!$ || !$.fn || !$.fn.datepicker) {
+                window.setTimeout(bootApiDisputeReport, 50);
+                return;
+            }
 
-        var url = '@Url.Action("ExcelDispute_Report", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date;
+            if (typeof window.initAdminReportDateForm === 'function') {
+                window.initAdminReportDateForm('#apiDisputeReportForm');
+            } else {
+                $('#txt_frm_date, #txt_to_date').datepicker({
+                    format: 'yyyy-mm-dd',
+                    todayHighlight: true,
+                    autoclose: true,
+                    orientation: 'bottom auto',
+                    container: 'body'
+                });
+                if ($('#apiDisputeReportForm').attr('data-date-mode') !== 'post') {
+                    $('#txt_frm_date').datepicker('setDate', new Date());
+                    $('#txt_to_date').datepicker('setDate', new Date());
+                }
+            }
 
-        location.href = url;
-});
-</script>
+            $('#myInput').on('keyup', apiDisputeSearch);
+            $('#btnExport').on('click', function () {
+                window.location.href = window.apiDisputeExcelUrl + '?' + apiDisputeExportQuery();
+            });
+            $('#btnPDF').on('click', function () {
+                window.open(window.apiDisputePdfUrl + '?' + apiDisputeExportQuery(), '_blank');
+            });
+        }
 
+        if (document.readyState === 'complete') {
+            bootApiDisputeReport();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiDisputeReport);
+        } else {
+            window.setTimeout(bootApiDisputeReport, 200);
+        }
+    </script>
+}
 
-<script>
-    $("#btnPDF").click(function () {
-        var txt_frm_date = $('#txt_frm_date').val();
-        var txt_to_date = $('#txt_to_date').val();
-       
-        var url = '@Url.Action("PDFDispute_Report", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date;
-        window.open(
-url,
-  '_blank' // <- This is what makes it open in a new window.
-);
-    });
-</script>
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-dispute-report-page {
+            --api-rch-date-width: 116px;
+        }
 
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+            flex: 1 1 auto !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field {
+            flex: 0 0 var(--api-rch-date-width) !important;
+            width: var(--api-rch-date-width) !important;
+            max-width: var(--api-rch-date-width) !important;
+        }
+
+        /* Operator-report CSS squeezes col1/col2 to 42px/52px + table-layout:fixed — reset for dispute table */
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 1050px !important;
+            max-width: none !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead {
+            display: table-header-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody {
+            display: table-row-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead tr,
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody tr {
+            display: table-row !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td {
+            display: table-cell !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            padding: 10px 8px !important;
+            text-align: center !important;
+            line-height: 1.25 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td {
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            vertical-align: middle !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(1) {
+            min-width: 48px !important;
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(2) {
+            min-width: 112px !important;
+            width: auto !important;
+            max-width: none !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(3) {
+            min-width: 128px !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(4) {
+            min-width: 88px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(5),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(8),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(5),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(8) {
+            min-width: 132px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(7),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(7) {
+            min-width: 120px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table thead th:nth-child(9),
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table tbody td:nth-child(9) {
+            min-width: 140px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport tbody td.vm-dmt-text-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-status {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            max-width: 220px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-status em {
+            font-style: normal;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-status--success { background: #e7f7ee; color: #15803d; }
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-status--failed { background: #fdecec; color: #c62828; }
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-status--pending { background: #fff7e0; color: #a16207; }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-amt-cell {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-time-chip {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-table-panel__head {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+
+        @@media (min-width: 992px) {
+            body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: auto !important;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-dispute-report-page {
+                --api-rch-date-width: calc(50% - 4px);
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                justify-content: flex-start !important;
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-filter-search-group {
+                flex-wrap: wrap !important;
+                width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-dmt-table-panel__right {
+                flex: 1 1 100% !important;
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page .vm-opr-table-wrap,
+            body.saas-admin-ui section.content.saas-api-dispute-report-page .table-responsive.vm-opr-table-scroll {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: visible !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 1050px !important;
+                max-width: none !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-dispute-report-page #apiDisputeReport tbody td.vm-opr-table-empty {
+                display: table-cell !important;
+                text-align: center !important;
+                padding: 16px 12px !important;
+            }
+        }
+    </style>
+}

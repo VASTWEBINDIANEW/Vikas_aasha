@@ -1,0 +1,71 @@
+@model List<Vastwebmulti.Models.show_dispute_list_Result>
+@using System.Linq
+@{
+    Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.show_dispute_list_Result>();
+}
+
+@if (items.Any())
+{
+    var i = 1;
+    foreach (var item in items)
+    {
+        var stsRaw = item.sts ?? "";
+        var stsLabel = stsRaw;
+        var tone = "pending";
+        var fa = "fa-clock-o";
+
+        if (stsRaw.IndexOf("Rejected", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || stsRaw.IndexOf("Failed", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            tone = "failed";
+            fa = "fa-times";
+        }
+        else if (stsRaw.IndexOf("Approved", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || stsRaw.IndexOf("Success", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            tone = "success";
+            fa = "fa-check";
+        }
+        else if (stsRaw.IndexOf("Pending", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            tone = "pending";
+            fa = "fa-clock-o";
+        }
+
+        var rchTime = item.rch_time.HasValue ? item.rch_time.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+        var disTime = item.dis_time.HasValue ? item.dis_time.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+        var rchNum = string.IsNullOrWhiteSpace(item.rch_number) ? "—" : item.rch_number;
+        var opName = string.IsNullOrWhiteSpace(item.operator_Name) ? "—" : item.operator_Name;
+        var amount = string.IsNullOrWhiteSpace(item.rch_amount) ? "—" : item.rch_amount;
+        var reason = string.IsNullOrWhiteSpace(item.dispute_region) ? "—" : item.dispute_region;
+        var response = string.IsNullOrWhiteSpace(item.comment) ? "—" : item.comment;
+
+        <tr class="vm-dmt-row vm-dmt-row--@tone">
+            <td class="vm-dmt-sr-cell">@i</td>
+            <td>@rchNum</td>
+            <td title="@opName">@opName</td>
+            <td class="vm-dmt-amt-cell">@amount</td>
+            <td><span class="vm-dmt-time-chip">@rchTime</span></td>
+            <td class="vm-dmt-text-cell" title="@reason">@reason</td>
+            <td class="vm-dmt-text-cell" title="@response">@response</td>
+            <td><span class="vm-dmt-time-chip">@disTime</span></td>
+            <td class="vm-dmt-status-cell">
+                <span class="vm-dmt-status vm-dmt-status--@tone" title="@stsLabel">
+                    <i class="fa @fa" aria-hidden="true"></i>
+                    <em>@stsLabel</em>
+                </span>
+            </td>
+        </tr>
+        i++;
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="9" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+            <span>No dispute records found for selected dates.</span>
+        </td>
+    </tr>
+}

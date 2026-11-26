@@ -1,190 +1,589 @@
-﻿
-@Model Vastwebmulti.Areas.API.Models.Whatsapp_purchase_new
+﻿@model Vastwebmulti.Areas.API.Models.Whatsapp_purchase_new
+@using System.Linq
+@using System.Collections.Generic
 @{
-    ViewBag.Title = "WhatsappPurchase";
+    ViewBag.Title = "WhatsApp Purchase";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var plans = Model != null && Model.userwise != null ? Model.userwise.ToList() : new List<Vastwebmulti.Models.Whatsapp_userWise>();
+    var reports = Model != null && Model.Report != null ? Model.Report.ToList() : new List<Vastwebmulti.Models.Whatsapp_purchase>();
+    var rowCount = reports.Count;
+    var totalAmount = reports.Sum(x => x.planprice ?? 0m);
+    var totalSuccess = reports.Where(x => string.Equals(x.status, "SUCCESS", StringComparison.OrdinalIgnoreCase)).Sum(x => x.planprice ?? 0m);
+    var totalFailed = reports.Where(x =>
+        string.Equals(x.status, "FAILED", StringComparison.OrdinalIgnoreCase)
+        || (!string.IsNullOrEmpty(x.status) && x.status.IndexOf("Refund", StringComparison.OrdinalIgnoreCase) >= 0)
+    ).Sum(x => x.planprice ?? 0m);
 }
-<section class="content">
-    <div class="container-fluid">
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="card">
-                    <div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <h2 style="font-size: 24px;">WhatsApp Service Purchase </h2>
-                                <input type="checkbox" id="gst1" name="gst1">
-                                <label for="gst1"> GST Enable</label><br>
-                                <div class="table-responsive" style="margin-bottom:10px;">
-                                    <table id="simple-table" class="table  table-bordered table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>1 Month</th>
-                                                <th>3 Month</th>
-                                                <th>6 Month</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var item in Model.userwise)
-                                            {
-                                                <tr>
-                                                    <td>
-                                                        <label id="P1">@item.P1</label>
-                                                        <button class="btn btn-danger right" onclick="show('1')">Purchase</button>
-                                                    </td>
-                                                    <td>
-                                                        <label id="P2">@item.P2</label>
-                                                        <button class="btn btn-danger right" onclick="show('2')">Purchase</button>
-                                                    </td>
-                                                    <td>
-                                                        <label id="P3">@item.P3</label>
-                                                        <button class="btn btn-danger right" onclick="show('3')">Purchase</button>
-                                                    </td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                    </table>
 
-                                </div>
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-                            </div>
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-ecommerce-report-page saas-giftcard-report-page saas-hold-comm-report-page saas-extracomm-report-page saas-api-whatsapp-purchase-page">
 
-                        </div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <h2 style="font-size: 24px;">Purchase Report </h2>
-                                <div class="table-responsive" style="margin-bottom:10px;">
-                                    <table id="simple-table" class="table  table-bordered table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Plan Name</th>
-                                                <th>Plan Price</th>
-                                                <th>Status</th>
-                                                @*<th>GST</th>*@
-                                                <th>Remain Pre</th>
-                                                <th>Remain Post</th>
-                                                <th>Purchase Date</th>
-                                                <th>Expire Date</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var item in Model.Report)
-                                            {
-                                                var color = ""; var fcolor = "";
-                                                if (item.status.ToUpper() == "SUCCESS")
-                                                {
-                                                    color = "green";
-                                                    fcolor = "White";
-                                                }
-                                                else if (item.status.ToUpper() == "FAILED" || item.status.Contains("Refund"))
-                                                {
-                                                    color = "Red";
-                                                    fcolor = "White";
-                                                }
-                                                <tr style="background-color:@color;color:@fcolor">
-                                                    <td>@item.planname</td>
-                                                    <td>@item.planprice</td>
-                                                    <td>@item.status</td>
-                                                    @*<td>@item.gst</td>*@
-                                                    <td>@item.remainpre</td>
-                                                    <td>@item.remainpost</td>
-                                                    <td>@item.purchasedate.ToString("dd-MM-yyyy hh:mm:ss tt")</td>
-                                                    <td>@item.renewaldate.ToString("dd-MM-yyyy hh:mm:ss tt")</td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                    </table>
+    <div class="container-fluid vm-opr-page-shell">
 
-                                </div>
+        <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
+            <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
+                <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                    <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                    <li>WhatsApp</li>
+                    <li>Service Purchase</li>
+                </ol>
+            </div>
 
-                            </div>
-
-                        </div>
+            <div class="vm-opr-totals-panel vm-dmt-totals-panel" id="apiWhatsappPurchaseTotalsPanel" style="display:none;" aria-hidden="true">
+                <div class="vm-dmt-totals-head">
+                    <div class="vm-dmt-totals-head__title">
+                        <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                        <span>WhatsApp purchase totals</span>
+                    </div>
+                    <button type="button" class="vm-dmt-totals-hide-btn" onclick="hideApiWhatsappPurchaseTotals()" title="Hide totals" aria-label="Hide totals">
+                        <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="vm-opr-totals-grid vm-dmt-totals-grid vm-radiant-totals-grid">
+                    <div class="vm-opr-total-card vm-opr-total-card--primary">
+                        <span class="vm-opr-total-card__label">Total amount</span>
+                        <strong class="vm-opr-total-card__value">&#8377; @totalAmount.ToString("N2")</strong>
+                    </div>
+                    <div class="vm-opr-total-card vm-opr-total-card--success">
+                        <span class="vm-opr-total-card__label">Success</span>
+                        <strong class="vm-opr-total-card__value">&#8377; @totalSuccess.ToString("N2")</strong>
+                    </div>
+                    <div class="vm-opr-total-card vm-opr-total-card--failed">
+                        <span class="vm-opr-total-card__label">Failed / Refund</span>
+                        <strong class="vm-opr-total-card__value">&#8377; @totalFailed.ToString("N2")</strong>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
 
-<!-- Modal -->
-<div id="myModal" class="modal fade" role="dialog">
-    <div class="modal-dialog">
-        <!-- Modal content-->
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title">WhatsApp Service Purchase</h4>
+        <div class="vm-opr-main-card vm-extra-slab-card vm-wa-plan-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        <span>WhatsApp service plans</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <label class="vm-wa-gst-toggle" for="gst1">
+                            <input type="checkbox" id="gst1" name="gst1" />
+                            <span>GST enable (18%)</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiWhatsappPlanTable" class="table table-bordered vm-opr-data-table" cellspacing="0" cellpadding="0" width="100%">
+                            <thead>
+                                <tr>
+                                    <th>1&nbsp;Month</th>
+                                    <th>3&nbsp;Month</th>
+                                    <th>6&nbsp;Month</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @Html.Partial("_ApiWhatsappPurchasePlans", plans)
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-            <div class="modal-body">
-                <input id="hideid" type="hidden" />
-                <span>Price :  </span> <label id="valshow"> </label>
-                <br />
-                <span>Price include GST: </span>  <label id="valtotalshow"> </label>
-                <button class="btn btn-danger right" onclick="purchase()">Purchase</button>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        </div>
+
+        <div class="vm-opr-main-card vm-extra-report-card vm-wa-report-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-receipt" aria-hidden="true"></i>
+                        <span>Purchase report</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <span class="vm-radiant-record-badge" title="Total records">
+                            Records: <strong>@rowCount</strong>
+                        </span>
+                        <span class="vm-radiant-inline-total" title="Total plan price">
+                            Total: <strong>&#8377; @totalAmount.ToString("N2")</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
+                        </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" class="vm-opr-icon-btn vm-opr-totals-btn vm-dmt-totals-btn vm-extra-comm-totals-btn" onclick="toggleApiWhatsappPurchaseTotals()" title="Show totals" aria-expanded="false" aria-controls="apiWhatsappPurchaseTotalsPanel">
+                                <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Export PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiWhatsappPurchaseReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Plan&nbsp;Name</th>
+                                    <th>Plan&nbsp;Price</th>
+                                    <th>Status</th>
+                                    <th>Remain&nbsp;Pre</th>
+                                    <th>Remain&nbsp;Post</th>
+                                    <th>Purchase&nbsp;Date</th>
+                                    <th>Expire&nbsp;Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @Html.Partial("_ApiWhatsappPurchaseReportRows", reports)
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
     </div>
+</section>
+
+<div id="apiWhatsappPurchaseModal" class="modal fade vm-admin-modal" role="dialog" aria-labelledby="apiWhatsappPurchaseModalTitle" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="apiWhatsappPurchaseModalTitle">WhatsApp service purchase</h4>
+            </div>
+            <div class="modal-body">
+                <input id="hideid" type="hidden" />
+                <div class="vm-wa-modal-row">
+                    <span class="vm-wa-modal-label">Price</span>
+                    <strong id="valshow" class="vm-wa-modal-value"></strong>
+                </div>
+                <div class="vm-wa-modal-row">
+                    <span class="vm-wa-modal-label">Price incl. GST</span>
+                    <strong id="valtotalshow" class="vm-wa-modal-value"></strong>
+                </div>
+                <div class="vm-wa-modal-actions">
+                    <button type="button" class="saas-acc-btn saas-acc-btn--search" onclick="purchase()">
+                        <i class="fas fa-check" aria-hidden="true"></i> Confirm purchase
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="saas-acc-btn vm-wa-act-btn--muted" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
-<script>
-    show = (idno) => {
 
-        var gstenable = $('#gst1').prop("checked");
-        var P1 = $('#P1').text();
-        var P2 = $('#P2').text();
-        var P3 = $('#P3').text();
-        var final1 = P1;
-        var final2 = P2;
-        var final3 = P3;
-        if (gstenable) {
-            final1 = parseInt(P1) + (parseInt(P1) * 18) / 100
-            final2 = parseInt(P2) + (parseInt(P2) * 18) / 100
-            final3 = parseInt(P3) + (parseInt(P3) * 18) / 100
-        }
+<div id="overlay" class="vm-wa-overlay" aria-hidden="true">
+    <div class="cv-spinner">
+        <span class="spinner" role="status" aria-label="Loading"></span>
+    </div>
+</div>
 
-        if (idno == "1") {
-            $('#valshow').text(P1);
-            $('#valtotalshow').text(final1);
-        }
-        else if (idno == "2") {
-            $('#valshow').text(P2);
-            $('#valtotalshow').text(final2);
-        }
-        else {
-            $('#valshow').text(P3);
-            $('#valtotalshow').text(final3);
+@section PostVmScripts {
+    <script>
+        function toggleApiWhatsappPurchaseTotals() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var $panel = $('#apiWhatsappPurchaseTotalsPanel');
+            var open = !$panel.is(':visible');
+            $panel.toggle(open).attr('aria-hidden', !open);
         }
 
-        $('#hideid').val(idno);
-        $('#myModal').modal('show'); 
-    }
-</script>
-<script>
-    purchase = () => {
-        var idno = $('#hideid').val();
-        var enable = $('#gst1').prop("checked");
-        var url = '@Url.Action("WhatsappPurchase", "Home")';
-        var datachk = { "idno": idno, "gsten": enable };
-        var inputchk = JSON.stringify(datachk);
-        $("#overlay").fadeIn(300);
-        fetch(url, {
-            method: "post",
-            headers: { "content-type": "application/json" },
-            body: inputchk
-        }).then(response => response.json())
-            .then(resp => {
-                $("#overlay").fadeOut(300);
-                $('#myModal').modal('hide'); 
-                if (resp == "OK") {
-                   window.location.reload(true)
+        function hideApiWhatsappPurchaseTotals() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            $('#apiWhatsappPurchaseTotalsPanel').hide().attr('aria-hidden', 'true');
+        }
+
+        function apiWaPurchaseSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiWhatsappPurchaseReport tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
+        }
+
+        function apiWaPurchaseGetExportTableHtml() {
+            var $ = window.jQuery;
+            if (!$) { return ''; }
+            var $src = $('#apiWhatsappPurchaseReport');
+            if (!$src.length) { return ''; }
+            var $clone = $src.clone();
+            $clone.find('tbody tr').each(function () {
+                var $tr = $(this);
+                if ($tr.hasClass('vm-opr-table-empty-row') || !$tr.is(':visible')) {
+                    $tr.remove();
                 }
-                else {
-                    alert(resp);
-                }
-            }).catch(err => alert(err))
-    }
-</script>
+            });
+            return $clone.prop('outerHTML') || '';
+        }
+
+        function apiWaPurchaseExportExcel() {
+            var tableHtml = apiWaPurchaseGetExportTableHtml();
+            if (!tableHtml) {
+                window.alert('No data to export.');
+                return;
+            }
+            var blob = new Blob(['\ufeff', '<html><head><meta charset="utf-8" /></head><body>' + tableHtml + '</body></html>'], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'API_Whatsapp_Purchase_Report.xls';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function apiWaPurchasePrintPdf() {
+            var tableHtml = apiWaPurchaseGetExportTableHtml();
+            if (!tableHtml) {
+                window.alert('No data to export.');
+                return;
+            }
+            var w = window.open('', '_blank');
+            if (!w) { return; }
+            w.document.write('<html><head><title>WhatsApp Purchase Report</title>');
+            w.document.write('<style>table{border-collapse:collapse;width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;}th{background:#eff6ff;color:#1e40af;}</style>');
+            w.document.write('</head><body>');
+            w.document.write('<h2 style="font-family:Segoe UI,Arial,sans-serif;color:#0f172a;">WhatsApp purchase report</h2>');
+            w.document.write(tableHtml);
+            w.document.write('</body></html>');
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+
+        function bootApiWhatsappPurchase() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiWhatsappPurchase, 50);
+                return;
+            }
+            $('#myInput').on('keyup', apiWaPurchaseSearch);
+            $('#btnExport').on('click', apiWaPurchaseExportExcel);
+            $('#btnPDF').on('click', apiWaPurchasePrintPdf);
+        }
+
+        show = function (idno) {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var gstenable = $('#gst1').prop('checked');
+            var P1 = parseFloat(($('#P1').text() || '0').replace(/,/g, '')) || 0;
+            var P2 = parseFloat(($('#P2').text() || '0').replace(/,/g, '')) || 0;
+            var P3 = parseFloat(($('#P3').text() || '0').replace(/,/g, '')) || 0;
+            var base = P1;
+            if (idno === '2') { base = P2; }
+            else if (idno === '3') { base = P3; }
+            var total = base;
+            if (gstenable) {
+                total = base + (base * 18) / 100;
+            }
+            $('#valshow').text(base);
+            $('#valtotalshow').text(Math.round(total * 100) / 100);
+            $('#hideid').val(idno);
+            $('#apiWhatsappPurchaseModal').modal('show');
+        };
+
+        purchase = function () {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var idno = $('#hideid').val();
+            var enable = $('#gst1').prop('checked');
+            var url = '@Url.Action("WhatsappPurchase", "Home")';
+            var datachk = { idno: idno, gsten: enable };
+            var inputchk = JSON.stringify(datachk);
+            $('#overlay').fadeIn(300);
+            fetch(url, {
+                method: 'post',
+                headers: { 'content-type': 'application/json' },
+                body: inputchk
+            }).then(function (response) { return response.json(); })
+                .then(function (resp) {
+                    $('#overlay').fadeOut(300);
+                    $('#apiWhatsappPurchaseModal').modal('hide');
+                    if (resp === 'OK' || resp === 'Purchase Done') {
+                        window.location.reload(true);
+                    } else {
+                        alert(resp);
+                    }
+                }).catch(function (err) {
+                    $('#overlay').fadeOut(300);
+                    alert(err);
+                });
+        };
+
+        if (document.readyState === 'complete') {
+            bootApiWhatsappPurchase();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiWhatsappPurchase);
+        } else {
+            window.setTimeout(bootApiWhatsappPurchase, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-extra-slab-card,
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-plan-card {
+            margin: 8px 0 20px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-extra-report-card,
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-report-card {
+            margin-top: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-opr-table-panel__title .fab.fa-whatsapp {
+            color: #25d366;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-gst-toggle {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            margin: 0 !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            cursor: pointer !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-gst-toggle input {
+            width: 16px !important;
+            height: 16px !important;
+            margin: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPlanTable.vm-opr-data-table,
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page table#apiWhatsappPlanTable {
+            width: 100% !important;
+            min-width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 12px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPlanTable thead th,
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPlanTable tbody td.vm-wa-plan-cell {
+            width: 33.333% !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            padding: 16px 10px !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-plan-cell {
+            white-space: normal !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-plan-price {
+            display: block !important;
+            font-size: 22px !important;
+            font-weight: 800 !important;
+            color: #0f172a !important;
+            margin-bottom: 10px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-plan-price::before {
+            content: '\20B9 ';
+            font-weight: 700;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-plan-buy {
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 14px !important;
+            font-size: 12px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 960px !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead {
+            display: table-header-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody {
+            display: table-row-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead tr,
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody tr {
+            display: table-row !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th,
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td {
+            display: table-cell !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td:nth-child(1) {
+            min-width: 100px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th:nth-child(5),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td:nth-child(5) {
+            min-width: 88px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td:nth-child(3) {
+            min-width: 120px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport thead th:nth-child(7),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport tbody td:nth-child(7) {
+            min-width: 132px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-status {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-status em { font-style: normal; }
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-status--success { background: #e7f7ee; color: #15803d; }
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-status--failed { background: #fdecec; color: #c62828; }
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-status--pending { background: #fff7e0; color: #a16207; }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-amt-cell {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-time-chip {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-modal-row {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 8px 0 !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-modal-label {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #64748b !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-modal-value {
+            font-size: 16px !important;
+            color: #0f172a !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-modal-actions {
+            margin-top: 16px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-wa-act-btn--muted {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        body.saas-admin-ui .vm-wa-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 10050;
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        body.saas-admin-ui .vm-wa-overlay .cv-spinner {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.saas-admin-ui .vm-wa-overlay .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px #ddd solid;
+            border-top: 4px #2e93e6 solid;
+            border-radius: 50%;
+            animation: vm-wa-purchase-spin 0.8s infinite linear;
+        }
+
+        @@keyframes vm-wa-purchase-spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-dmt-table-panel__right {
+                flex: 1 1 100% !important;
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPlanTable.vm-opr-data-table {
+                table-layout: auto !important;
+                min-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-purchase-page #apiWhatsappPurchaseReport.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 960px !important;
+            }
+        }
+    </style>
+}

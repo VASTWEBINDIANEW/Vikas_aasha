@@ -1,0 +1,55 @@
+@model IEnumerable<Vastwebmulti.Models.Whatsapp_purchase>
+@using System.Linq
+@{
+    Layout = null;
+    var items = (Model ?? Enumerable.Empty<Vastwebmulti.Models.Whatsapp_purchase>()).ToList();
+}
+
+@if (items.Any())
+{
+    foreach (var item in items)
+    {
+        var statusRaw = item.status ?? "";
+        var statusUpper = statusRaw.ToUpperInvariant();
+        var tone = "pending";
+        var fa = "fa-clock-o";
+
+        if (statusUpper == "SUCCESS")
+        {
+            tone = "success";
+            fa = "fa-check";
+        }
+        else if (statusUpper == "FAILED" || statusRaw.IndexOf("Refund", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            tone = "failed";
+            fa = "fa-times";
+        }
+
+        var pDate = item.purchasedate.HasValue ? item.purchasedate.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+        var eDate = item.renewaldate.HasValue ? item.renewaldate.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+
+        <tr class="vm-dmt-row vm-dmt-row--@tone">
+            <td>@item.planname</td>
+            <td class="vm-dmt-amt-cell">@(item.planprice.HasValue ? item.planprice.Value.ToString("N2") : "—")</td>
+            <td class="vm-dmt-status-cell">
+                <span class="vm-dmt-status vm-dmt-status--@tone" title="@statusRaw">
+                    <i class="fa @fa" aria-hidden="true"></i>
+                    <em>@(string.IsNullOrWhiteSpace(statusRaw) ? "—" : statusRaw)</em>
+                </span>
+            </td>
+            <td class="vm-dmt-amt-cell">@(item.remainpre.HasValue ? item.remainpre.Value.ToString("N2") : "—")</td>
+            <td class="vm-dmt-amt-cell">@(item.remainpost.HasValue ? item.remainpost.Value.ToString("N2") : "—")</td>
+            <td><span class="vm-dmt-time-chip">@pDate</span></td>
+            <td><span class="vm-dmt-time-chip">@eDate</span></td>
+        </tr>
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="7" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+            <span>No WhatsApp purchase records found.</span>
+        </td>
+    </tr>
+}

@@ -1,0 +1,99 @@
+@model List<Vastwebmulti.Models.Whatsapp_user_details>
+@using System.Linq
+@using System
+@functions {
+    private static string ApiWaFmtDate(DateTime? dt)
+    {
+        return dt.HasValue ? dt.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "-";
+    }
+}
+@{
+    Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.Whatsapp_user_details>();
+    var qrSrc = ViewBag.qr as string ?? "";
+}
+
+@if (items.Any())
+{
+    foreach (var item in items)
+    {
+        var stsRaw = item.loginstatus ?? "";
+        var stsUpper = stsRaw.ToUpperInvariant();
+        var tone = "pending";
+        var fa = "fa-clock-o";
+
+        if (stsUpper == "LOGIN")
+        {
+            tone = "success";
+            fa = "fa-check";
+        }
+        else if (stsUpper == "INPROCESS")
+        {
+            tone = "pending";
+            fa = "fa-spinner";
+        }
+        else if (stsUpper == "PENDING")
+        {
+            tone = "pending";
+            fa = "fa-clock-o";
+        }
+        else if (stsUpper.Contains("FAIL") || stsUpper.Contains("LOGOUT"))
+        {
+            tone = "failed";
+            fa = "fa-times";
+        }
+
+        var hasQr = !string.IsNullOrWhiteSpace(item.qrdeatils);
+
+        <tr class="vm-dmt-row vm-wa-login-row vm-dmt-row--@tone"
+            data-id="@item.idno"
+            data-status="@stsRaw">
+            <td class="vm-dmt-sr-cell">@item.mobile</td>
+            <td class="vm-dmt-status-cell">
+                <span class="vm-dmt-status vm-dmt-status--@tone" title="@stsRaw">
+                    <i class="fa @fa" aria-hidden="true"></i>
+                    <em>@(string.IsNullOrWhiteSpace(stsRaw) ? "—" : stsRaw)</em>
+                </span>
+            </td>
+            <td><span class="vm-dmt-time-chip">@ApiWaFmtDate(item.logintime)</span></td>
+            <td><span class="vm-dmt-time-chip">@ApiWaFmtDate(item.purchasedate)</span></td>
+            <td><span class="vm-dmt-time-chip">@ApiWaFmtDate(item.expdate)</span></td>
+            <td class="vm-wa-qr-cell">
+                @if (hasQr && !string.IsNullOrWhiteSpace(qrSrc))
+                {
+                    <img class="vm-wa-qr-thumb" alt="WhatsApp QR code" src="@qrSrc" />
+                }
+                else
+                {
+                    <span class="vm-wa-qr-empty">—</span>
+                }
+            </td>
+            <td class="vm-dmt-action-cell vm-wa-actions-cell noExl">
+                @if (stsUpper == "PENDING")
+                {
+                    <button type="button" onclick="Login('@item.idno')" class="saas-acc-btn saas-acc-btn--search vm-wa-act-btn" title="Login">
+                        <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
+                    </button>
+                }
+                @if (stsUpper == "LOGIN" || stsUpper == "INPROCESS")
+                {
+                    <button type="button" onclick="custs('@item.idno')" class="saas-acc-btn vm-wa-act-btn vm-wa-act-btn--muted" title="Current status">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i> Status
+                    </button>
+                    <button type="button" onclick="logout('@item.idno')" class="saas-acc-btn vm-wa-act-btn vm-wa-act-btn--danger" title="Logout">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout
+                    </button>
+                }
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="7" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+            <span>No WhatsApp number linked. Add a mobile number to begin login.</span>
+        </td>
+    </tr>
+}

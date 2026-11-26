@@ -1,339 +1,681 @@
-﻿@model  IEnumerable<Vastwebmulti.Models.Whatsapp_user_details>
+﻿@model List<Vastwebmulti.Models.Whatsapp_user_details>
+@using System.Linq
 @{
-    ViewBag.Title = "WhatsappLogin";
+    ViewBag.Title = "Whatsapp Login";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var loginRows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.Whatsapp_user_details>();
+    var recordCount = loginRows.Count;
+
+    var firstRow = loginRows.FirstOrDefault();
+    var pollId = firstRow != null ? firstRow.idno.ToString() : "";
+    var pollSts = firstRow != null ? (firstRow.loginstatus ?? "") : "";
 }
 
-<section class="content">
-    <div class="container-fluid">
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="api-token-sett">
-                    <div class="row">
-                        <div class="col-md-4 col-sm-4 col-xs-4">
-                            @Html.TextBox("txtmobile", "", new { @class = "form-control", @type = "number", placeholder = "Enter Mobile", @required = true })
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
+
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-dmt-report-page saas-api-whatsapp-report-page saas-api-whatsapp-login-page">
+
+    <div class="container-fluid vm-opr-page-shell">
+
+        <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
+            <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
+
+                <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                    <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                    <li>WhatsApp</li>
+                    <li>Login</li>
+                </ol>
+
+                <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters">
+
+                    <div class="vm-dmt-filter-search-group vm-wa-login-add-group">
+                        <div class="saas-acc-dp-field vm-wa-mobile-field">
+                            <span class="saas-acc-dp-icon"><i class="fas fa-mobile-alt"></i></span>
+                            @Html.TextBox("txtmobile", "", new { @class = "form-control saas-acc-dp-input", type = "tel", inputmode = "numeric", maxlength = "10", placeholder = "Enter mobile", title = "10-digit mobile", autocomplete = "off" })
                         </div>
-                        <div class="col-md-4 col-sm-4 col-xs-4">
-                            <button type="button" onclick="submit()" class="btn btn-danger" style="border:1px solid #c7c2c2;background:#dedddd;">
-                                <i class="fa fa-user"></i>
-                                Add New
-                            </button>
+                        <button type="button" onclick="submit()" class="saas-acc-btn saas-acc-btn--search vm-opr-toolbar-search vm-radiant-search-btn" title="Add new number">
+                            <i class="fas fa-user-plus" aria-hidden="true"></i><span>Add New</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+            <div class="vm-wa-login-err-wrap" id="err" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        <span>WhatsApp login</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <span class="vm-radiant-record-badge" title="Linked numbers">
+                            Records: <strong>@recordCount</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search..." autocomplete="off" />
                         </div>
-                        <div class="col-md-4 col-sm-4 col-xs-4">
-                            <span id="err" style="color:red"></span>
+                    </div>
+                </div>
+
+                <div id="apiWhatsappLoginTableHost">
+                    <input type="hidden" id="txtid" value="@pollId" />
+                    <input type="hidden" id="sts" value="@pollSts" />
+                    <div class="vm-opr-table-wrap">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table id="apiWhatsappLogin" class="table vm-opr-data-table" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Mobile</th>
+                                        <th>Login&nbsp;Status</th>
+                                        <th>Insert&nbsp;Date</th>
+                                        <th>Purchase&nbsp;Date</th>
+                                        <th>Expire&nbsp;Date</th>
+                                        <th>QR</th>
+                                        <th class="noExl">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="apiWhatsappLoginRows">
+                                    @Html.Partial("_ApiWhatsappLoginRows", loginRows)
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="card">
-
-                    <div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <h2 style="font-size: 24px;">Response URl</h2>
-                                <div id="tbl" class="table-responsive" style="margin-bottom:10px;">
-
-
-
-                                    <table id="simple-table" class="table  table-bordered table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Mobile</th>
-                                                <th>Login Status</th>
-                                                <th>Insert Date</th>
-                                                <th>Purchase Date</th>
-                                                <th>Expire Date</th>
-                                                <th>QR</th>
-                                                <th>#</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var item in Model)
-                                            {
-                                                @Html.Hidden("txtid", item.idno)
-                                                @Html.Hidden("sts", item.loginstatus)
-                                                var logndate = Convert.ToDateTime(item.logintime);
-                                                var lognpdatedate = Convert.ToDateTime(item.purchasedate);
-                                                var exdate = Convert.ToDateTime(item.expdate);
-                                                <tr>
-                                                    <td>@item.mobile</td>
-                                                    <td>@item.loginstatus</td>
-                                                    <td>@logndate.ToString("dd-MM-yyyy hh:mm:ss tt")</td>
-                                                    <td>@lognpdatedate.ToString("dd-MM-yyyy hh:mm:ss tt")</td>
-                                                    <td>@exdate.ToString("dd-MM-yyyy hh:mm:ss tt")</td>
-                                                    <td>
-                                                        @if (item.qrdeatils != "")
-                                                        {
-                                                            <img id="imgsrc" alt="" src="@ViewBag.qr" style="height:242px;width:242px;" />
-                                                        }
-                                                    </td>
-                                                    <td>
-                                                        @if (item.loginstatus.ToUpper() == "PENDING")
-                                                        {
-                                                            <button onclick="Login('@item.idno')" class="btn btn-primary"> Login </button>
-                                                        }
-                                                        @if (item.loginstatus.ToUpper() == "LOGIN" || item.loginstatus.ToUpper() == "INPROCESS")
-                                                        {
-                                                            <button onclick="custs('@item.idno')" class="btn btn-primary"> Current Status </button>
-
-                                                            <button onclick="logout('@item.idno')" class="btn btn-primary"> Logout </button>
-                                                        }
-                                                    </td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                    </table>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </section>
 
-
-
-<div id="overlay">
+<div id="overlay" class="vm-wa-overlay" aria-hidden="true">
     <div class="cv-spinner">
-        <span class="spinner"></span>
+        <span class="spinner" role="status" aria-label="Loading"></span>
     </div>
 </div>
-<style>
-    #button {
-        display: block;
-        margin: 20px auto;
-        padding: 10px 30px;
-        background-color: #eee;
-        border: solid #ccc 1px;
-        cursor: pointer;
-    }
 
-    #overlay {
-        position: fixed;
-        top: 0;
-        z-index: 100;
-        width: 100%;
-        height: 100%;
-        display: none;
-        background: rgba(0,0,0,0.6);
-    }
+@section PostVmScripts {
+    <script src="~/Swalalert/sweetalert-dev.js"></script>
+    <script>
+        var apiWaPollTimer = null;
 
-    .cv-spinner {
-        height: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    .spinner {
-        width: 40px;
-        height: 40px;
-        border: 4px #ddd solid;
-        border-top: 4px #2e93e6 solid;
-        border-radius: 50%;
-        animation: sp-anime 0.8s infinite linear;
-    }
-
-    @@keyframes sp-anime {
-        100% {
-            transform: rotate(360deg);
-        }
-    }
-
-    .is-hide {
-        display: none;
-    }
-</style>
-
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<script src="~/Swalalert/sweetalert-dev.js">
-</script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-
-<script>
-    $(document).ready(function () {
-
-        var success = '@ViewData["success"]';
-        var error = '@ViewData["error"]';
-        if (success != "" && success != null) {
-            //swal("Good job!.", success, "success");
-        }
-        else if (error != "" && error != null) {
-            swal("Oops..", error, "error");
-        }
-    });
-</script>
-
-<!--Generate Token -->
-<!--Copy Token-->
-<script>
-    function myFunction(p) {
-        var copyText = document.getElementById(p);
-        copyText.select();
-        document.execCommand('copy');
-    }
-</script>
-
-<script>
-    Login = (idno) => {
-        var url = '@Url.Action("whatsapp_login", "Home")';
-        var datachk = { "id": idno };
-        var inputchk = JSON.stringify(datachk);
-        $("#overlay").fadeIn(300);
-        fetch(url, {
-            method: "post",
-            headers: { "content-type": "application/json" },
-            body: inputchk
-        }).then(response => response.json())
-            .then(resp => {
-                $("#overlay").fadeOut(300);
-                if (resp == "OK") {
-                   window.location.reload(true)
-                }
-                else {
-                    alert(resp);
-                }
-            }).catch(err => alert(err))
-    }
-
-</script>
-<script>
-    Loginagain = (idno) => {
-        var url = '@Url.Action("whatsapp_Refresh", "Home")';
-        var datachk = { "id": idno };
-        var inputchk = JSON.stringify(datachk);
-
-        fetch(url, {
-            method: "post",
-            headers: { "content-type": "application/json" },
-            body: inputchk
-        }).then(response => response.json())
-            .then(resp => {
-
-                if (resp == "OK") {
-
-                  // window.location.reload(true)
-                }
-                else {
-                    $('#sts').val("Pending")
-                    msg = "OK";
-                 //   alert(resp);
-                }
-            }).catch(err => alert(err))
-    }
-
-</script>
-<script>
-    custs = (idno) => {
-        var url = '@Url.Action("whatsapp_Status", "Home")';
-        var datachk = { "id": idno };
-        var inputchk = JSON.stringify(datachk);
-
-        fetch(url, {
-            method: "post",
-            headers: { "content-type": "application/json" },
-            body: inputchk
-        }).then(response => response.json())
-            .then(resp => {
-                alert(resp);
-                $("#tbl").load(location.href + " #tbl");
-            }).catch(err => alert(err) )
-         }
-</script>
-<script>
-    logout = (idno) => {
-        var url = '@Url.Action("whatsapp_logout", "Home")';
-        var datachk = { "id": idno };
-        var inputchk = JSON.stringify(datachk);
-
-        fetch(url, {
-            method: "post",
-            headers: { "content-type": "application/json" },
-            body: inputchk
-        }).then(response => response.json())
-            .then(resp => {
-                alert(resp);
-                $("#tbl").load(location.href + " #tbl");
-            }).catch(err => alert(err))
-    }
-</script>
-<script>
-    submit = () => {
-        var mobile = $('#txtmobile').val();
-        if (mobile != "") {
-            var len = mobile.length;
-            if (len == 10) {
-                var url = '@Url.Action("whatsapp_login_insert", "Home")';
-                var datachk = { "mobile": mobile };
-                var inputchk = JSON.stringify(datachk);
-                fetch(url, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: inputchk
-                }).then(Response => Response.json())
-                    .then(resp => {
-                        if (resp == "OK") {
-                            window.location.reload(true)
-                        }
-                        else {
-                            $('#err').text(resp);
-                        }
-                    }).catch(err => alert(err))
-            }
-            else {
-                $('#err').text("Enter Valid Mobile Number");
+        function apiWaSetErr(msg) {
+            var $err = window.jQuery ? window.jQuery('#err') : null;
+            if (!$err || !$err.length) { return; }
+            if (msg) {
+                $err.text(msg).addClass('vm-wa-login-err--show');
+            } else {
+                $err.text('').removeClass('vm-wa-login-err--show');
             }
         }
-        else {
-            $('#err').text("Enter Mobile Number");
+
+        function apiWaSyncHiddenFromTable() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var $row = $('#apiWhatsappLoginRows tr.vm-wa-login-row').first();
+            if (!$row.length) {
+                $('#txtid').val('');
+                $('#sts').val('');
+                return;
+            }
+            $('#txtid').val($row.data('id') || '');
+            $('#sts').val($row.data('status') || '');
         }
-    }
-</script>
-<script>
-    $(document).ready(function () {
-        var images = $('#imgsrc').attr('src');
-        var idno = $('#txtid').val();
-        var lsts = $('#sts').val();
-      
-        if (lsts == "Inprocess") {
-            const interval = setInterval(function () {
-                var lsts1 = $('#sts').val();
-   
-                if (lsts1 == "Inprocess" || lsts1 == "Pending") {
-                    Loginagain(idno)
-                    $("#tbl").load(location.href + " #tbl");
-                }
-                else if (lsts1 == "LOGIN") {
-                    $("#tbl").load(location.href + " #tbl");
-                }
-                // method to be executed;
-            }, 10000);
-         
-           // setTimeout(increment, 10000);
+
+        function apiWaSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiWhatsappLogin tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
+        }
+
+        function apiWaReloadTable() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            $('#apiWhatsappLoginTableHost').load(location.href + ' #apiWhatsappLoginTableHost', function () {
+                apiWaSyncHiddenFromTable();
+                apiWaInitPolling();
+            });
+        }
+
+        function apiWaClearPolling() {
+            if (apiWaPollTimer) {
+                clearInterval(apiWaPollTimer);
+                apiWaPollTimer = null;
+            }
+        }
+
+        function apiWaInitPolling() {
+            apiWaClearPolling();
+            var $ = window.jQuery;
+            if (!$) { return; }
+            apiWaSyncHiddenFromTable();
+            var lsts = ($('#sts').val() || '').toString();
+            var idno = $('#txtid').val();
+            if (!idno) { return; }
+
+            if (lsts === 'Inprocess' || lsts === 'PENDING' || lsts === 'Pending') {
+                apiWaPollTimer = setInterval(function () {
+                    var lsts1 = ($('#sts').val() || '').toString();
+                    if (lsts1 === 'Inprocess' || lsts1 === 'Pending' || lsts1 === 'PENDING') {
+                        Loginagain(idno);
+                        apiWaReloadTable();
+                    } else if (lsts1 === 'LOGIN') {
+                        apiWaReloadTable();
+                    }
+                }, 10000);
+            }
+        }
+
+        function bootApiWhatsappLogin() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiWhatsappLogin, 50);
+                return;
+            }
+
+            var success = '@ViewData["success"]';
+            var error = '@ViewData["error"]';
+            if (success != '' && success != null) {
+                // optional success toast
+            } else if (error != '' && error != null) {
+                swal('Oops..', error, 'error');
+            }
+
+            $('#myInput').on('keyup', apiWaSearch);
+            apiWaInitPolling();
+        }
+
+        Login = function (idno) {
+            var url = '@Url.Action("whatsapp_login", "Home")';
+            var datachk = { id: idno };
+            var inputchk = JSON.stringify(datachk);
+            $('#overlay').fadeIn(300);
+            fetch(url, {
+                method: 'post',
+                headers: { 'content-type': 'application/json' },
+                body: inputchk
+            }).then(function (response) { return response.json(); })
+                .then(function (resp) {
+                    $('#overlay').fadeOut(300);
+                    if (resp === 'OK') {
+                        window.location.reload(true);
+                    } else {
+                        alert(resp);
+                    }
+                }).catch(function (err) { $('#overlay').fadeOut(300); alert(err); });
         };
-        //function increment() {
-        //    var lsts1 = $('#sts').val();
-        //    if (lsts1 == "Inprocess") {
-        //        Loginagain(idno)
-        //        $("#tbl").load(location.href + " #tbl");
-              
-        //    }
-        //}
-    });
-</script>
 
+        Loginagain = function (idno) {
+            var url = '@Url.Action("whatsapp_Refresh", "Home")';
+            var datachk = { id: idno };
+            var inputchk = JSON.stringify(datachk);
+            fetch(url, {
+                method: 'post',
+                headers: { 'content-type': 'application/json' },
+                body: inputchk
+            }).then(function (response) { return response.json(); })
+                .then(function (resp) {
+                    if (resp !== 'OK') {
+                        $('#sts').val('Pending');
+                    }
+                }).catch(function (err) { console.warn(err); });
+        };
 
+        custs = function (idno) {
+            var url = '@Url.Action("whatsapp_Status", "Home")';
+            var datachk = { id: idno };
+            var inputchk = JSON.stringify(datachk);
+            fetch(url, {
+                method: 'post',
+                headers: { 'content-type': 'application/json' },
+                body: inputchk
+            }).then(function (response) { return response.json(); })
+                .then(function (resp) {
+                    alert(resp);
+                    apiWaReloadTable();
+                }).catch(function (err) { alert(err); });
+        };
+
+        logout = function (idno) {
+            var url = '@Url.Action("whatsapp_logout", "Home")';
+            var datachk = { id: idno };
+            var inputchk = JSON.stringify(datachk);
+            fetch(url, {
+                method: 'post',
+                headers: { 'content-type': 'application/json' },
+                body: inputchk
+            }).then(function (response) { return response.json(); })
+                .then(function (resp) {
+                    alert(resp);
+                    apiWaReloadTable();
+                }).catch(function (err) { alert(err); });
+        };
+
+        submit = function () {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var mobile = ($('#txtmobile').val() || '').trim();
+            apiWaSetErr('');
+            if (mobile === '') {
+                apiWaSetErr('Enter mobile number');
+                return;
+            }
+            if (mobile.length !== 10) {
+                apiWaSetErr('Enter valid 10-digit mobile number');
+                return;
+            }
+            var url = '@Url.Action("whatsapp_login_insert", "Home")';
+            var datachk = { mobile: mobile };
+            var inputchk = JSON.stringify(datachk);
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: inputchk
+            }).then(function (Response) { return Response.json(); })
+                .then(function (resp) {
+                    if (resp === 'OK') {
+                        window.location.reload(true);
+                    } else {
+                        apiWaSetErr(resp);
+                    }
+                }).catch(function (err) { alert(err); });
+        };
+
+        if (document.readyState === 'complete') {
+            bootApiWhatsappLogin();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiWhatsappLogin);
+        } else {
+            window.setTimeout(bootApiWhatsappLogin, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page {
+            --api-wa-mobile-width: 200px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-toolbar-one-line .vm-radiant-breadcrumb,
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-toolbar-one-line .vm-dmt-breadcrumb {
+            flex: 0 1 auto !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            max-width: none !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-add-group {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+            width: auto !important;
+            max-width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-mobile-field {
+            flex: 0 0 var(--api-wa-mobile-width) !important;
+            width: var(--api-wa-mobile-width) !important;
+            min-width: var(--api-wa-mobile-width) !important;
+            max-width: var(--api-wa-mobile-width) !important;
+            position: relative;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-mobile-field .saas-acc-dp-input {
+            padding-left: 34px !important;
+            height: 42px !important;
+            min-height: 42px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-add-group .saas-acc-btn--search {
+            flex: 0 0 auto !important;
+            height: 42px !important;
+            min-height: 42px !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-err-wrap {
+            display: none;
+            padding: 6px 12px 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #c62828;
+            text-align: right;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-err-wrap.vm-wa-login-err--show {
+            display: block;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-table-panel__right {
+            display: inline-flex !important;
+            flex: 0 0 auto !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 8px !important;
+            margin-left: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-ft-search-wrap.vm-sell-rch-table-search {
+            flex: 0 0 200px !important;
+            width: 200px !important;
+            max-width: 200px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-ft-search-wrap .vm-sell-rch-search-input {
+            height: 36px !important;
+            min-height: 36px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page.saas-ticket-report-page .vm-dmt-filter-row--ticket.vm-dmt-filter-row--one-line {
+            flex-wrap: nowrap !important;
+            width: auto !important;
+            max-width: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .saas-acc-toolbar-top.vm-dmt-toolbar-head--one-line {
+            padding-top: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 980px !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead {
+            display: table-header-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody {
+            display: table-row-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead tr,
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody tr {
+            display: table-row !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td {
+            display: table-cell !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td:nth-child(1) {
+            min-width: 110px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td:nth-child(2) {
+            min-width: 120px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th:nth-child(5),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td:nth-child(5) {
+            min-width: 132px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td.vm-wa-qr-cell {
+            min-width: 150px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table thead th:nth-child(7),
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table tbody td.vm-wa-actions-cell {
+            min-width: 200px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-qr-thumb {
+            display: block;
+            max-width: 140px;
+            max-height: 140px;
+            width: auto;
+            height: auto;
+            margin: 0 auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-actions-cell {
+            white-space: normal !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-act-btn {
+            height: 32px !important;
+            min-height: 32px !important;
+            padding: 0 10px !important;
+            font-size: 12px !important;
+            margin: 2px 4px 2px 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-act-btn--muted {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-act-btn--danger {
+            background: #fef2f2 !important;
+            color: #b91c1c !important;
+            border: 1px solid #fecaca !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-status {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-status em { font-style: normal; }
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-status--success { background: #e7f7ee; color: #15803d; }
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-status--failed { background: #fdecec; color: #c62828; }
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-status--pending { background: #fff7e0; color: #a16207; }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-time-chip {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-opr-table-panel__title .fab.fa-whatsapp {
+            color: #25d366;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+        }
+
+        body.saas-admin-ui .vm-wa-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 10050;
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        body.saas-admin-ui .vm-wa-overlay .cv-spinner {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.saas-admin-ui .vm-wa-overlay .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px #ddd solid;
+            border-top: 4px #2e93e6 solid;
+            border-radius: 50%;
+            animation: vm-wa-spin 0.8s infinite linear;
+        }
+
+        @@keyframes vm-wa-spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page {
+                --api-wa-mobile-width: calc(50% - 4px);
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-toolbar-one-line .vm-radiant-breadcrumb,
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-toolbar-one-line .vm-dmt-breadcrumb {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                margin-left: 0 !important;
+                justify-content: stretch !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-add-group {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                flex-wrap: nowrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-mobile-field {
+                flex: 1 1 auto !important;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-add-group .saas-acc-btn--search {
+                flex: 0 0 auto !important;
+                min-width: 118px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-dmt-table-panel__right {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-ft-search-wrap.vm-sell-rch-table-search {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page #apiWhatsappLogin.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 980px !important;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page {
+                --api-wa-mobile-width: 100%;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-add-group {
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-mobile-field {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-whatsapp-login-page .vm-wa-login-add-group .saas-acc-btn--search {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+}

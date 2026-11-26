@@ -1,172 +1,155 @@
 ﻿@model Vastwebmulti.Areas.ADMIN.Models.Operater_Commission
+@using System.Collections.Generic
 @{
     ViewBag.Title = "Commission";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var selectedComm = (ViewData["type"] as string) ?? "Select";
+    if (string.IsNullOrWhiteSpace(selectedComm)) { selectedComm = "Select"; }
+
+    var commOptions = new List<SelectListItem>
+    {
+        new SelectListItem { Text = "Select category", Value = "Select" },
+        new SelectListItem { Text = "Prepaid & Dth", Value = "Prepaid" },
+        new SelectListItem { Text = "Utilities", Value = "Utility" },
+        new SelectListItem { Text = "Money", Value = "Money" },
+        new SelectListItem { Text = "Pancard", Value = "Pancard" },
+        new SelectListItem { Text = "AEPS", Value = "AEPS" },
+        new SelectListItem { Text = "INDO-NEPAL", Value = "INDONEPAL" },
+        new SelectListItem { Text = "Broadband", Value = "Broadband" },
+        new SelectListItem { Text = "Loan", Value = "Loan" },
+        new SelectListItem { Text = "Water", Value = "Water" },
+        new SelectListItem { Text = "Insurance", Value = "Insurance" }
+    };
+
+    foreach (var opt in commOptions)
+    {
+        opt.Selected = string.Equals(opt.Value, selectedComm, StringComparison.OrdinalIgnoreCase);
+    }
+
+    var range1 = 0;
+    var range2 = 0;
+    var rangee1 = 1;
+    var rangee = 2;
+    if (Model.AmountRange != null && Model.AmountRange.Count > 0)
+    {
+        range1 = Convert.ToInt32(Model.AmountRange[0].maximum1);
+        range2 = Convert.ToInt32(Model.AmountRange[0].maximum2);
+        rangee1 = range1 + 1;
+        rangee = range2 + 1;
+    }
 }
-<script src="~/Scripts/jquery-1.10.2.min.js"></script>
-<script src="~/Scripts/jquery.validate.min.js"></script>
-<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
-<style>
-    .rechargepdfexal {
-        width: 100%;text-align:right;
+
+@functions
+{
+    private static MvcHtmlString ApiCommStatusBadge(string status)
+    {
+        if (string.Equals(status, "Y", StringComparison.OrdinalIgnoreCase))
+        {
+            return new MvcHtmlString("<span class=\"vm-dmt-status vm-dmt-status--success\">Active</span>");
+        }
+        return new MvcHtmlString("<span class=\"vm-dmt-status vm-dmt-status--failed\">Inactive</span>");
     }
-    .commission-api-class .select2.select2-container {
-        width: 100% !important;
-    }
+}
 
-    @@media only screen and (max-width:766px) {
-        .ls-closed section.content {
-            margin-left: 0px;
-            padding: 0px 10px;
-        }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-        .commission-filter .col-md-7 {
-            padding: 0px;
-        }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-dmt-report-page saas-api-commission-page">
 
-            .commission-filter .col-md-7 p {
-                font-size: 17px !important;
-margin-bottom: 10px;
-            }
+    <div class="container-fluid vm-opr-page-shell">
 
-        .commission-filter .col-md-2 .select2 {
-            width: 100% !important;
-        }
+        @using (Html.BeginForm("Commission", "Home", FormMethod.Post, new { id = "apiCommissionForm", @class = "vm-rpt-filters-panel__form" }))
+        {
+            <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-        .commission-filter .col-md-1 {
-            padding: 0px !important;
-            width: 50%;
-            float: left;
-            margin: 5px 0px;
-        }
-        .commission-filter .col-md-1 button{width:100%;}
-        .commission-filter .commission-filter-inner{padding:0px;float:left;width:50%;margin:5px 0px;}
-        .commission-filter-table{padding:0px;}
-    }
-</style>
-<script>
-    $(function () {
-        var chh = '@ViewData["type"]';
-        $('#' + chh + '').show();
-    });
-</script>
+                    <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>Account</li>
+                        <li>Commission</li>
+                    </ol>
 
-<section class="content">
-    <div class="container-fluid">
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters vm-api-comm-toolbar-filters">
 
-        <!--Four-Design-Admin-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>Show Operator Wise Commission Details</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                @*<li><a href="javascript:void(0);">Basic Setting&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>*@
-                <li><a href="javascript:void(0);">Commission</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Admin-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="card" style="margin-bottom:10px;">
-                    @using (Html.BeginForm("Commission", "Home", FormMethod.Post))
-                    {
-                        <div class="row commission-filter">
-                            <div class="col-md-7">
-                                <div class="form-group" style="margin-top: 2px;margin-bottom:0px;">
-                                    <div class="bread-same-all-page breadsameall-second" style="width:100%;float:left;">
-                                        <ul class="">
-                                            <li class="smli">
-                                                <a href="@Url.Action("Dashboard","Home")" class="fullbodydycolorbg tmw-total-color-one">
-                                                    Dashboard&nbsp;<img src="../../ashok-images/rightaeps.svg" alt="right-arrow" style="width:12px;margin-top:-2px;">
-                                                </a>
-                                            </li>
-                                            <li class="fullbodydycolorbg tmw-total-color-one">
-                                                Show Operator Wise Commission Details
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    
-
-                                </div>
+                        <div class="vm-dmt-filter-search-group vm-api-comm-filter-group">
+                            <div class="vm-opr-field vm-dmt-field vm-api-comm-field--category">
+                                @Html.DropDownList("ddlcomm", commOptions, new { id = "ddlcomm", @class = "vm-opr-select vm-dmt-select form-control for-select2", title = "Commission category", data_placeholder = "Category" })
                             </div>
-                            <div class="col-md-2 commission-api-class" style="padding:0px;">
-                                <div class="form-group" style="margin-bottom:0px;">
-                                    @Html.DropDownList("ddlcomm", new List<SelectListItem>
-                                {
-                               new SelectListItem{ Text="Select One",Value="Select",},
-                                new SelectListItem{Text="Prepaid & Dth",Value="Prepaid"},
-                                new SelectListItem{Text="Utilities",Value="Utility"},
-                                new SelectListItem{Text="Money",Value="Money"},
-                                new SelectListItem{Text="Pancard",Value="Pancard"},
-                                new SelectListItem{Text="AEPS",Value="AEPS"},
-                                new SelectListItem{Text="INDO-NEPAL",Value="INDONEPAL"},
-                                new SelectListItem{Text="Broadband",Value="Broadband"},
-                                new SelectListItem{Text="Loan",Value="Loan"},
-                                new SelectListItem{Text="Water",Value="Water"},
-                                 new SelectListItem{Text="Insurance",Value="Insurance"},
-                                }, new { @class = "form-control for-select2" })
-
-                                </div>
-                            </div>
-                            <div class="col-md-1" style="padding:0px 5px;">
-                                <button type="submit" id="btntype" name="btntype" class="btn  waves-effect" style="height:32px; border:1px solid #ddd;background:transparent;">
-                                    <i class="fa fa-search" style="top:1px;font-size:15px;"></i>
-                                    <span style="top:0px;">Search</span>
-                                </button>
-                            </div>
-                            <div class="col-md-2 commission-filter-inner">
-                                <div class="rechargepdfexal" style="float:right;">
-                                    <span><img src="~/ashok-images/pdf.png"><input type="button" id="btnPDF" value="PDF" style="border:0px;background:transparent"></span>
-                                    <span>
-                                        <img src="~/ashok-images/xls.png"><input type="button" id="btnExport" value="Export" style="border:0px;background:transparent;">
-                                    </span>
-                                </div>
-                            </div>
-
+                            <button type="submit" id="btntype" name="btntype" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search vm-radiant-search-btn" title="Load commission">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
+                            </button>
                         </div>
-                    }
+
+                    </div>
                 </div>
             </div>
-        </div>
+        }
 
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 commission-filter-table tableseconddes-master">
-                <div class="card">
-                    <div>
-                        <div id="Prepaid" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover third-design-table">
-                                <thead style="background-color:whitesmoke;">
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-percentage" aria-hidden="true"></i>
+                        <span id="apiCommPanelTitle">Operator commission details</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search table..." autocomplete="off" />
+                        </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Print / PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap api-comm-tables-host">
+                    <div id="apiCommEmpty" class="vm-opr-table-empty-state api-comm-empty" role="status">
+                        <i class="fas fa-hand-pointer" aria-hidden="true"></i>
+                        <p>Select a commission category and click <strong>Search</strong>.</p>
+                    </div>
+
+                    <div id="apiCommNoTable" class="vm-opr-table-empty-state api-comm-empty" style="display:none;" role="status">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        <p>No commission table is configured for this category yet.</p>
+                    </div>
+
+                    <div id="Prepaid" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
-                                        @{
-                                            var range1 = Convert.ToInt32(@Model.AmountRange[0].maximum1);
-                                            var range2 = Convert.ToInt32(@Model.AmountRange[0].maximum2);
-                                            var rangee1 = range1 + 1;
-                                            var rangee = range2 + 1;
-                                        }
                                         <th>Status</th>
                                         <th>Operator&nbsp;Name</th>
                                         <th>Operator&nbsp;Type</th>
                                         <th>Operator&nbsp;Code</th>
-                                        <th style="text-align:center;"><span class="rangeone_123">Range One</span><p>1 To @range1</p></th>
-                                        <th style="text-align:center;"><span class="rangeone_123">Range Two</span><p>@rangee1 To @range2</p></th>
-                                        <th style="text-align:center;"><span class="rangeone_123">Range Three</span><p>@rangee and Above</p></th>
+                                        <th><span>Range one</span><small>1 to @range1</small></th>
+                                        <th><span>Range two</span><small>@rangee1 to @range2</small></th>
+                                        <th><span>Range three</span><small>@rangee and above</small></th>
                                         <th>Block&nbsp;Time</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.Prepaid)
+                                    @foreach (var item in Model.Prepaid ?? new List<Vastwebmulti.Areas.ADMIN.Models.Prepaid_Comm>())
                                     {
                                         <tr>
-                                            <td>
-                                                @if (item.Status == "Y")
-                                                {
-                                                    <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: green; border: 1px solid #555; padding: 3px 2px; text-align: center;">✓&nbsp;Active</p>
-                                                }
-                                                else
-                                                {
-                                                    <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: red; border: 1px solid #555; padding: 3px 2px; text-align: center;">✕&nbsp;InActive</p>
-                                                }
-                                            </td>
+                                            <td>@ApiCommStatusBadge(item.Status)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
@@ -179,41 +162,30 @@ margin-bottom: 10px;
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        <div id="Utility" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover third-design-table">
-                                <thead style="background-color:whitesmoke;">
+                    <div id="Utility" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
                                         <th>Status</th>
                                         <th>Operator&nbsp;Name</th>
                                         <th>Operator&nbsp;Type</th>
                                         <th>Operator&nbsp;Code</th>
-
                                         <th>Block&nbsp;Time</th>
                                         <th>Commission</th>
                                         <th>GST</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.Electricity_comm)
+                                    @foreach (var item in Model.Electricity_comm ?? new List<Vastwebmulti.Areas.ADMIN.Models.Electricity>())
                                     {
                                         <tr>
-                                            <td>
-                                                @if (item.Status == "Y")
-                                                {
-                                                    <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: green; border: 1px solid #555; padding: 3px 2px; text-align: center;">✓&nbsp;Active</p>
-                                                    @*<a href="#" style="text-decoration:none;"><i class="icofont icofont-toggle-on icofont-3x" style="color:green;font-size:46px;"></i></a>*@
-                                                }
-                                                else
-                                                {
-                                                    <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: red; border: 1px solid #555; padding: 3px 2px; text-align: center;">✕&nbsp;InActive</p>
-                                                    @*<a href="#" style="text-decoration:none;"><i class="icofont icofont-toggle-off icofont-3x" style="color:red;font-size:46px;"></i></a>*@
-                                                }
-                                            </td>
+                                            <td>@ApiCommStatusBadge(item.Status)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
-
                                             <td>@Html.DisplayFor(modelItem => item.BlockTime)</td>
                                             <td>@Html.DisplayFor(modelItem => item.Commission)</td>
                                             <td>@Html.DisplayFor(modelItem => item.Gst)</td>
@@ -222,10 +194,12 @@ margin-bottom: 10px;
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        <div id="Money" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover">
-                                <thead style="background-color:whitesmoke;">
+                    <div id="Money" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
                                         <th>Verify&nbsp;Comm</th>
                                         <th>Comm&nbsp;0&nbsp;-&nbsp;1000</th>
@@ -237,7 +211,7 @@ margin-bottom: 10px;
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.Money)
+                                    @foreach (var item in Model.Money ?? new List<Vastwebmulti.Areas.ADMIN.Models.money_comm>())
                                     {
                                         <tr>
                                             <td>@Html.DisplayFor(modelItem => item.Verifycomm)</td>
@@ -252,50 +226,51 @@ margin-bottom: 10px;
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        <div id="Pancard" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover">
-                                <thead style="background-color:whitesmoke;">
+                    <div id="Pancard" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
-
-                                        <th style="padding-left:0px;text-align:center">Token&nbsp;Digital&nbsp;Value</th>
-                                        <th style="padding-left:0px;text-align:center">Token&nbsp;Physical&nbsp;Value</th>
-                                        <th style="padding-left:0px;text-align:center">Digital&nbsp;Commission</th>
-                                        <th style="padding-left:0px;text-align:center">Physical&nbsp;Commission</th>
-                                        <th style="padding-left:0px;text-align:center">GST</th>
+                                        <th>Token&nbsp;Digital&nbsp;Value</th>
+                                        <th>Token&nbsp;Physical&nbsp;Value</th>
+                                        <th>Digital&nbsp;Commission</th>
+                                        <th>Physical&nbsp;Commission</th>
+                                        <th>GST</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.Pencard_comm)
+                                    @foreach (var item in Model.Pencard_comm ?? new List<Vastwebmulti.Areas.ADMIN.Models.Pencard>())
                                     {
                                         <tr>
-                                            <td style="text-align:center;"> @Html.DisplayFor(modelItem => item.TokenValueDigital)</td>
-                                            <td style="text-align:center;"> @Html.DisplayFor(modelItem => item.TokenValuePhysical)</td>
-                                            <td style="text-align:center;"> @Html.DisplayFor(modelItem => item.CommissionDigital)</td>
-                                            <td style="text-align:center;"> @Html.DisplayFor(modelItem => item.CommissionPhysical)</td>
-                                            <td style="text-align:center;"> @Html.DisplayFor(modelItem => item.Gst)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.TokenValueDigital)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.TokenValuePhysical)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.CommissionDigital)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.CommissionPhysical)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.Gst)</td>
                                         </tr>
                                     }
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        <div id="INDONEPAL" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover">
-                                <thead style="background-color:whitesmoke;">
+                    <div id="INDONEPAL" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
-                                        <th>Min&nbsp;Value&nbsp;(₹)</th>
-                                        <th>Max&nbsp;Value&nbsp;(₹)</th>
+                                        <th>Min&nbsp;Value&nbsp;(&#8377;)</th>
+                                        <th>Max&nbsp;Value&nbsp;(&#8377;)</th>
                                         <th>Charge</th>
                                         <th>Margin</th>
-
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.INDONEPAL)
+                                    @foreach (var item in Model.INDONEPAL ?? new List<Vastwebmulti.Areas.ADMIN.Models.INDONEPAL_Comm>())
                                     {
                                         <tr>
-
                                             <td>@item.min</td>
                                             <td>@item.max</td>
                                             <td>@item.charge</td>
@@ -305,9 +280,12 @@ margin-bottom: 10px;
                                 </tbody>
                             </table>
                         </div>
-                        <div id="Broadband" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover">
-                                <thead style="background-color:whitesmoke;">
+                    </div>
+
+                    <div id="Broadband" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
                                         <th>Operator&nbsp;Name</th>
                                         <th>Operator&nbsp;Type</th>
@@ -318,22 +296,13 @@ margin-bottom: 10px;
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.Broadband)
+                                    @foreach (var item in Model.Broadband ?? new List<Vastwebmulti.Areas.ADMIN.Models.Broadband_Comm>())
                                     {
                                         <tr>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
-                                            <td>
-                                                @if (item.Status == "Y")
-                                                {
-                                                    <p style="color:green;font-size:15px;">Active</p>
-                                                }
-                                                else
-                                                {
-                                                    <p style="color:red;font-size:15px;">InActive</p>
-                                                }
-                                            </td>
+                                            <td>@ApiCommStatusBadge(item.Status)</td>
                                             <td>@Html.DisplayFor(modelItem => item.BlockTime)</td>
                                             <td>@Html.DisplayFor(modelItem => item.Commission)</td>
                                         </tr>
@@ -341,75 +310,29 @@ margin-bottom: 10px;
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        <div id="Loan" class="table-responsive " style="position:inherit; display:none; margin-top:-17px;">
-                            <table class="table table-bordered table-striped table-hover">
-                                <thead style="background-color:whitesmoke;">
+                    <div id="Loan" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
                                         <th>Status</th>
                                         <th>Operator&nbsp;Name</th>
                                         <th>Operator&nbsp;Type</th>
                                         <th>Operator&nbsp;Code</th>
-
                                         <th>Block&nbsp;Time</th>
                                         <th>Commission</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.Loan)
-                                    {
-                                    <tr>
-                                        <td>
-                                            @if (item.Status == "Y")
-                                            {
-                                                <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: green; border: 1px solid #555; padding: 3px 2px; text-align: center;">✓&nbsp;Active</p>
-                                            }
-                                            else
-                                            {
-                                                <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: red; border: 1px solid #555; padding: 3px 2px; text-align: center;">✕&nbsp;InActive</p>
-                                            }
-                                        </td>
-                                        <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
-                                        <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
-                                        <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
-
-                                        <td>@Html.DisplayFor(modelItem => item.BlockTime)</td>
-                                        <td>@Html.DisplayFor(modelItem => item.Commission)</td>
-                                    </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div id="Water" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>Operator&nbsp;Name</th>
-                                        <th>Operator&nbsp;Type</th>
-                                        <th>Operator&nbsp;Code</th>
-                                        <th>Status</th>
-                                        <th>Block&nbsp;Time</th>
-                                        <th>Commission</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in Model.Water)
+                                    @foreach (var item in Model.Loan ?? new List<Vastwebmulti.Areas.ADMIN.Models.Loan_Comm>())
                                     {
                                         <tr>
+                                            <td>@ApiCommStatusBadge(item.Status)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
                                             <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
-                                            <td>
-                                                @if (item.Status == "Y")
-                                                {
-                                                    <p style="color:green;font-size:15px;">Active</p>
-                                                }
-                                                else
-                                                {
-                                                    <p style="color:red;font-size:15px;">InActive</p>
-                                                }
-                                            </td>
                                             <td>@Html.DisplayFor(modelItem => item.BlockTime)</td>
                                             <td>@Html.DisplayFor(modelItem => item.Commission)</td>
                                         </tr>
@@ -417,85 +340,459 @@ margin-bottom: 10px;
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        <div id="Insurance" class="table-responsive " style="position:inherit; display:none;">
-                            <table class="table table-bordered table-striped table-hover">
-                                <thead style="background-color:whitesmoke;">
+                    <div id="Water" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Operator&nbsp;Name</th>
+                                        <th>Operator&nbsp;Type</th>
+                                        <th>Operator&nbsp;Code</th>
+                                        <th>Status</th>
+                                        <th>Block&nbsp;Time</th>
+                                        <th>Commission</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Water ?? new List<Vastwebmulti.Areas.ADMIN.Models.Water_Comm>())
+                                    {
+                                        <tr>
+                                            <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
+                                            <td>@ApiCommStatusBadge(item.Status)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.BlockTime)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.Commission)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="Insurance" class="api-comm-type-panel" style="display:none;">
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table class="table vm-opr-data-table api-comm-table" cellspacing="0">
+                                <thead>
                                     <tr>
                                         <th>Status</th>
                                         <th>Operator&nbsp;Name</th>
                                         <th>Operator&nbsp;Type</th>
                                         <th>Operator&nbsp;Code</th>
-
                                         <th>Block&nbsp;Time</th>
                                         <th>Commission</th>
                                         <th>GST</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in Model.Insurance)
+                                    @foreach (var item in Model.Insurance ?? new List<Vastwebmulti.Areas.ADMIN.Models.Insurance_Comm>())
                                     {
-                                    <tr>
-                                        <td>
-                                            @if (item.Status == "Y")
-                                            {
-                                                <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: green; border: 1px solid #555; padding: 3px 2px; text-align: center;">✓&nbsp;Active</p>
-                                            }
-                                            else
-                                            {
-                                                <p style="color: #fff; font-size: 15px; float: left; width: 85px; margin: 0; background: red; border: 1px solid #555; padding: 3px 2px; text-align: center;">✕&nbsp;InActive</p>
-
-                                            }
-                                        </td>
-                                        <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
-                                        <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
-                                        <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
-
-                                        <td>@Html.DisplayFor(modelItem => item.BlockTime)</td>
-                                        <td>@Html.DisplayFor(modelItem => item.Commission)</td>
-                                        <td>@Html.DisplayFor(modelItem => item.Gst)</td>
-                                    </tr>
+                                        <tr>
+                                            <td>@ApiCommStatusBadge(item.Status)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.OperatorName)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.OperatorType)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.OperatorCode)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.BlockTime)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.Commission)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.Gst)</td>
+                                        </tr>
                                     }
                                 </tbody>
                             </table>
                         </div>
-
-
-
                     </div>
+
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
+@section PostVmScripts {
+    <script>
+        window.apiCommSelect2Url = '@Url.Content("~/MainFrontDesign/select2/dist/js/select2.full.min.js")';
 
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-<!-- Demo Js -->
-<script src="~/AdminDesign/plugins/bootstrap-colorpicker/js/bootstrap-colorpicker.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/jquery.dataTables.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/skin/bootstrap/js/dataTables.bootstrap.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/dataTables.buttons.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.flash.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/jszip.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/pdfmake.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/vfs_fonts.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.html5.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.print.min.js"></script>
-<script src="~/AdminDesign/js/pages/tables/jquery-datatable.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<script src="~/Swalalert/sweetalert-dev.js">
+        var apiCommTitles = {
+            Prepaid: 'Prepaid & DTH commission',
+            Utility: 'Utilities commission',
+            Money: 'Money transfer commission',
+            Pancard: 'Pancard commission',
+            INDONEPAL: 'Indo-Nepal commission',
+            Broadband: 'Broadband commission',
+            Loan: 'Loan commission',
+            Water: 'Water commission',
+            Insurance: 'Insurance commission'
+        };
 
-</script>
-<script src="~/AdminDesign/plugins/jquery-validation/jquery.validate.js"></script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
-<script src="~/MainFrontDesign/select2/dist/js/select2.full.min.js"></script>
-<script>
-    var jq = $.noConflict();
-    jq('.for-select2').select2();
-</script>
+        function apiCommGetActivePanelId() {
+            var $ = window.jQuery;
+            if (!$) { return ''; }
+            return ($('#ddlcomm').val() || '').trim();
+        }
+
+        function apiCommShowPanel(type) {
+            var $ = window.jQuery;
+            if (!$) { return; }
+
+            type = type || apiCommGetActivePanelId();
+            $('.api-comm-type-panel').hide();
+
+            var $empty = $('#apiCommEmpty');
+            var $noTable = $('#apiCommNoTable');
+
+            if (!type || type === 'Select') {
+                $empty.show();
+                $noTable.hide();
+                $('#apiCommPanelTitle').text('Operator commission details');
+                return;
+            }
+
+            if (type === 'AEPS') {
+                $empty.hide();
+                $noTable.show();
+                $('#apiCommPanelTitle').text('AEPS commission');
+                return;
+            }
+
+            var $panel = $('#' + type);
+            if ($panel.length) {
+                $empty.hide();
+                $noTable.hide();
+                $panel.show();
+                $('#apiCommPanelTitle').text(apiCommTitles[type] || 'Operator commission details');
+            } else {
+                $empty.hide();
+                $noTable.show();
+            }
+        }
+
+        function apiCommGetVisibleTable() {
+            var $ = window.jQuery;
+            if (!$) { return null; }
+            var type = apiCommGetActivePanelId();
+            if (!type || type === 'Select' || type === 'AEPS') { return null; }
+            var $panel = $('#' + type);
+            if (!$panel.length || !$panel.is(':visible')) { return null; }
+            return $panel.find('table.api-comm-table').first();
+        }
+
+        function apiCommSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            var $table = apiCommGetVisibleTable();
+            if (!$table || !$table.length) { return; }
+            $table.find('tbody tr').each(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
+        }
+
+        function apiCommExportExcel() {
+            var $table = apiCommGetVisibleTable();
+            if (!$table || !$table.length) {
+                window.alert('Please choose a category and click Search first.');
+                return;
+            }
+            var type = apiCommGetActivePanelId();
+            var html = '<html><head><meta charset="utf-8" /></head><body>' + $table.prop('outerHTML') + '</body></html>';
+            var blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'API_Commission_' + (type || 'report') + '.xls';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function apiCommPrintPdf() {
+            var $table = apiCommGetVisibleTable();
+            if (!$table || !$table.length) {
+                window.alert('Please choose a category and click Search first.');
+                return;
+            }
+            var title = document.getElementById('apiCommPanelTitle');
+            var w = window.open('', '_blank');
+            if (!w) { return; }
+            w.document.write('<html><head><title>' + (title ? title.textContent : 'Commission') + '</title>');
+            w.document.write('<style>table{border-collapse:collapse;width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;}th{background:#eff6ff;color:#1e40af;}</style>');
+            w.document.write('</head><body>');
+            w.document.write('<h2 style="font-family:Segoe UI,Arial,sans-serif;color:#0f172a;">' + (title ? title.textContent : 'Commission') + '</h2>');
+            w.document.write($table.prop('outerHTML'));
+            w.document.write('</body></html>');
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+
+        function bootApiCommission() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiCommission, 50);
+                return;
+            }
+
+            function loadSelect2Then(cb) {
+                if ($.fn.select2) {
+                    cb();
+                    return;
+                }
+                if (!window.apiCommSelect2Url) {
+                    cb();
+                    return;
+                }
+                $.getScript(window.apiCommSelect2Url).always(cb);
+            }
+
+            loadSelect2Then(function () {
+                var $ddl = $('#ddlcomm');
+                if ($.fn.select2 && $ddl.length && !$ddl.hasClass('select2-hidden-accessible')) {
+                    $ddl.select2({
+                        width: '100%',
+                        dropdownParent: $('body'),
+                        containerCssClass: 'vm-ecom-select2',
+                        dropdownCssClass: 'vm-ecom-select2-drop',
+                        minimumResultsForSearch: 0,
+                        placeholder: 'Select category'
+                    });
+                }
+
+                apiCommShowPanel('@selectedComm');
+
+                $('#myInput').on('keyup', apiCommSearch);
+                $('#btnExport').on('click', apiCommExportExcel);
+                $('#btnPDF').on('click', apiCommPrintPdf);
+            });
+        }
+
+        if (document.readyState === 'complete') {
+            bootApiCommission();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiCommission);
+        } else {
+            window.setTimeout(bootApiCommission, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-commission-page .api-comm-empty {
+            text-align: center;
+            padding: 36px 20px;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .api-comm-empty i {
+            display: block;
+            font-size: 28px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .api-comm-tables-host {
+            min-height: 120px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .api-comm-table thead th small {
+            display: block;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.68rem;
+            margin-top: 2px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-dmt-status--success,
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-dmt-status--failed {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-dmt-status--success {
+            background: #e7f7ee;
+            color: #15803d;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-dmt-status--failed {
+            background: #fdecec;
+            color: #c62828;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-radiant-breadcrumb {
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-api-comm-toolbar-filters {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-api-comm-filter-group {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 8px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-api-comm-field--category {
+            flex: 0 0 220px !important;
+            width: 220px !important;
+            min-width: 200px !important;
+            max-width: 280px !important;
+            margin: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page .vm-api-comm-field--category .select2-container {
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table {
+            table-layout: fixed !important;
+            width: 100% !important;
+            min-width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table tbody td {
+            width: 1% !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere;
+        }
+
+        body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th:first-child,
+        body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th:nth-child(4) {
+            width: 1% !important;
+            min-width: 0 !important;
+            max-width: none !important;
+        }
+
+        /* Tablet + mobile — horizontal scroll, readable cells (desktop keeps equal columns) */
+        @@media (max-width: 991px) {
+            body.saas-admin-ui section.content.saas-api-commission-page .api-comm-tables-host,
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-opr-table-wrap {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: visible !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page .api-comm-type-panel .table-responsive.vm-opr-table-scroll {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: visible !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table {
+                table-layout: auto !important;
+                width: max-content !important;
+                min-width: 1100px !important;
+                max-width: none !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page.saas-operator-report-page table.api-comm-table.vm-opr-data-table {
+                min-width: 1100px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th,
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table tbody td {
+                width: auto !important;
+                min-width: 108px !important;
+                max-width: none !important;
+                white-space: nowrap !important;
+                word-break: keep-all !important;
+                overflow-wrap: normal !important;
+                text-overflow: ellipsis;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th:first-child,
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table tbody td:first-child {
+                min-width: 92px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th small {
+                white-space: nowrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-dmt-table-panel__right {
+                flex-wrap: wrap !important;
+                justify-content: flex-start !important;
+                width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-sell-rch-table-search {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+        }
+
+        @@media (max-width: 767px) {
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-api-comm-toolbar-filters {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-api-comm-filter-group {
+                width: 100% !important;
+                justify-content: flex-start !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page .vm-api-comm-field--category {
+                flex: 1 1 auto !important;
+                width: auto !important;
+                max-width: none !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table thead th,
+            body.saas-admin-ui section.content.saas-api-commission-page table.api-comm-table.vm-opr-data-table tbody td {
+                min-width: 100px !important;
+                font-size: 0.72rem !important;
+                padding: 8px 6px !important;
+            }
+        }
+    </style>
+}
