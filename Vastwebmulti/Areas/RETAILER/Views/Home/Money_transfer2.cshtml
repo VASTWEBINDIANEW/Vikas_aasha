@@ -6,7 +6,8 @@
 <link href="~/CSS/bootstrap-combobox.css" rel="stylesheet" />
 <link href="~/AdminDesign/css/sp.css" rel="stylesheet" />
 <link href="~/AdminDesign/plugins/bootstrap-colorpicker/css/bootstrap-colorpicker.css" rel="stylesheet" />
-<link href="~/MainFrontDesign/css/retailer-money-transfer-modern.css?v=46" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/retailer-money-transfer-modern.css?v=59" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/retailer-money-transfer-partials-modern.css?v=7" rel="stylesheet" />
 <script src="~/MainFrontDesign/select2/dist/js/select2.full.min.js"></script>
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.25/webcam.js"></script>
 <section class="vm-rmt-page content">
@@ -100,13 +101,18 @@
                     var aepsReq = ViewBag.req as string;
                     var aepsNoApi = aepsApiNm == "NO";
                     var aepsHasFlow = !string.IsNullOrEmpty(aepsReq);
-                    var aepsNeeds2Fa = aepsReq == "2FAREQUIRED" || ViewBag.daily2fa_AEPS == false;
+                    var aepsUseNifi = aepsApiNm == "Nifi";
                     var aepsPreTxn = aepsReq == "REQUIREDOTP" || aepsReq == "REQUIREDSCAN" || aepsReq == "REQUIREDEKYC" || aepsReq == "APPROVAL-PENDING";
-                    var aepsShowLineTabs = !(aepsNoApi && !aepsHasFlow) && !aepsNeeds2Fa && !aepsPreTxn;
+                    var aepsNeeds2Fa = aepsReq == "2FAREQUIRED" || ViewBag.daily2fa_AEPS == false;
+                    /* Old project: Green/Yellow always when API open; Step 2 label only after gates */
+                    var aepsShowLineTabs = !aepsNoApi;
+                    var aepsShowLineStepHead = aepsShowLineTabs && !aepsPreTxn && !aepsNeeds2Fa;
                 }
                 @if (aepsShowLineTabs)
                 {
-                    <div class="vm-rmt-aeps-line-block">
+                    <div class="vm-rmt-aeps-line-block@(aepsShowLineStepHead ? "" : " vm-rmt-aeps-line-block--compact")">
+                        @if (aepsShowLineStepHead)
+                        {
                         <div class="vm-rmt-aeps-line-block__head">
                             <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--done">Step 2</span>
                             <div class="vm-rmt-aeps-line-block__titles">
@@ -114,6 +120,7 @@
                                 <span class="vm-rmt-aeps-line-block__hint">2FA complete — select Green or Yellow line to continue</span>
                             </div>
                         </div>
+                        }
                         <ul class="vm-rmt-line-tabs vm-rmt-line-tabs--post-2fa" id="tabs-aeps-line">
                             <li id="tab1info" class="vm-rmt-line-tabs__item">
                                 <a class="vm-rmt-line-tabs__btn vm-rmt-line-tabs__btn--green" href="javascript:void(0);" onclick="AEPSinfo('A1');">Green Line AEPS</a>
@@ -142,49 +149,82 @@
                         }
                         if (ViewBag.req == "REQUIREDOTP" || ViewBag.req == "REQUIREDSCAN")
                         {
-                            @Html.Partial("_EKYC")
+                            <div class="vm-rmt-aeps-2fa-card vm-rmt-aeps-2fa-card--ekyc">
+                                <header class="vm-rmt-aeps-2fa-card__head">
+                                    <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--ekyc">eKYC</span>
+                                    <div class="vm-rmt-aeps-2fa-card__head-text">
+                                        <h2 class="vm-rmt-aeps-2fa-card__title">EKYC validation</h2>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">OTP on registered mobile, then Aadhaar fingerprint scan (same flow as legacy AEPS tab).</p>
+                                    </div>
+                                </header>
+                                <div class="vm-rmt-aeps-2fa-card__body">
+                                    @Html.Partial(aepsUseNifi ? "_EKYC_1" : "_EKYC")
+                                </div>
+                            </div>
                         }
                         else if (ViewBag.req == "REQUIREDEKYC")
                         {
-                            @Html.Partial("_EKYC_NEW")
+                            <div class="vm-rmt-aeps-2fa-card vm-rmt-aeps-2fa-card--ekyc">
+                                <header class="vm-rmt-aeps-2fa-card__head">
+                                    <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--ekyc">eKYC</span>
+                                    <div class="vm-rmt-aeps-2fa-card__head-text">
+                                        <h2 class="vm-rmt-aeps-2fa-card__title">Merchant EKYC registration</h2>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">Complete one-time merchant registration before AEPS transactions.</p>
+                                    </div>
+                                </header>
+                                <div class="vm-rmt-aeps-2fa-card__body">
+                                    @Html.Partial("_EKYC_NEW")
+                                </div>
+                            </div>
                         }
-                        else if (aepsNeeds2Fa)
+                        else if (ViewBag.req == "2FAREQUIRED")
                         {
                             <div class="vm-rmt-aeps-2fa-card">
                                 <header class="vm-rmt-aeps-2fa-card__head">
                                     <span class="vm-rmt-aeps-step-badge">Step 1</span>
                                     <div class="vm-rmt-aeps-2fa-card__head-text">
                                         <h2 class="vm-rmt-aeps-2fa-card__title">2FA verification for AEPS</h2>
-                                        <p class="vm-rmt-aeps-2fa-card__subtitle">Complete Aadhaar scan before Green / Yellow line options appear.</p>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">OTP and Aadhaar scan — pick Green or Yellow line above when done.</p>
                                     </div>
                                 </header>
                                 <div class="vm-rmt-aeps-2fa-card__body">
-                                    @Html.Partial("_2FA")
+                                    @Html.Partial(aepsUseNifi ? "_2FA_1" : "_2FA")
                                 </div>
                             </div>
                         }
                         else if (ViewBag.req == "APPROVAL-PENDING")
                         {
-                            @Html.Partial("_EKYC_Update")
+                            <div class="vm-rmt-aeps-2fa-card vm-rmt-aeps-2fa-card--ekyc">
+                                <header class="vm-rmt-aeps-2fa-card__head">
+                                    <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--pending">Update</span>
+                                    <div class="vm-rmt-aeps-2fa-card__head-text">
+                                        <h2 class="vm-rmt-aeps-2fa-card__title">EKYC profile update</h2>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">Approval pending — refresh or update merchant details.</p>
+                                    </div>
+                                </header>
+                                <div class="vm-rmt-aeps-2fa-card__body">
+                                    @Html.Partial("_EKYC_Update")
+                                </div>
+                            </div>
                         }
-                        else if (ViewBag.aepsapinm == "Nifi")
+                        else if (ViewBag.daily2fa_AEPS == false)
                         {
-                            if (ViewBag.req == "REQUIREDOTP" || ViewBag.req == "REQUIREDSCAN")
-                            {
-                                @Html.Partial("_EKYC_1")
-                            }
-                            else if (ViewBag.req == "2FAREQUIRED" || ViewBag.daily2fa_AEPS == false)
-                            {
-                                @Html.Partial("_2FA_1")
-                            }
-                            else
-                            {
-                                @Html.Partial("_Aeps_1")
-                            }
+                            <div class="vm-rmt-aeps-2fa-card">
+                                <header class="vm-rmt-aeps-2fa-card__head">
+                                    <span class="vm-rmt-aeps-step-badge">Step 1</span>
+                                    <div class="vm-rmt-aeps-2fa-card__head-text">
+                                        <h2 class="vm-rmt-aeps-2fa-card__title">2FA verification for AEPS</h2>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">Daily Aadhaar validation required before today&apos;s first AEPS transaction.</p>
+                                    </div>
+                                </header>
+                                <div class="vm-rmt-aeps-2fa-card__body">
+                                    @Html.Partial(aepsUseNifi ? "_2FA_1" : "_2FA")
+                                </div>
+                            </div>
                         }
                         else
                         {
-                            @Html.Partial("_Aeps")
+                            @Html.Partial(aepsUseNifi ? "_Aeps_1" : "_Aeps")
                         }
                     }
                     @* legacy fallback kept above for Nifi vs default AEPS *@
@@ -198,7 +238,8 @@
                     var upiReq = ViewBag.req as string;
                     var upiNoApi = upiApiNm == "NO";
                     var upiPreTxn = upiReq == "REQUIREDOTP" || upiReq == "REQUIREDSCAN" || upiReq == "REQUIREDEKYC" || upiReq == "APPROVAL-PENDING";
-                    var upiShowLineTabs = !upiNoApi && !upiPreTxn;
+                    var upiShowLineTabs = !upiNoApi;
+                    var upiShowLineStepHead = upiShowLineTabs && !upiPreTxn;
                     var upiInfoParam = Request["info"] as string;
                     var upiLineIsGreen = upiInfoParam == "A1UPI"
                         || (string.IsNullOrEmpty(upiInfoParam) && (ViewBag.UPIaepsenabled as string) == "Green");
@@ -206,7 +247,9 @@
                 }
                 @if (upiShowLineTabs)
                 {
-                    <div class="vm-rmt-aeps-line-block vm-rmt-aeps-line-block--upi">
+                    <div class="vm-rmt-aeps-line-block vm-rmt-aeps-line-block--upi@(upiShowLineStepHead ? "" : " vm-rmt-aeps-line-block--compact")">
+                        @if (upiShowLineStepHead)
+                        {
                         <div class="vm-rmt-aeps-line-block__head">
                             <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--upi">UPI</span>
                             <div class="vm-rmt-aeps-line-block__titles">
@@ -214,6 +257,7 @@
                                 <span class="vm-rmt-aeps-line-block__hint">Pick Green or Yellow before generating payment QR</span>
                             </div>
                         </div>
+                        }
                         <ul class="vm-rmt-line-tabs vm-rmt-line-tabs--post-2fa" id="tabs-aeps-upi-line">
                             <li id="tab1infoUPI" class="vm-rmt-line-tabs__item@(upiLineIsGreen ? " vm-rmt-line-tabs__item--active" : "")">
                                 <a class="vm-rmt-line-tabs__btn vm-rmt-line-tabs__btn--green" href="javascript:void(0);" onclick="AEPSinfo('A1UPI');">Green Line AEPS</a>
@@ -236,18 +280,51 @@
                     }
                     else
                     {
-                        <input id="checkapi-upi" type="hidden" value="@ViewBag.aepsapinm" />
+                        <input id="checkapi" type="hidden" value="@ViewBag.aepsapinm" />
                         if (ViewBag.req == "REQUIREDOTP" || ViewBag.req == "REQUIREDSCAN")
                         {
-                            @Html.Partial("_EKYC")
+                            <div class="vm-rmt-aeps-2fa-card vm-rmt-aeps-2fa-card--ekyc">
+                                <header class="vm-rmt-aeps-2fa-card__head">
+                                    <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--ekyc">eKYC</span>
+                                    <div class="vm-rmt-aeps-2fa-card__head-text">
+                                        <h2 class="vm-rmt-aeps-2fa-card__title">EKYC validation</h2>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">Required before AEPS UPI — same steps as Aadhaar Pay tab.</p>
+                                    </div>
+                                </header>
+                                <div class="vm-rmt-aeps-2fa-card__body">
+                                    @Html.Partial("_EKYC")
+                                </div>
+                            </div>
                         }
                         else if (ViewBag.req == "REQUIREDEKYC")
                         {
-                            @Html.Partial("_EKYC_NEW")
+                            <div class="vm-rmt-aeps-2fa-card vm-rmt-aeps-2fa-card--ekyc">
+                                <header class="vm-rmt-aeps-2fa-card__head">
+                                    <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--ekyc">eKYC</span>
+                                    <div class="vm-rmt-aeps-2fa-card__head-text">
+                                        <h2 class="vm-rmt-aeps-2fa-card__title">Merchant EKYC registration</h2>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">Complete registration before UPI QR generation.</p>
+                                    </div>
+                                </header>
+                                <div class="vm-rmt-aeps-2fa-card__body">
+                                    @Html.Partial("_EKYC_NEW")
+                                </div>
+                            </div>
                         }
                         else if (ViewBag.req == "APPROVAL-PENDING")
                         {
-                            @Html.Partial("_EKYC_Update")
+                            <div class="vm-rmt-aeps-2fa-card vm-rmt-aeps-2fa-card--ekyc">
+                                <header class="vm-rmt-aeps-2fa-card__head">
+                                    <span class="vm-rmt-aeps-step-badge vm-rmt-aeps-step-badge--pending">Update</span>
+                                    <div class="vm-rmt-aeps-2fa-card__head-text">
+                                        <h2 class="vm-rmt-aeps-2fa-card__title">EKYC profile update</h2>
+                                        <p class="vm-rmt-aeps-2fa-card__subtitle">Approval pending on merchant profile.</p>
+                                    </div>
+                                </header>
+                                <div class="vm-rmt-aeps-2fa-card__body">
+                                    @Html.Partial("_EKYC_Update")
+                                </div>
+                            </div>
                         }
                         else
                         {

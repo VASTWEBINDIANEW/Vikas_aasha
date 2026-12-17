@@ -29990,7 +29990,7 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
             ViewBag.Dealername = new SelectList(db.select_Dealer_for_ddl(), "Dealerid", "FarmName", null);
 
             ViewData["msg"] = TempData["msgshow"];
-            var Details = db.Select_Retailer_Details_all_paging(1, 50, "ADMIN").ToList();
+            var Details = db.Select_Retailer_Details_all_paging(1, 50000, "ADMIN").ToList();
             var results = (from p in db.Slab_name where p.SlabFor == "Retailer" group p.SlabName by p.SlabName into g select new { SlabName = g.Key });
             //ViewBag.slab = new SelectList(results, "SlabName", "SlabName");
             // ViewBag.slabedit = new SelectList(results, "SlabName", "SlabName");
@@ -30032,7 +30032,7 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
         }
         public ActionResult InfiniteScroll_retailer(int pageindex)
         {
-            int pagesize = 50;
+            int pagesize = 50000;
             var ch = db.Select_Retailer_Details_all_paging(pageindex, pagesize, "ADMIN").ToList();
             RetailerDetalsModel viewmodel = new RetailerDetalsModel();
             viewmodel.select_retailer_details_paging = ch;

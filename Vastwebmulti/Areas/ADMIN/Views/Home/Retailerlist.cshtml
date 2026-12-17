@@ -18,7 +18,7 @@
 <link href="~/MainFrontDesign/css/admin-fund-transfer-modern.css?v=27" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-fund-transfer-mobile.css?v=24" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-master-list-modern.css?v=25" rel="stylesheet" />
-<link href="~/MainFrontDesign/css/admin-retailer-list-modern.css?v=101" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-retailer-list-modern.css?v=103" rel="stylesheet" />
 
 <style>
     body.stop-scrolling { overflow: inherit; overflow-x: hidden; }
@@ -80,40 +80,27 @@
     body.saas-admin-ui .retailerList_Page #vmRlHistoryPanel .vm-ft-history-body,
     body.saas-admin-ui .retailerList_Page #Retailertablelist.vm-rl-table-host,
     body.saas-admin-ui .retailerList_Page #Retailertablelist,
-    body.saas-admin-ui .retailerList_Page #vmRlTableScroll.vm-rl-table-scroll-host,
-    body.saas-admin-ui .retailerList_Page #vmRlTableScroll,
     body.saas-admin-ui .retailerList_Page #_retailer_list,
     body.saas-admin-ui .retailerList_Page .retailer_list_container {
         overflow: visible !important;
-        overflow-x: visible !important;
-        overflow-y: visible !important;
         max-height: none !important;
         height: auto !important;
         width: 100% !important;
         max-width: 100% !important;
     }
 
-    body.saas-admin-ui .retailerList_Page #mmm,
-    body.saas-admin-ui .retailerList_Page #Retailertablelist #mmm,
-    body.saas-admin-ui .retailerList_Page #mmm.saas-acc-table-wrap,
-    body.saas-admin-ui .retailerList_Page #mmm.table-responsive,
-    body.saas-admin-ui .retailerList_Page #mmm.vm-ml-table-scroll {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
+    body.saas-admin-ui .retailerList_Page #vmRlTableScroll.vm-rl-table-scroll-host {
+        overflow: auto !important;
         overflow-x: auto !important;
-        overflow-y: visible !important;
+        overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        overscroll-behavior-x: contain !important;
-        scrollbar-width: thin !important;
-        scrollbar-color: #3b82f6 #e2e8f0 !important;
-        touch-action: pan-x pan-y !important;
     }
 
-    body.saas-admin-ui .retailerList_Page #mmm::-webkit-scrollbar { height: 10px !important; display: block !important; }
-    body.saas-admin-ui .retailerList_Page #mmm::-webkit-scrollbar-track { background: #e2e8f0 !important; border-radius: 5px !important; }
-    body.saas-admin-ui .retailerList_Page #mmm::-webkit-scrollbar-thumb { background: #3b82f6 !important; border-radius: 5px !important; }
-    body.saas-admin-ui .retailerList_Page #mmm::-webkit-scrollbar-thumb:hover { background: #1d4ed8 !important; }
+    body.saas-admin-ui .retailerList_Page #mmm,
+    body.saas-admin-ui .retailerList_Page #Retailertablelist #mmm {
+        overflow: visible !important;
+        max-height: none !important;
+    }
 
     body.saas-admin-ui .retailerList_Page #mdList {
         display: table !important;
@@ -121,16 +108,11 @@
     }
 
     @@media (min-width: 1200px) {
-        body.saas-admin-ui .retailerList_Page #mmm.saas-acc-table-wrap > table#mdList,
-        body.saas-admin-ui .retailerList_Page #mmm > table#mdList,
-        body.saas-admin-ui .retailerList_Page #mdList.vm-rl-full-table,
-        body.saas-admin-ui .retailerList_Page #mdList.saas-acc-table,
-        body.saas-admin-ui .retailerList_Page #mdList.vm-ml-data-table,
         body.saas-admin-ui .retailerList_Page #mdList {
-            width: 100% !important;
-            min-width: 0 !important;
-            max-width: 100% !important;
-            table-layout: fixed !important;
+            width: max-content !important;
+            min-width: 1560px !important;
+            max-width: none !important;
+            table-layout: auto !important;
         }
     }
 
@@ -152,14 +134,6 @@
             table-layout: auto !important;
         }
 
-        body.saas-admin-ui .retailerList_Page #Retailertablelist #mmm,
-        body.saas-admin-ui .retailerList_Page #mmm {
-            overflow-x: auto !important;
-            overflow-y: visible !important;
-            -webkit-overflow-scrolling: touch !important;
-            touch-action: pan-x !important;
-        }
-
         body.saas-admin-ui .retailerList_Page .vm-rl-toolbar-modern__row--unified { flex-wrap: wrap !important; }
     }
 
@@ -173,23 +147,6 @@
         }
     }
 
-    /* PAGE END — beats external #Retailertablelist #mmm overflow:visible */
-    body.saas-admin-ui .retailerList_Page #Retailertablelist #mmm.vm-rl-hscroll-box,
-    body.saas-admin-ui .retailerList_Page #Retailertablelist #mmm.vm-ml-table-scroll,
-    body.saas-admin-ui .retailerList_Page #Retailertablelist #mmm {
-        overflow-x: scroll !important;
-        overflow-y: visible !important;
-        -webkit-overflow-scrolling: touch !important;
-    }
-    @@media (min-width: 1200px) {
-        body.saas-admin-ui .retailerList_Page #Retailertablelist #mmm table#mdList,
-        body.saas-admin-ui .retailerList_Page #mdList {
-            width: 100% !important;
-            min-width: 0 !important;
-            max-width: 100% !important;
-            table-layout: fixed !important;
-        }
-    }
 </style>
 
 <section class="content retailerList_Page Masterlist-page saas-admin-account-page saas-admin-report-page saas-fund-transfer-page saas-master-list-page saas-fund-transfer-premium">
@@ -745,25 +702,21 @@
     }
 
     function vmRlFixHScroll() {
+        var scrollHost = document.getElementById('vmRlTableScroll');
         var wrap = document.getElementById('mmm');
         var table = document.getElementById('mdList');
-        if (!wrap || !table) return;
-        wrap.style.overflowX = 'auto';
-        wrap.style.webkitOverflowScrolling = 'touch';
-        wrap.style.width = '100%';
-        wrap.style.maxWidth = '100%';
-        if (window.innerWidth >= 1200) {
-            table.style.width = '100%';
-            table.style.minWidth = '';
-            table.style.maxWidth = '100%';
-            table.style.tableLayout = 'fixed';
-        } else {
-            wrap.style.overflowX = 'auto';
-            table.style.width = 'max-content';
-            table.style.minWidth = window.innerWidth <= 767 ? '1000px' : '1100px';
-            table.style.maxWidth = 'none';
-            table.style.tableLayout = 'auto';
+        if (!scrollHost || !table) return;
+        scrollHost.style.overflow = 'auto';
+        scrollHost.style.webkitOverflowScrolling = 'touch';
+        if (wrap) {
+            wrap.style.overflow = 'visible';
+            wrap.style.width = '100%';
+            wrap.style.maxWidth = 'none';
         }
+        table.style.width = 'max-content';
+        table.style.maxWidth = 'none';
+        table.style.tableLayout = 'auto';
+        table.style.minWidth = window.innerWidth <= 767 ? '980px' : (window.innerWidth < 1200 ? '1100px' : '1560px');
     }
 
     function vmRlMoveModalsToBody() {
@@ -1735,7 +1688,15 @@
                                 $('#txtadharcardno').val('');
                                 $('#txtgstno').val('');
                                 $('#Retailertablelist').html(response);
-
+                                if (typeof vmRlResetPagingState === 'function') {
+                                    vmRlResetPagingState();
+                                }
+                                if (typeof vmRlAfterTableUpdate === 'function') {
+                                    vmRlAfterTableUpdate();
+                                }
+                                if (typeof vmRlContinueAutoLoad === 'function') {
+                                    window.setTimeout(vmRlContinueAutoLoad, 300);
+                                }
                             }
                         })
 
@@ -2796,15 +2757,25 @@ function () {
 <script>
     function RetailerMobSearch(htmldata) {
         $("#Retailertablelist").html(htmldata);
-        pageindex = 2;
-        NoMoredata = false;
-        inProgress = false;
+        if (typeof vmRlResetPagingState === 'function') {
+            vmRlResetPagingState();
+        } else {
+            pageindex = 2;
+            NoMoredata = false;
+            inProgress = false;
+        }
+        if (typeof vmRlRenumberTableRows === 'function') {
+            vmRlRenumberTableRows();
+        }
         if (typeof vmRlAfterTableUpdate === 'function') {
             vmRlAfterTableUpdate();
         } else {
             vmRlFixHScroll();
             vmRlBindTableScroll();
             vmRlSyncPanelHeight();
+        }
+        if (typeof vmRlContinueAutoLoad === 'function') {
+            window.setTimeout(vmRlContinueAutoLoad, 300);
         }
     }
 </script>
@@ -2881,40 +2852,144 @@ function () {
     var pageindex = 2;
     var NoMoredata = false;
     var inProgress = false;
+    var vmRlAutoLoadMaxPages = 120;
+    var vmRlInitialPageSize = 50000;
+    var vmRlScrollPageSize = 50000;
 
-    function vmRlLoadMore() {
-        var dealer_selected = $('#RetailerFilterDealerID').val();
-        if (!NoMoredata && !inProgress && !dealer_selected) {
-            inProgress = true;
-            $("#loadingdiv").show();
-            $.post("@Url.Action("InfiniteScroll_retailer", "Home")",
-                { "pageindex": pageindex },
-                function (data) {
-                    pageindex = pageindex + 1;
-                    NoMoredata = data.NoMoredata;
-                    $("#body").append(data.HTMLString);
-                    $("#loadingdiv").hide();
-                    inProgress = false;
-                });
+    function vmRlGetTableBody($) {
+        $ = $ || vmRl$();
+        if (!$) return $();
+        var $tb = $('#Retailertablelist #vmRlRetailerTbody');
+        if (!$tb.length) {
+            $tb = $('#vmRlRetailerTbody');
+        }
+        return $tb;
+    }
+
+    function vmRlParseScrollPayload(data) {
+        if (!data || typeof data !== 'object') {
+            return { html: '', noMore: true };
+        }
+        var html = data.HTMLString || data.htmlString || '';
+        var noMore = data.NoMoredata;
+        if (noMore === undefined) {
+            noMore = data.noMoredata;
+        }
+        if (noMore === undefined && data.NoMoreData !== undefined) {
+            noMore = data.NoMoreData;
+        }
+        return { html: html ? String(html) : '', noMore: !!noMore };
+    }
+
+    function vmRlResetPagingState() {
+        var rowCount = vmRlGetTableBody().children('tr').length;
+        pageindex = 2;
+        NoMoredata = rowCount > 0 && rowCount < vmRlInitialPageSize;
+        inProgress = false;
+        vmRlRenumberTableRows();
+    }
+
+    function vmRlRenumberTableRows() {
+        var $ = vmRl$();
+        if (!$) return;
+        vmRlGetTableBody($).children('tr').each(function (n) {
+            $(this).find('td.vm-rl-sr').first().text(n + 1);
+        });
+    }
+
+    function vmRlDealerFilterActive() {
+        var $ = vmRl$();
+        if (!$) return false;
+        var v = $('#RetailerFilterDealerID').val();
+        if (v === null || v === undefined) return false;
+        v = String(v).trim();
+        return v !== '' && v !== '0';
+    }
+
+    function vmRlScrollHostEl() {
+        return document.getElementById('vmRlTableScroll') || document.getElementById('Retailertablelist');
+    }
+
+    function vmRlTableNeedsMoreRows() {
+        var el = vmRlScrollHostEl();
+        if (!el) return false;
+        return el.scrollHeight <= el.clientHeight + 16;
+    }
+
+    function vmRlNearScrollBottom(el) {
+        if (!el) return false;
+        return el.scrollTop + el.clientHeight >= el.scrollHeight - 140;
+    }
+
+    function vmRlContinueAutoLoad() {
+        if (NoMoredata || inProgress) return;
+        if (pageindex > vmRlAutoLoadMaxPages) return;
+        vmRlLoadMore();
+    }
+
+    function vmRlMaybeFillViewport() {
+        if (NoMoredata || inProgress) return;
+        if (vmRlTableNeedsMoreRows()) {
+            vmRlLoadMore();
         }
     }
 
+    function vmRlLoadMore() {
+        var $ = vmRl$();
+        if (!$ || NoMoredata || inProgress) {
+            return;
+        }
+        if (pageindex > vmRlAutoLoadMaxPages) {
+            return;
+        }
+        inProgress = true;
+        $('#Retailertablelist #loadingdiv, #loadingdiv').show();
+        $.ajax({
+            url: '@Url.Action("InfiniteScroll_retailer", "Home", new { area = "ADMIN" })',
+            type: 'POST',
+            dataType: 'json',
+            data: { pageindex: pageindex }
+        })
+            .done(function (data) {
+                var payload = vmRlParseScrollPayload(data);
+                pageindex = pageindex + 1;
+                NoMoredata = payload.noMore;
+                if (payload.html) {
+                    vmRlGetTableBody($).append(payload.html);
+                    vmRlRenumberTableRows();
+                } else if (!NoMoredata && pageindex <= vmRlAutoLoadMaxPages) {
+                    NoMoredata = true;
+                }
+                $('#Retailertablelist #loadingdiv, #loadingdiv').hide();
+                inProgress = false;
+                if (typeof vmRlAfterTableUpdate === 'function') {
+                    vmRlAfterTableUpdate();
+                }
+                if (!NoMoredata) {
+                    vmRlContinueAutoLoad();
+                }
+            })
+            .fail(function () {
+                $('#Retailertablelist #loadingdiv, #loadingdiv').hide();
+                inProgress = false;
+            });
+    }
+
     function vmRlBindTableScroll() {
-        // Container scroll (desktop � when #vmRlTableScroll has fixed height)
-        $('#vmRlTableScroll').off('scroll.vmRlInfinite').on('scroll.vmRlInfinite', function () {
-            var el = this;
-            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+        var $ = vmRl$();
+        if (!$) return;
+
+        $('#vmRlTableScroll, #Retailertablelist').off('scroll.vmRlInfinite').on('scroll.vmRlInfinite', function () {
+            if (vmRlNearScrollBottom(this)) {
                 vmRlLoadMore();
             }
         });
 
-        // Window scroll (mobile � when table stretches full page)
-        $(window).off('scroll.vmRlInfinite').on('scroll.vmRlInfinite', function () {
-            var $tableHost = $('#vmRlTableScroll');
-            if (!$tableHost.length) return;
-            var tableBottom = $tableHost.offset().top + $tableHost.outerHeight();
-            var windowBottom = $(window).scrollTop() + $(window).height();
-            if (windowBottom >= tableBottom - 150) {
+        $(window).off('scroll.vmRlInfinite resize.vmRlInfinite').on('scroll.vmRlInfinite resize.vmRlInfinite', function () {
+            var el = vmRlScrollHostEl();
+            if (!el) return;
+            var rect = el.getBoundingClientRect();
+            if (rect.bottom <= window.innerHeight + 160) {
                 vmRlLoadMore();
             }
         });
@@ -2944,14 +3019,22 @@ function () {
 
     function vmRlSyncPanelHeight() {
         vmRlSyncTabPanelHeight();
-        // Form card is now inside the side drawer � clear any fixed heights so the
-        // full-width history panel stretches naturally with its content.
-        var $panel     = $('#vmRlHistoryPanel');
-        var $scroll    = $('#vmRlTableScroll');
+        var $panel = $('#vmRlHistoryPanel');
+        var $scroll = $('#vmRlTableScroll');
         var $tableHost = $('#Retailertablelist');
         $panel.css({ height: '', maxHeight: '' });
-        $scroll.css({ height: '', maxHeight: '' });
         $tableHost.css({ height: '', maxHeight: '' });
+        if ($scroll.length && $scroll.is(':visible')) {
+            var top = $scroll.offset().top || 0;
+            var maxH = Math.max(280, $(window).height() - top - 24);
+            $scroll.css({
+                maxHeight: maxH + 'px',
+                overflow: 'auto',
+                WebkitOverflowScrolling: 'touch'
+            });
+        }
+        $('#mmm').css({ overflow: 'visible', maxHeight: 'none', height: 'auto' });
+        vmRlMaybeFillViewport();
     }
 
     function vmRlInitHeightSync() {
@@ -2961,11 +3044,34 @@ function () {
         });
     }
 
-    $(document).ready(function () {
-        vmRlFixHScroll();
-        vmRlBindTableScroll();
-        vmRlInitHeightSync();
-        $(window).off('resize.vmRlHScroll').on('resize.vmRlHScroll', vmRlFixHScroll);
+    function vmRlWhenJqReady(fn) {
+        (function attempt() {
+            var $ = vmRl$();
+            if (!$) {
+                window.setTimeout(attempt, 60);
+                return;
+            }
+            fn($);
+        })();
+    }
+
+    vmRlWhenJqReady(function ($) {
+        $(function () {
+            var initialRows = vmRlGetTableBody($).children('tr').length;
+            pageindex = 2;
+            NoMoredata = initialRows > 0 && initialRows < vmRlInitialPageSize;
+            vmRlFixHScroll();
+            vmRlBindTableScroll();
+            vmRlInitHeightSync();
+            vmRlRenumberTableRows();
+            if (!NoMoredata) {
+                window.setTimeout(vmRlContinueAutoLoad, 500);
+            }
+            $(window).off('resize.vmRlHScroll').on('resize.vmRlHScroll', function () {
+                vmRlFixHScroll();
+                vmRlSyncPanelHeight();
+            });
+        });
     });
 </script>
 

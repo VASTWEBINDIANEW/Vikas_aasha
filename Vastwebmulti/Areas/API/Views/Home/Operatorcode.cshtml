@@ -1,144 +1,261 @@
 ﻿@model IEnumerable<Vastwebmulti.Models.Operator_Code>
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "Operatorcode";
+    ViewBag.Title = "Operator Code";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+    var rows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.Operator_Code>();
+    var rowCount = rows.Count;
 }
-<style>
-    #operatoesearch {
-        margin-bottom: 10px;
-    }
 
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-    .exportButtonclass {margin-bottom: 10px;}
-    .master-four-design .fa.fa-file-pdf-o {
-        font: normal normal normal 14px/1 FontAwesome !important;
-    }
-    .exportButtonclass {
-        background: var(--main-bg-lcolor) !important;font-size:14px !important;
-    }
-    .master-four-design .exportButtonclass {
-        background: var(--fullbodybg-four) !important;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-dmt-report-page saas-api-commission-page saas-api-operator-code-page">
 
-    @@media screen and (max-width:766px){
-        .operatorcode-api {padding-left: 0px;}
-            .operatorcode-api .col-md-3 {
-                width: 100%;
-                float: left;
-            }
+    <div class="container-fluid vm-opr-page-shell">
 
-        .master-four-design .operatorcode-api {
-            padding-left: 15px;
-        }
-    }
+        <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
+            <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
+                <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                    <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                    <li>Account</li>
+                    <li>Operator Code</li>
+                </ol>
+            </div>
+        </div>
 
-    @@media screen and (max-width:420px){
-        .operatorcode-api .col-md-9 h2 {
-            font-size: 20px !important;
-        }
-    }
-    
-
-   
-
-</style>
-<section class="content">
-    <div class="container-fluid operatorcode-api">
-        <div class="row clearfix">
-            <div class="col-lg-9 col-md-9 col-sm-9" style="float:left;width:auto;">
-                <div class="bread-same-all-page breadsameall-second" style="width:100%;float:left;">
-                    <ul class="">
-                        <li class="smli">
-                            <a href="@Url.Action("Dashboard","Home")" class="fullbodydycolorbg tmw-total-color-one">
-                                Dashboard&nbsp;<img src="../../ashok-images/rightaeps.svg" alt="right-arrow" style="width:12px;margin-top:-2px;">
-                            </a>
-                        </li>
-                        <li class="fullbodydycolorbg tmw-total-color-one">
-                            Operator Code
-                        </li>
-                    </ul>
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-barcode" aria-hidden="true"></i>
+                        <span>Operator code list</span>
+                        <small class="vm-api-opcode-count">(@rowCount)</small>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="operatoesearch" placeholder="Search table..." autocomplete="off" />
+                        </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Print / PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                
-            </div>
-            <div style="width:auto;float:right;padding-right:15px;">
-                <button id="exportButton" onclick="PDF()" class="btn btn-lg btn-danger clearfix exportButtonclass"><span class="fa fa-file-pdf-o"></span> Export to PDF</button>
-            </div>
 
-            <div class="col-lg-3 col-md-3 col-sm-3 " style="float:right;">
-                <input type="text" id="operatoesearch" placeholder="Search" onkeyup="myFunction()" style="width:100%;padding: 8px 10px;border: 1px solid #ddd;" />
+                <div class="vm-opr-table-wrap api-opcode-table-host html-content">
+                    @if (rowCount == 0)
+                    {
+                        <div class="vm-opr-table-empty-state api-comm-empty" role="status">
+                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                            <p>No operator codes found.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive vm-opr-table-scroll">
+                            <table id="exportTable" class="table vm-opr-data-table api-comm-table api-opcode-table" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Operator&nbsp;Name</th>
+                                        <th>Operator&nbsp;Type</th>
+                                        <th>Operator&nbsp;Code</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in rows)
+                                    {
+                                        <tr>
+                                            <td>@item.operator_Name</td>
+                                            <td>@item.Operator_type</td>
+                                            <td>@item.new_opt_code</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 html-content" style="overflow:auto;">
-                <table id="exportTable" class="table table-bordered table-striped table-hover third-design-table" style="width:100%;background:#f9f9f9;">
 
-                    <thead style="background-color:whitesmoke;">
-                        <tr>
-                            <th>Operator&nbsp;Name</th>
-                            <th>Operator&nbsp;Type</th>
-                            <th>Operator&nbsp;Code</th>
-                            @*<th>Optional1</th>
-                                <th>Optional2</th>*@
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td>@item.operator_Name</td>
-                                <td>@item.Operator_type</td>
-                                <td>@item.new_opt_code</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </div>
 </section>
- 
-<script>
 
-    $('#operatoesearch').on("keyup", function () {
-        var search = $(this).val().toLowerCase();
-        $('#operatortable tbody tr').hide();
-        var len = $('#operatortable tbody tr:not(.notfound) td:contains("' + search + '")').length;
-        if (len > 0) {
-            $('#operatortable tbody tr:not(.notfound) td:contains("' + search + '")').each(function () {
-                $(this).closest('tr').show();
+@section PostVmScripts {
+    <script>
+        function apiOpcodeSearch() {
+            var q = ($('#operatoesearch').val() || '').toLowerCase();
+            $('#exportTable tbody tr').each(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
             });
+        }
+
+        function apiOpcodeExportExcel() {
+            var $table = $('#exportTable');
+            if (!$table.length) {
+                window.alert('No data to export.');
+                return;
+            }
+            var html = '<html><head><meta charset="utf-8" /></head><body>' + $table.prop('outerHTML') + '</body></html>';
+            var blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'API_Operator_Code.xls';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function apiOpcodePrintPdf() {
+            var $table = $('#exportTable');
+            if (!$table.length) {
+                window.alert('No data to export.');
+                return;
+            }
+            var w = window.open('', '_blank');
+            if (!w) { return; }
+            w.document.write('<html><head><title>Operator Code</title>');
+            w.document.write('<style>table{border-collapse:collapse;width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;}th{background:#eff6ff;color:#1e40af;}</style>');
+            w.document.write('</head><body>');
+            w.document.write('<h2 style="font-family:Segoe UI,Arial,sans-serif;color:#0f172a;">Operator code list</h2>');
+            w.document.write($table.prop('outerHTML'));
+            w.document.write('</body></html>');
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+
+        function bootApiOperatorCode() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiOperatorCode, 50);
+                return;
+            }
+            $('#operatoesearch').on('keyup input', apiOpcodeSearch);
+            $('#btnExport').on('click', apiOpcodeExportExcel);
+            $('#btnPDF').on('click', apiOpcodePrintPdf);
+        }
+
+        if (document.readyState === 'complete') {
+            bootApiOperatorCode();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiOperatorCode);
         } else {
-            $('.notfound').show();
+            window.setTimeout(bootApiOperatorCode, 200);
         }
-        $.expr[":"].contains = $.expr.createPseudo(function (arg) {
-            return function (elem) {
-                return $(elem).text().toLowerCase().indexOf(arg.toLowerCase()) >= 0;
-            };
-        });
-    });
+    </script>
+}
 
-
-
-
-
-</script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js"></script>
-<script type="text/javascript" src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
-<script>
-    var doc = new jsPDF();
-    var specialElementHandlers = {
-        '#editor': function (element, renderer) {
-            return true;
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-operator-code-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 12px;
         }
-    };
-    //Create PDf from HTML...
-    function PDF() {
-    
-        doc.fromHTML($('.html-content').html(), 15, 15, {
-                'width': 170,
-                'elementHandlers': specialElementHandlers
-            });
-            doc.save('OPerator_code.pdf');
-       
-    }
-</script>
+
+        body.saas-admin-ui section.content.saas-api-operator-code-page .vm-api-opcode-count {
+            font-weight: 600;
+            color: #64748b;
+            margin-left: 4px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-operator-code-page .api-opcode-table-host {
+            min-height: 120px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-operator-code-page .api-comm-empty {
+            text-align: center;
+            padding: 36px 20px;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        body.saas-admin-ui section.content.saas-api-operator-code-page .api-comm-empty i {
+            display: block;
+            font-size: 28px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table {
+            table-layout: fixed !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table tbody td {
+            width: 33.3333% !important;
+            min-width: 0 !important;
+            max-width: 33.3333% !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere;
+            padding: 10px 12px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table tbody td:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table tbody td:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table tbody td:nth-child(3) {
+            width: 33.3333% !important;
+        }
+
+        @@media (max-width: 991px) {
+            body.saas-admin-ui section.content.saas-api-operator-code-page .vm-opr-table-panel__head.vm-dmt-table-panel__head {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-operator-code-page .vm-dmt-table-panel__right {
+                flex-wrap: wrap !important;
+                width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-operator-code-page .vm-sell-rch-table-search {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-operator-code-page .vm-opr-table-wrap,
+            body.saas-admin-ui section.content.saas-api-operator-code-page .vm-opr-table-scroll {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table {
+                table-layout: auto !important;
+                min-width: 640px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table thead th,
+            body.saas-admin-ui section.content.saas-api-operator-code-page table.api-opcode-table.vm-opr-data-table tbody td {
+                width: auto !important;
+                max-width: none !important;
+                min-width: 120px !important;
+                white-space: nowrap !important;
+            }
+        }
+    </style>
+}

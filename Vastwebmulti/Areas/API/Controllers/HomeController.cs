@@ -772,6 +772,24 @@ namespace Vastwebmulti.Areas.API.Controllers
             return RedirectToAction("Complaint");
         }
 
+        [HttpGet]
+        public JsonResult GetApiComplaintMessages()
+        {
+            var userid = User.Identity.GetUserId();
+            var list = db.proc_Complaint_request(userid, "").ToList();
+            var messages = list.Select(x => new
+            {
+                idno = x.idno,
+                complant = x.complant,
+                response = x.response,
+                sts = x.sts,
+                rdate = x.rdate.HasValue ? x.rdate.Value.ToString("dd-MM-yyyy HH:mm") : null,
+                resdate = x.resdate.HasValue ? x.resdate.Value.ToString("dd-MM-yyyy HH:mm") : null
+            }).ToList();
+            var openCount = list.Count(x => x.sts == "Open");
+            return Json(new { messages = messages, openCount = openCount }, JsonRequestBehavior.AllowGet);
+        }
+
         public ActionResult Gst_Invocing_API_report()
         {
             var userid = User.Identity.GetUserId();
