@@ -336,15 +336,14 @@
     <div class="modal-dialog" style="width:420px;float:right;margin:0px;"><div class="modal-content">
         <div class="modal-header"><button type="button" class="close" data-dismiss="modal">&times;</button><h4 class="modal-title"><i class="fas fa-key" style="margin-right:6px;"></i>OTP Verification</h4></div>
         <div class="modal-body">
-            @using (Ajax.BeginForm("ConfirmDeleteApiuserOTP", "Home", new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "apiusertable", OnSuccess = "OnSuccessconfirm", OnFailure = "OnFailureotperror" }))
-            {
+            <form id="auOtpDeleteForm" method="post" action="@Url.Action("ConfirmDeleteApiuserOTP", "Home", new { area = "ADMIN" })">
                 @Html.Hidden("apiiddelete")
-                <div class="form-group"><label>Enter OTP</label>@Html.TextBox("Deleteotp", "", new { @class = "form-control", placeholder = "Enter OTP", required = "required" })</div>
+                <div class="form-group"><label>Enter OTP</label>@Html.TextBox("Deleteotp", "", new { @class = "form-control", placeholder = "Enter OTP", required = "required", autocomplete = "off" })</div>
                 <span id="otpwrong" style="color:#dc2626;font-size:.78rem;"></span>
                 <div style="margin-top:10px;text-align:right;">
                     <button type="submit" class="wl-mf-btn wl-mf-btn--delete special-iii btnssl2233" data-loading-text="<i class='fa fa-spinner fa-spin'></i>"><i class="fas fa-trash-alt"></i> Confirm Delete</button>
                 </div>
-            }
+            </form>
         </div>
     </div></div>
 </div>
@@ -375,27 +374,122 @@
     });
 </script>
 <script>
-    function OnSuccessconfirm(data) {
-        // Detach the hide.bs.modal handler temporarily so table refresh doesn't fire twice
+    var vmAuOtpDeleteBusy = false;
+
+    function vmAuCloseDeleteModals() {
         $(document).off('hide.bs.modal.auModal', '#defaultModal222');
-        $('#apiusertable').html(data);
         $('#defaultModal222').modal('hide');
         $('#otpmodal').modal('hide');
         $('body').removeClass('modal-open');
-        $(".modal-backdrop").remove();
-        ToastrMessage();
-        toastr.success("Account Deleted Successfully");
-        // Re-attach after a tick
+        $('.modal-backdrop').remove();
         setTimeout(function () {
             $(document).off('hide.bs.modal.auModal').on('hide.bs.modal.auModal', '#defaultModal222', function () {
                 $.ajax({ url: '@Url.Action("ApiUserlistPart","Home")', type: 'GET', cache: false, success: function (r) { $('#apiusertable').html(r); } });
             });
         }, 300);
     }
-    function OnFailureotperror(data) {
-        $('#otpmodal').modal('show');
-        $('#otpwrong').text("OTP Mismatch - Please enter Correct OTP");
+
+    function vmAuRefreshApiTable(done) {
+        $.ajax({
+            url: '@Url.Action("ApiUserlistPart","Home")',
+            type: 'GET',
+            cache: false,
+            success: function (response) {
+                $('#apiusertable').html(response);
+                if (typeof done === 'function') {
+                    done();
+                }
+            },
+            error: function () {
+                if (typeof done === 'function') {
+                    done();
+                }
+            }
+        });
     }
+
+    function vmAuResetOtpDeleteBtn() {
+        vmAuOtpDeleteBusy = false;
+        var $btn = $('#auOtpDeleteForm .btnssl2233');
+        if ($btn.length && $btn.button) {
+            try { $btn.button('reset'); } catch (ignore) { }
+        }
+    }
+
+    function vmAuReloadPageAfterDelete() {
+        vmAuCloseDeleteModals();
+        window.setTimeout(function () {
+            window.location.reload(true);
+        }, 350);
+    }
+
+    function vmAuShowDeleteSuccess() {
+        $('#otpwrong').text('');
+        vmAuCloseDeleteModals();
+        if (typeof swal === 'function') {
+            swal('Good job!', 'Account deleted successfully.', 'success', function () {
+                vmAuReloadPageAfterDelete();
+            });
+            window.setTimeout(vmAuReloadPageAfterDelete, 1600);
+        } else {
+            vmAuReloadPageAfterDelete();
+        }
+    }
+
+    function vmAuShowOtpError(msg) {
+        $('#otpmodal').modal('show');
+        var text = msg || 'OTP Mismatch - Please enter Correct OTP';
+        $('#otpwrong').text(text);
+        if (typeof swal === 'function') {
+            swal('Failed!', 'Please enter Correct OTP', 'error');
+        }
+    }
+
+    $(document).off('submit.auOtpDelete', '#auOtpDeleteForm').on('submit.auOtpDelete', '#auOtpDeleteForm', function (e) {
+        e.preventDefault();
+        if (vmAuOtpDeleteBusy) {
+            return false;
+        }
+        vmAuOtpDeleteBusy = true;
+        $('#otpwrong').text('');
+        var $btn = $('#auOtpDeleteForm .btnssl2233');
+        if ($btn.length && $btn.button) {
+            try { $btn.button('loading'); } catch (ignore) { }
+        }
+        $.ajax({
+            url: $('#auOtpDeleteForm').attr('action'),
+            type: 'POST',
+            dataType: 'json',
+            data: $('#auOtpDeleteForm').serialize()
+        }).done(function (res) {
+            if (res && res.success) {
+                vmAuShowDeleteSuccess();
+                return;
+            }
+            if (res && res.message === 'OTP_INVALID') {
+                vmAuShowOtpError();
+                return;
+            }
+            vmAuShowOtpError((res && res.message) ? res.message : '');
+        }).fail(function (xhr) {
+            var res = null;
+            try {
+                res = xhr.responseJSON || JSON.parse(xhr.responseText || '');
+            } catch (ignore) { }
+            if (xhr.status === 400 || (res && res.message === 'OTP_INVALID')) {
+                vmAuShowOtpError();
+                return;
+            }
+            var errMsg = (res && res.message) ? res.message : 'Delete could not be completed.';
+            $('#otpwrong').text(errMsg);
+            if (typeof swal === 'function') {
+                swal('Failed!', errMsg, 'error');
+            }
+        }).always(function () {
+            vmAuResetOtpDeleteBtn();
+        });
+        return false;
+    });
 </script>
 <script>
     function OnSuccess() { $(".modal-backdrop").hide(); if (window.bootAdminSelect2) { window.bootAdminSelect2(); } }
@@ -484,6 +578,12 @@
     function Deleteuser() {
         // Use shared hidden field - accessible from both view and edit form
         var apiid = $('#au_apiid_shared').val() || $('#apiid').val();
+        if (!apiid) {
+            $('#error').text('API user not selected.');
+            return;
+        }
+        $("#apiiddelete").val(apiid);
+        $('#Deleteotp').val('');
         $.ajax({
             url: '@Url.Action("DeleteApiuserByID","Home")', type: 'POST', data: { apiid: apiid }, cache: false,
             success: function (response) {

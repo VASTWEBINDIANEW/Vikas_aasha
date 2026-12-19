@@ -99,7 +99,7 @@
                             <div class="user-registration-right" id="SignUpSetting">
                                 @Html.Partial("_DlmSignUpRight")
                             </div>
-                            <div class="table-responsive" id="_SetSignUpCharge" style="border-top:3px solid #e2e8f0;">
+                            <div class="rc-signup-charge-host" id="_SetSignUpCharge" style="border-top:3px solid #e2e8f0;">
                                 @Html.Partial("_SetJoingChargeStatus")
                             </div>
                         </div>
@@ -583,6 +583,15 @@
 
     /* -- Left panel host -- */
     .rc-left-panel { padding: 12px 14px; }
+    .Retailer_Creation_Charge_Page .rc-signup-charge-host {
+        width: 100%; overflow: visible; background: #fff;
+    }
+    .Retailer_Creation_Charge_Page #_SetSignUpCharge .rc-sjc-status,
+    .Retailer_Creation_Charge_Page #_SetSignUpCharge .sjc-edit-btn,
+    .Retailer_Creation_Charge_Page #_SetSignUpCharge .sjc-kyc-save-btn {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
 
     /* -- Paid Services table (from partial) -- */
     .Retailer_Creation_Charge_Page #paidservicetbl { width: 100%; }
@@ -702,6 +711,108 @@
 
 <script>
     var ravi = jQuery;
+
+    function rcReloadSignUpChargePartial(html) {
+        ravi('#_SetSignUpCharge').html(html);
+    }
+
+    function showSJCEdit() {
+        var view = document.getElementById('sjc-view');
+        var edit = document.getElementById('sjc-edit');
+        if (view) { view.style.display = 'none'; }
+        if (edit) { edit.style.display = 'block'; }
+    }
+
+    function hideSJCEdit() {
+        var view = document.getElementById('sjc-view');
+        var edit = document.getElementById('sjc-edit');
+        if (edit) { edit.style.display = 'none'; }
+        if (view) { view.style.display = 'block'; }
+    }
+
+    function SETsignUpChargeActive_CreateByAdmin() {
+        ravi.ajax({
+            url: '@Url.Action("_SetJoingChargeStatus","Home")',
+            type: 'GET',
+            data: { CreationType: 'Admin', val: false },
+            cache: false,
+            success: function (response) { rcReloadSignUpChargePartial(response); }
+        });
+    }
+
+    function SETsignUpChargeDeActive_CreateByAdmin() {
+        ravi.ajax({
+            url: '@Url.Action("_SetJoingChargeStatus","Home")',
+            type: 'GET',
+            data: { CreationType: 'Admin', val: true },
+            cache: false,
+            success: function (response) { rcReloadSignUpChargePartial(response); }
+        });
+    }
+
+    function SETsignUpChargeActive_SelfSignUp() {
+        ravi.ajax({
+            url: '@Url.Action("_SetJoingChargeStatus","Home")',
+            type: 'GET',
+            data: { CreationType: 'self', val: false },
+            cache: false,
+            success: function (response) { rcReloadSignUpChargePartial(response); }
+        });
+    }
+
+    function SETsignUpChargeDeActive_SelfSignUp() {
+        ravi.ajax({
+            url: '@Url.Action("_SetJoingChargeStatus","Home")',
+            type: 'GET',
+            data: { CreationType: 'self', val: true },
+            cache: false,
+            success: function (response) { rcReloadSignUpChargePartial(response); }
+        });
+    }
+
+    function EditSiginUpFees() {
+        ravi.ajax({
+            url: '@Url.Action("EditSiginUpFees","Home")',
+            type: 'POST',
+            data: {
+                CreatedByAdminCharge: ravi('#CreatedByAdminCharge').val(),
+                CreatedBySignUpCharge: ravi('#CreatedBySignUpCharge').val()
+            },
+            cache: false,
+            success: function (response) {
+                rcReloadSignUpChargePartial(response);
+                swal('Good job!', 'Sign up fees updated.', 'success');
+            },
+            error: function () {
+                swal('Oops!', 'Failed to update sign up fees.', 'error');
+            }
+        });
+    }
+
+    function SaveKYCSetting() {
+        var selected = ravi('#rcKycTypeSelect').val();
+        if (!selected) {
+            swal('Oops!', 'Please select a KYC type.', 'error');
+            return;
+        }
+        var list = [selected];
+        ravi.ajax({
+            url: '@Url.Action("SaveSignupKYC","Home")',
+            type: 'POST',
+            traditional: true,
+            data: { KYCType: list },
+            success: function (res) {
+                if (res && res.Status) {
+                    swal('Good job!', res.Message || 'KYC settings updated.', 'success');
+                } else {
+                    swal('Oops!', (res && res.Message) ? res.Message : 'Update failed.', 'error');
+                }
+            },
+            error: function () {
+                swal('Oops!', 'Failed to save KYC settings.', 'error');
+            }
+        });
+    }
 
     function rcIsTokenErrorMessage(response) {
         return typeof response === 'string' && (

@@ -30979,6 +30979,27 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
             return otp;
         }
 
+        private static bool VmDeleteOtpMatches(string storedOtp, string enteredOtp)
+        {
+            if (string.IsNullOrWhiteSpace(storedOtp) || string.IsNullOrWhiteSpace(enteredOtp))
+            {
+                return false;
+            }
+            storedOtp = storedOtp.Trim();
+            enteredOtp = enteredOtp.Trim();
+            if (storedOtp == enteredOtp)
+            {
+                return true;
+            }
+            int storedNum;
+            int enteredNum;
+            if (int.TryParse(storedOtp, out storedNum) && int.TryParse(enteredOtp, out enteredNum))
+            {
+                return storedNum == enteredNum;
+            }
+            return storedOtp == enteredOtp.PadLeft(4, '0') || storedOtp.PadLeft(4, '0') == enteredOtp.PadLeft(4, '0');
+        }
+
         public ActionResult DeleteRetailer(string RetailerId)
         {
             var check = db.Retailer_Details.Where(aa => aa.RetailerId == RetailerId && aa.ISDeleteuser == false).SingleOrDefault();
@@ -34474,32 +34495,54 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
         }
 
 
+        [HttpPost]
         public ActionResult ConfirmDeleteApiuserOTP(string apiiddelete, string Deleteotp)
         {
-            APIModelcs vmodel = new APIModelcs();
+            var otp = (Deleteotp ?? "").Trim();
+            if (string.IsNullOrEmpty(apiiddelete))
+            {
+                Response.StatusCode = 400;
+                Response.TrySkipIisCustomErrors = true;
+                return Json(new { success = false, message = "API user not selected." }, JsonRequestBehavior.AllowGet);
+            }
+
+            var adminUserId = User.Identity.GetUserId();
+            var latestDeleteOtp = db.MobileOtps
+                .Where(aa => aa.Type == "DeleteApiuserByID" && aa.Userid == adminUserId)
+                .OrderByDescending(aa => aa.Date)
+                .FirstOrDefault();
+
+            if (latestDeleteOtp == null || !VmDeleteOtpMatches(latestDeleteOtp.Otp, otp))
+            {
+                Response.StatusCode = 400;
+                Response.TrySkipIisCustomErrors = true;
+                return Json(new { success = false, message = "OTP_INVALID" }, JsonRequestBehavior.AllowGet);
+            }
+
             try
             {
-                var chk = db.MobileOtps.Where(aa => aa.Otp == Deleteotp).Take(1).OrderByDescending(aa => aa.Date).SingleOrDefault();
-                if (chk != null)
+                if (UserManager.FindById(apiiddelete) != null)
                 {
-                    db.delete_Api(apiiddelete);
-
-                    //for logout from all devices web
                     UserManager.UpdateSecurityStamp(apiiddelete);
-
-                    vmodel.ApiList = db.API_all_uesers();
-
-                    return PartialView("_Api_user", vmodel);
                 }
-                {
-                    throw new HttpException(404, "Product not found");
-                    // return Json("failed", JsonRequestBehavior.AllowGet);
-                }
+            }
+            catch
+            {
+                // Logout-all-devices is best-effort; delete must still proceed
+            }
+
+            try
+            {
+                db.delete_Api(apiiddelete);
             }
             catch (Exception ex)
             {
-                return Json(ex, JsonRequestBehavior.AllowGet);
+                Response.StatusCode = 500;
+                Response.TrySkipIisCustomErrors = true;
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
+
+            return Json(new { success = true, message = "Account deleted successfully." }, JsonRequestBehavior.AllowGet);
         }
 
         public ActionResult DeleteApiuserByID(string apiid)
@@ -34511,15 +34554,15 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
             {
 
                 var otp = generatenum();
+                int otpi = Convert.ToInt32(otp);
                 MobileOtp mobile = new MobileOtp();
                 mobile.Date = DateTime.Now;
                 mobile.mobileno = "";
-                mobile.Otp = otp;
+                mobile.Otp = otpi.ToString();
                 mobile.Type = "DeleteApiuserByID";
                 mobile.Userid = userid;
                 db.MobileOtps.Add(mobile);
                 db.SaveChanges();
-                int otpi = Convert.ToInt32(otp);
                 new DeleteUserSendOtp().sendmasterotp(otpi);
                 try
                 {
@@ -34533,8 +34576,7 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
                         if (smsapionsts != null)
                         {
                             apiurls = smsapionsts.smsapi;
-                            string text = "Apiuser Delete Otp " + otp;
-                            text = string.Format(text, "1230");
+                            string text = "Apiuser Delete Otp " + otpi;
 
                             var apinamechange = apiurls.Replace("tttt", adminmobile).Replace("mmmm", text);
 

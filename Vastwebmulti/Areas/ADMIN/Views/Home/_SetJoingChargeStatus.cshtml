@@ -1,23 +1,71 @@
 @model Vastwebmulti.Areas.ADMIN.Models.Token_PaidService_VM
+@using System.Linq
+@using Vastwebmulti.Models
+
+@{
+    var kycList = ViewBag.KYCSetting as List<SignupKYCSetting>;
+    if (kycList == null)
+    {
+        using (var dbKyc = new VastwebmultiEntities())
+        {
+            kycList = dbKyc.SignupKYCSettings.ToList();
+        }
+    }
+    var activeKycType = "";
+    if (kycList != null)
+    {
+        var activeKyc = kycList.FirstOrDefault(x => x.IsActive == true);
+        if (activeKyc != null)
+        {
+            activeKycType = activeKyc.KYCType ?? "";
+        }
+    }
+}
+
 
 @if (Model.RetailerCreationCharge != null)
 {
-    var rec    = Model.RetailerCreationCharge.SingleOrDefault();
+    var rec = Model.RetailerCreationCharge.SingleOrDefault();
     var admFee = rec != null ? rec.CreatedByAdminCharge : 0;
-    var suFee  = rec != null ? rec.CreatedBySignUpCharge : 0;
-    var admAct = rec != null && rec.CreatedByAdminIsFree;
-    var suAct  = rec != null && rec.CreatedBySignUpIsFree;
+    var suFee = rec != null ? rec.CreatedBySignUpCharge : 0;
+    var admAct = rec != null && rec.CreatedByAdminIsFree == true;
+    var suAct = rec != null && rec.CreatedBySignUpIsFree == true;
+
+    <!-- Sign Up KYC Rights — single-line select -->
+    <div class="sjc-kyc-block">
+        <div class="sjc-kyc-row">
+            <div class="sjc-kyc-head-inline">
+                <span class="sjc-kyc-head-icon"><i class="fas fa-id-card"></i></span>
+                <span class="sjc-kyc-head-label">Sign Up KYC Rights</span>
+            </div>
+            @if (kycList != null && kycList.Count > 0)
+            {
+                <select id="rcKycTypeSelect" class="form-control sjc-kyc-select" aria-label="Sign Up KYC Rights">
+                    <option value="">-- Select KYC Type --</option>
+                    @foreach (var item in kycList)
+                    {
+                        <option value="@item.KYCType" @(item.KYCType == activeKycType ? "selected" : null)>@item.DisplayName</option>
+                    }
+                </select>
+                <button type="button" class="sjc-kyc-save-btn" onclick="SaveKYCSetting();">
+                    <i class="fas fa-save"></i> Save
+                </button>
+            }
+            else
+            {
+                <span class="sjc-kyc-empty">No KYC Settings Found.</span>
+            }
+        </div>
+    </div>
 
     <!-- VIEW MODE -->
     <div class="sjc-wrapper" id="sjc-view">
 
-        <!-- Section heading -->
         <div class="sjc-head">
             <div class="sjc-head-icon"><i class="fas fa-rupee-sign"></i></div>
             <span class="sjc-head-title">Sign Up Charge Settings</span>
         </div>
 
-        <!-- Fee rows -->
         <div class="sjc-fee-card">
             <div class="sjc-fee-icon sjc-fee-icon--admin"><i class="fas fa-user-cog"></i></div>
             <div class="sjc-fee-body">
@@ -26,14 +74,22 @@
             </div>
             @if (admAct)
             {
-                <a href="javascript:void(0);" onclick="SETsignUpChargeDeActive_CreateByAdmin();" class="sjc-toggle sjc-toggle--active">
-                    <i class="fas fa-check-circle"></i> Activated
+                <a role="button" tabindex="0"
+                   onclick="SETsignUpChargeActive_CreateByAdmin(); return false;"
+                   class="ba btnssl2233 special-iii rc-sjc-status activeclass-second button-active-third"
+                   data-loading-text="<i class='fa fa-spinner fa-spin'></i>"
+                   style="text-decoration:none;color:#fff;font-weight:bold;">
+                    Activated
                 </a>
             }
             else
             {
-                <a href="javascript:void(0);" onclick="SETsignUpChargeActive_CreateByAdmin();" class="sjc-toggle sjc-toggle--inactive">
-                    <i class="fas fa-times-circle"></i> Deactivated
+                <a role="button" tabindex="0"
+                   onclick="SETsignUpChargeDeActive_CreateByAdmin(); return false;"
+                   class="ba btnssl2233 special-iii rc-sjc-status deactiveclass-second button-deactive-third-second"
+                   data-loading-text="<i class='fa fa-spinner fa-spin'></i>"
+                   style="text-decoration:none;">
+                    Deactivated
                 </a>
             }
         </div>
@@ -46,14 +102,22 @@
             </div>
             @if (suAct)
             {
-                <a href="javascript:void(0);" onclick="SETsignUpChargeDeActive_SelfSignUp();" class="sjc-toggle sjc-toggle--active">
-                    <i class="fas fa-check-circle"></i> Activated
+                <a role="button" tabindex="0"
+                   onclick="SETsignUpChargeActive_SelfSignUp(); return false;"
+                   class="ba btnssl2233 special-iii rc-sjc-status activeclass-second button-active-third"
+                   data-loading-text="<i class='fa fa-spinner fa-spin'></i>"
+                   style="text-decoration:none;color:#fff;font-weight:bold;">
+                    Activated
                 </a>
             }
             else
             {
-                <a href="javascript:void(0);" onclick="SETsignUpChargeActive_SelfSignUp();" class="sjc-toggle sjc-toggle--inactive">
-                    <i class="fas fa-times-circle"></i> Deactivated
+                <a role="button" tabindex="0"
+                   onclick="SETsignUpChargeDeActive_SelfSignUp(); return false;"
+                   class="ba btnssl2233 special-iii rc-sjc-status deactiveclass-second button-deactive-third-second"
+                   data-loading-text="<i class='fa fa-spinner fa-spin'></i>"
+                   style="text-decoration:none;">
+                    Deactivated
                 </a>
             }
         </div>
@@ -66,7 +130,7 @@
 
     </div>
 
-    <!-- EDIT MODE (hidden by default) -->
+    <!-- EDIT MODE -->
     <div class="sjc-wrapper" id="sjc-edit" style="display:none;">
 
         <div class="sjc-head">
@@ -101,64 +165,190 @@
 }
 
 <style>
+    .sjc-kyc-block {
+        padding: 10px 14px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 4px;
+        background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+    }
+    .sjc-kyc-row {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+    .sjc-kyc-head-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-width: 0;
+    }
+    .sjc-kyc-head-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: linear-gradient(135deg,#4338ca,#6366f1);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .72rem;
+        flex-shrink: 0;
+    }
+    .sjc-kyc-head-label {
+        font-size: .72rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    #_SetSignUpCharge .sjc-kyc-select {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 34px !important;
+        padding: 4px 10px !important;
+        font-size: .74rem !important;
+        border-radius: 8px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        background: #fff !important;
+        color: #1e293b !important;
+    }
+    #_SetSignUpCharge .sjc-kyc-select:focus {
+        border-color: #6366f1 !important;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+    }
+    .sjc-kyc-empty { font-size: .74rem; color: #dc2626; flex: 1 1 auto; }
+    .sjc-kyc-save-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        flex: 0 0 auto;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: .72rem;
+        font-weight: 700;
+        border: none;
+        color: #fff;
+        background: linear-gradient(135deg,#15803d,#22c55e);
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .sjc-kyc-save-btn:hover { opacity: 0.92; }
+
     .sjc-wrapper { padding: 12px 16px; }
     .sjc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .sjc-head-icon { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg,#0e7490,#0891b2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: .78rem; flex-shrink: 0; }
+    .sjc-head-icon {
+        width: 30px; height: 30px; border-radius: 8px;
+        background: linear-gradient(135deg,#0e7490,#0891b2);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: .78rem; flex-shrink: 0;
+    }
     .sjc-head-title { font-size: .82rem; font-weight: 700; color: #0f172a; }
 
-    .sjc-fee-card { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
-    .sjc-fee-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .78rem; flex-shrink: 0; }
+    .sjc-fee-card {
+        display: flex; align-items: center; gap: 10px;
+        background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px;
+        padding: 9px 12px; margin-bottom: 8px;
+    }
+    .sjc-fee-icon {
+        width: 30px; height: 30px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .78rem; flex-shrink: 0;
+    }
     .sjc-fee-icon--admin { background: #dbeafe; color: #1d4ed8; }
-    .sjc-fee-icon--self  { background: #dcfce7; color: #15803d; }
-    .sjc-fee-body { flex: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sjc-fee-icon--self { background: #dcfce7; color: #15803d; }
+    .sjc-fee-body {
+        flex: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;
+    }
     .sjc-fee-label { font-size: .76rem; font-weight: 600; color: #334155; }
-    .sjc-fee-amount { font-size: .8rem; font-weight: 700; color: #0891b2; background: #cffafe; border-radius: 6px; padding: 2px 8px; }
-    .sjc-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: .7rem; font-weight: 700; border-radius: 6px; padding: 3px 9px; text-decoration: none !important; cursor: pointer; transition: opacity .14s; flex-shrink: 0; }
-    .sjc-toggle--active   { background: #dcfce7; color: #15803d; }
-    .sjc-toggle--active:hover { background: #bbf7d0; }
-    .sjc-toggle--inactive { background: #fee2e2; color: #b91c1c; }
-    .sjc-toggle--inactive:hover { background: #fecaca; }
+    .sjc-fee-amount {
+        font-size: .8rem; font-weight: 700; color: #0891b2;
+        background: #cffafe; border-radius: 6px; padding: 2px 8px;
+    }
+    /* Old SignUp Setting toggle pills (same as third-design + second-design) */
+    #_SetSignUpCharge .rc-sjc-status {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 108px;
+        height: 34px !important;
+        padding: 0 14px !important;
+        border-radius: 16px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        line-height: 1.2;
+        cursor: pointer !important;
+        pointer-events: auto !important;
+        position: relative;
+        z-index: 5;
+        flex-shrink: 0;
+        box-shadow: 0 0 6px 1px rgba(15, 23, 42, 0.12) !important;
+        border: 0 !important;
+    }
+    #_SetSignUpCharge .rc-sjc-status.button-active-third,
+    #_SetSignUpCharge .rc-sjc-status.activeclass-second {
+        background: #16a34a !important;
+        color: #fff !important;
+    }
+    #_SetSignUpCharge .rc-sjc-status.button-deactive-third-second,
+    #_SetSignUpCharge .rc-sjc-status.deactiveclass-second {
+        background: #dc2626 !important;
+        color: #fff !important;
+    }
+    #_SetSignUpCharge .rc-sjc-status.activeclass-second::before {
+        content: "";
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        background: url('@Url.Content("~/ashok-images/correct.svg")') no-repeat center;
+        background-size: contain;
+        flex-shrink: 0;
+    }
+    #_SetSignUpCharge .rc-sjc-status.deactiveclass-second::before {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background: url('@Url.Content("~/ashok-images/close.svg")') no-repeat center;
+        background-size: contain;
+        flex-shrink: 0;
+    }
+    #_SetSignUpCharge .rc-sjc-status:hover { opacity: 0.92; }
 
     .sjc-action-row { display: flex; justify-content: flex-end; margin-top: 4px; }
-    .sjc-edit-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 7px; font-size: .74rem; font-weight: 600; border: 1.5px solid #3b82f6; color: #3b82f6; background: #eff6ff; cursor: pointer; transition: all .14s; }
+    .sjc-edit-btn {
+        display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 7px;
+        font-size: .74rem; font-weight: 600; border: 1.5px solid #3b82f6; color: #3b82f6;
+        background: #eff6ff; cursor: pointer; transition: all .14s;
+    }
     .sjc-edit-btn:hover { background: #3b82f6; color: #fff; }
 
     .sjc-edit-field { margin-bottom: 8px; }
-    .sjc-edit-label { font-size: .72rem; font-weight: 600; color: #475569; margin-bottom: 4px; display: block; }
-    .sjc-input { height: 34px !important; border-radius: 8px !important; border: 1.5px solid #e2e8f0 !important; font-size: .78rem !important; background: #f8fafc !important; width: 100%; }
+    .sjc-edit-label {
+        font-size: .72rem; font-weight: 600; color: #475569; margin-bottom: 4px; display: block;
+    }
+    .sjc-input {
+        height: 34px !important; border-radius: 8px !important; border: 1.5px solid #e2e8f0 !important;
+        font-size: .78rem !important; background: #f8fafc !important; width: 100%;
+    }
     .sjc-input:focus { border-color: #0891b2 !important; outline: none; }
     .sjc-edit-actions { display: flex; gap: 8px; justify-content: flex-end; padding-top: 6px; }
+
+    @@media (max-width: 767px) {
+        .sjc-kyc-row { flex-wrap: wrap; }
+        .sjc-kyc-head-inline { flex: 1 1 100%; }
+        #_SetSignUpCharge .sjc-kyc-select { flex: 1 1 calc(100% - 72px); min-width: 120px; }
+        .sjc-kyc-save-btn { min-width: 64px; }
+        .sjc-fee-card { flex-wrap: wrap; align-items: flex-start; }
+        .sjc-fee-body { flex: 1 1 100%; order: 2; }
+        #_SetSignUpCharge .rc-sjc-status { margin-left: auto; margin-top: 4px; }
+        .sjc-edit-actions { flex-direction: column; }
+        .sjc-edit-actions .ne-btn-submit,
+        .sjc-edit-actions .ne-btn-reset { width: 100%; justify-content: center; }
+    }
 </style>
-
-<script>
-    function showSJCEdit() {
-        document.getElementById('sjc-view').style.display = 'none';
-        document.getElementById('sjc-edit').style.display = 'block';
-    }
-    function hideSJCEdit() {
-        document.getElementById('sjc-edit').style.display = 'none';
-        document.getElementById('sjc-view').style.display = 'block';
-    }
-
-    function SETsignUpChargeActive_CreateByAdmin() {
-        $.ajax({ url: '@Url.Action("_SetJoingChargeStatus","Home")', type: 'GET', data: { CreationType: 'Admin', val: false }, cache: false,
-            success: function (r) { $("#_SetSignUpCharge").html(r); } });
-    }
-    function SETsignUpChargeDeActive_CreateByAdmin() {
-        $.ajax({ url: '@Url.Action("_SetJoingChargeStatus","Home")', type: 'GET', data: { CreationType: 'Admin', val: true }, cache: false,
-            success: function (r) { $("#_SetSignUpCharge").html(r); } });
-    }
-    function SETsignUpChargeActive_SelfSignUp() {
-        $.ajax({ url: '@Url.Action("_SetJoingChargeStatus","Home")', type: 'GET', data: { CreationType: 'self', val: false }, cache: false,
-            success: function (r) { $("#_SetSignUpCharge").html(r); } });
-    }
-    function SETsignUpChargeDeActive_SelfSignUp() {
-        $.ajax({ url: '@Url.Action("_SetJoingChargeStatus","Home")', type: 'GET', data: { CreationType: 'self', val: true }, cache: false,
-            success: function (r) { $("#_SetSignUpCharge").html(r); } });
-    }
-    function EditSiginUpFees() {
-        $.ajax({ url: '@Url.Action("EditSiginUpFees","Home")', type: 'POST',
-            data: { CreatedByAdminCharge: $('#CreatedByAdminCharge').val(), CreatedBySignUpCharge: $('#CreatedBySignUpCharge').val() },
-            cache: false, success: function (r) { $("#_SetSignUpCharge").html(r); } });
-    }
-</script>
