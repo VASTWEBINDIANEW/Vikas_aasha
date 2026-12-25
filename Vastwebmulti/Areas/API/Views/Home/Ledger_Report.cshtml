@@ -1,259 +1,416 @@
-﻿@model IEnumerable<Vastwebmulti.Models.Retailer_Cr_Dr_Report_Result>
+﻿@model List<Vastwebmulti.Models.Retailer_Cr_Dr_Report_Result>
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "Ledger_Report";
+    ViewBag.Title = "Ledger Report";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var frmDate = (Request["txt_frm_date"] ?? "").Trim();
+    var toDate = (Request["txt_to_date"] ?? "").Trim();
+    if (string.IsNullOrEmpty(frmDate)) { frmDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+    if (string.IsNullOrEmpty(toDate)) { toDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+
+    var dateMode = ViewBag.chk != null && ViewBag.chk.ToString() == "post" ? "post" : "get";
+    var reportRows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.Retailer_Cr_Dr_Report_Result>();
+    var recordCount = reportRows.Count;
 }
-<style>
-    .dropdown-menu {
-        margin-top: 81px !important;
-    }
 
-    .form-iconmy {
-        padding: 6px 7px;
-        top: 0px;
-    }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=38" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-    .rechargepdfexal {
-        width: 100%;
-        text-align: right;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-dmt-report-page saas-api-dispute-report-page saas-api-ledger-report-page">
 
-    @@media screen and (max-width:1366px) and (min-width:991px) {
-        .input-daterange input {
-            text-align: right;
+    <div class="container-fluid vm-opr-page-shell">
+
+        @{
+            var ledgerFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiLedgerReportForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode },
+                { "data-frm-date", frmDate },
+                { "data-to-date", toDate }
+            };
         }
-    }
+        @using (Html.BeginForm("Ledger_Report", "Home", FormMethod.Post, ledgerFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
 
-    @@media screen and (max-width:991px){
-        .col-md-7.apiheaderfull-responsive {
-            padding: 0;
-        }
-        .col-md-2.api-export {
-            padding-right: 0;
-        }
-        .col-lg-12.col-md-12.col-sm-12.col-xs-12.api-ledger-table {
-            padding: 0;
-        }
-        .col-md-1.apiladger-search-third {
-            float: left !important;
-            padding: 0 !important;
-        }
-    }
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-    @@media only screen and (max-width:767px) {
-        .ls-closed section.content {
-            margin-left: 0px;
-            padding: 0px 10px;
-        }
+                    <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>Reports</li>
+                        <li>Ledger Report</li>
+                    </ol>
 
-        .api-ledger .col-md-7 {
-            padding: 0px;
-        }
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters">
 
-        .api-ledger .col-md-1 {
-            padding: 0px !important;
-            width: 50%;
-            margin: 5px 0px;
-            float: left;
-        }
-
-            .api-ledger .col-md-1 button {
-                width: 100%;
-            }
-
-        .api-ledger .api-export {
-            width: 50%;
-            float: left;
-            margin: 5px 0px;
-            padding: 0px;
-        }
-
-        .api-ledger-table {
-            padding: 0px;
-        }
-
-        .apiladger-search-third {
-            padding: 0px !important;
-            width: auto !important;
-            float: left;
-            margin: 8px 0px;
-        }
-
-        .api-export {
-            float: right !important;
-            width: auto !important;
-        }
-    }
-</style>
-<section class="content">
-    <div class="container-fluid">
-
-        <!--Four-Design-Admin-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>API User Ledger Report</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Basic Setting&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Ledger Report</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Admin-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-md-12">
-                <div class="card" style="margin-bottom:10px;">
-                    <div class="row api-ledger">
-                        <div class="col-md-7 apiheaderfull-responsive" style="width:auto;float:left;">
-                            <div class="bread-same-all-page breadsameall-second">
-                                <ul class="">
-                                    <li class="smli">
-                                        <a href="@Url.Action("Dashboard", "Home")" class="fullbodydycolorbg tmw-total-color-one">
-                                            Dashboard&nbsp;<img src="~/ashok-images/rightaeps.svg" alt="right-arrow" style="width:12px;margin-top:-2px;">
-                                        </a>
-                                    </li>
-                                    <li class="fullbodydycolorbg tmw-total-color-one">
-                                         Ledger Report
-                                    </li>
-                                </ul>
+                        <div class="vm-dmt-filter-search-group">
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_frm_date", frmDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_frm_date", placeholder = "From", title = "From date" })
                             </div>
-                            
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_to_date", toDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_to_date", placeholder = "To", title = "To date" })
+                            </div>
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search vm-radiant-search-btn" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
+                            </button>
                         </div>
-                        <div class="col-md-2 api-export" style="width:auto;float:right;">
-                            <div class="rechargepdfexal" style="float:right;">
-                                <span><img src="~/ashok-images/pdf.png"><input type="button" id="btnPDF" value="PDF" style="border:0px;background:transparent"></span>
-                                <span>
-                                    <img src="~/ashok-images/xls.png"><input type="button" id="btnExport" value="Export" style="border:0px;background:transparent;">
-                                </span>
-                            </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-book" aria-hidden="true"></i>
+                        <span>API user ledger report</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <span class="vm-radiant-record-badge" title="Total records">
+                            Records: <strong>@recordCount</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
                         </div>
-                        @using (Html.BeginForm("Ledger_Report", "Home", FormMethod.Post))
-                        {
-                            <div class="col-md-1 apiladger-search-third" style="padding:0px 5px;float:right;">
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" id="btnPDF" class="saas-acc-btn saas-acc-btn--pdf" title="Export PDF">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                            </button>
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-                                <button type="submit" class="btn  waves-effect" style=" height:32px;background:transparent;border:1px solid #ddd;width:100%;">
-                                    <i class="fa fa-search" style="top:1px;font-size:16px;color:black;"></i>
-                                    <span style="top:0px;color:black;">Search</span>
-                                </button>
-
-                            </div>
-
-                            <div class="col-md-1.5 rechargethrees api-allpage-date" style="float:right;">
-                                <div class="form-group" style="margin-bottom:0px;margin-top:0px;">
-                                    <div class="input-daterange input-group">
-                                        <div class="datesate datesates focused">
-                                            <div class="form-iconmy" style="top: 0px;left: 1px;padding: 6px 5px;"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                            @Html.TextBox("txt_frm_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd; margin-top:4px;height:32px;", autocomplete = "off" })
-                                        </div>
-                                        <span class="input-group-addon" style="display:none;">
-                                            <i class="fa fa-exchange" style="padding-top:8px;"></i>
-                                        </span>
-                                        <div class="datesate datesatese">
-                                            <div class="form-iconmy form-iconmyss" id="iconmyssee" style="top: 0px;left: 1px;padding: 6px 5px;"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                            @Html.TextBox("txt_to_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd; margin-top:4px;height:32px;", autocomplete = "off" })
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiLedgerReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>SR</th>
+                                    <th>Request&nbsp;Id</th>
+                                    <th>Particular</th>
+                                    <th>₹&nbsp;Amount</th>
+                                    <th>Credit</th>
+                                    <th>Debit</th>
+                                    <th>Balance</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiLedgerRows">
+                                @Html.Partial("_ApiLedgerReportRows", reportRows)
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 api-ledger-table">
-                <div class="card">
-                    <div>
-                        <div class="table-responsive tableseconddes-master" style="position: inherit;">
-                            <table class="table table-bordered " style="width:100%;background:#f5f5f5;">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>Sr.No</th>
-                                        <th>Request&nbsp;Id</th>
-                                        <th>Particular</th>
-                                        <th>₹&nbsp;Amount</th>
-                                        <th>Credit</th>
-                                        <th>Debit</th>
-                                        <th>Balance</th>
-                                        <th>Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @{int i = 1;}
-                                    @foreach (var item in Model)
-                                    {
-
-                                        <tr>
-                                            <td>@i</td>
-                                            <td>@Html.DisplayFor(modelItem => item.RequestId)</td>
-                                            <td>@Html.DisplayFor(modelItem => item.Particulars)</td>
-                                            <td>@Html.DisplayFor(modelItem => item.Amount)</td>
-                                            <td>@Html.DisplayFor(modelItem => item.credit)</td>
-                                            <td>@Html.DisplayFor(modelItem => item.debit)</td>
-                                            <td>@Html.DisplayFor(modelItem => item.Balance)</td>
-                                            <td>@Html.DisplayFor(modelItem => item.Date)</td>
-                                        </tr>
-                                        i++;
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
     </div>
 </section>
 
-<!-- Jquery Core Js -->
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
+@section PostVmScripts {
+    <script src="~/MainFrontDesign/js/admin-report-datepicker.js?v=3"></script>
+    <script>
+        window.apiLedgerExcelUrl = '@Url.Action("ExcelLedger_Report", "Home")';
+        window.apiLedgerPdfUrl = '@Url.Action("PDFLedger_Report", "Home")';
 
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<script type="text/javascript">
-    $(document).ready(function () {
-
-               $('.input-daterange').datepicker({
-                format: "yyyy-mm-dd",
-                todayHighlight: true,
-                autoclose: true
-
+        function apiLedgerSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiLedgerReport tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
             });
-            var val = '@ViewBag.chk';
-            if (val != "post") {
-                $("#txt_frm_date").datepicker("setDate", new Date());
-                $("#txt_to_date").datepicker("setDate", new Date());
+        }
+
+        function apiLedgerExportQuery() {
+            return 'txt_frm_date=' + encodeURIComponent($('#txt_frm_date').val() || '')
+                + '&txt_to_date=' + encodeURIComponent($('#txt_to_date').val() || '');
+        }
+
+        function bootApiLedgerReport() {
+            var $ = window.jQuery;
+            if (!$ || !$.fn || !$.fn.datepicker) {
+                window.setTimeout(bootApiLedgerReport, 50);
+                return;
             }
 
+            if (typeof window.initAdminReportDateForm === 'function') {
+                window.initAdminReportDateForm('#apiLedgerReportForm');
+            } else {
+                $('#txt_frm_date, #txt_to_date').datepicker({
+                    format: 'yyyy-mm-dd',
+                    todayHighlight: true,
+                    autoclose: true,
+                    orientation: 'bottom auto',
+                    container: 'body'
+                });
+                if ($('#apiLedgerReportForm').attr('data-date-mode') !== 'post') {
+                    $('#txt_frm_date').datepicker('setDate', new Date());
+                    $('#txt_to_date').datepicker('setDate', new Date());
+                }
+            }
 
-        });
-</script>
+            $('#myInput').on('keyup', apiLedgerSearch);
+            $('#btnExport').on('click', function () {
+                window.location.href = window.apiLedgerExcelUrl + '?' + apiLedgerExportQuery();
+            });
+            $('#btnPDF').on('click', function () {
+                window.open(window.apiLedgerPdfUrl + '?' + apiLedgerExportQuery(), '_blank');
+            });
+        }
 
+        if (document.readyState === 'complete') {
+            bootApiLedgerReport();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiLedgerReport);
+        } else {
+            window.setTimeout(bootApiLedgerReport, 200);
+        }
+    </script>
+}
 
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-ledger-report-page {
+            --api-rch-date-width: 116px;
+        }
 
-<script>
-    $("#btnExport").click(function(){
-        var txt_frm_date = $('#txt_frm_date').val();
-        var url = '@Url.Action("ExcelLedger_Report", "Home")?txt_frm_date=' + txt_frm_date;
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
 
-        location.href = url;
-});
-</script>
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
 
-<script>
-    $("#btnPDF").click(function () {
-        var txt_frm_date = $('#txt_frm_date').val();
-        var url = '@Url.Action("PDFLedger_Report", "Home")?txt_frm_date=' + txt_frm_date;
-        window.open(
-url,
-  '_blank' // <- This is what makes it open in a new window.
-);
-    });
-</script>
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+            flex: 1 1 auto !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field {
+            flex: 0 0 var(--api-rch-date-width) !important;
+            width: var(--api-rch-date-width) !important;
+            max-width: var(--api-rch-date-width) !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 960px !important;
+            max-width: none !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead {
+            display: table-header-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody {
+            display: table-row-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead tr,
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody tr {
+            display: table-row !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td {
+            display: table-cell !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            padding: 10px 8px !important;
+            text-align: center !important;
+            line-height: 1.25 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td {
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            vertical-align: middle !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(1) {
+            min-width: 48px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(2) {
+            min-width: 120px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(3) {
+            min-width: 160px !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(5),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(7),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(5),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(6),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(7) {
+            min-width: 88px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table thead th:nth-child(8),
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table tbody td:nth-child(8) {
+            min-width: 132px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport tbody td.vm-dmt-text-cell {
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-amt-cell {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-amt-cell--credit { color: #15803d; }
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-amt-cell--debit { color: #c62828; }
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-amt-cell--balance { color: #1d4ed8; }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-time-chip {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-table-panel__head {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+
+        @@media (min-width: 992px) {
+            body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: auto !important;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-ledger-report-page {
+                --api-rch-date-width: calc(50% - 4px);
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                justify-content: flex-start !important;
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-filter-search-group {
+                flex-wrap: wrap !important;
+                width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-dmt-table-panel__right {
+                flex: 1 1 100% !important;
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page .vm-opr-table-wrap,
+            body.saas-admin-ui section.content.saas-api-ledger-report-page .table-responsive.vm-opr-table-scroll {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: visible !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport.vm-opr-data-table {
+                width: max-content !important;
+                min-width: 960px !important;
+                max-width: none !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-ledger-report-page #apiLedgerReport tbody td.vm-opr-table-empty {
+                display: table-cell !important;
+                text-align: center !important;
+                padding: 16px 12px !important;
+            }
+        }
+    </style>
+}

@@ -1,218 +1,351 @@
-﻿@model IEnumerable<Vastwebmulti.Models.Failed_Login_info>
+﻿@model List<Vastwebmulti.Models.Failed_Login_info>
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "Web_LoginFailed";
+    ViewBag.Title = "Web Login Failed";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var frmDate = (Request["txt_frm_date"] ?? "").Trim();
+    var toDate = (Request["txt_to_date"] ?? "").Trim();
+    if (string.IsNullOrEmpty(frmDate)) { frmDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+    if (string.IsNullOrEmpty(toDate)) { toDate = DateTime.Today.ToString("yyyy-MM-dd"); }
+
+    var dateMode = ViewBag.chk != null && ViewBag.chk.ToString() == "post" ? "post" : "get";
+    var reportRows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.Failed_Login_info>();
+    var recordCount = reportRows.Count;
 }
-<style>
-    .dropdown-menu {
-        margin-top: 75px !important;
-    }
 
-    .form-iconmy {
-        padding: 5px 7px;
-        top: 0px;
-    }
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=26" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=15" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-dth-booking-report-modern.css?v=22" rel="stylesheet" />
+<script>document.body.classList.add('saas-sell-rch-dp-page');</script>
 
-    .webloginfaild-api {
-        padding-left: 0;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-radiant-prepay-page saas-dth-booking-report-page saas-sell-recharge-report-page saas-recharge-report-page saas-ecommerce-report-page saas-api-recharge-report-page saas-api-weblogin-report-page saas-api-weblogin-failed-report-page">
 
-    @@media screen and (max-width:766px) {
-        .col-md-6, .col-md-12 {
-            padding-left: 0px;
+    <div class="container-fluid vm-opr-page-shell">
+
+        @{
+            var webLoginFailedFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiWebLoginFailedReportForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode },
+                { "data-frm-date", frmDate },
+                { "data-to-date", toDate }
+            };
         }
+        @using (Html.BeginForm("Web_LoginFailed", "Home", FormMethod.Post, webLoginFailedFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified vm-radiant-toolbar-shell">
 
-            .col-md-6 .row {
-                margin: 0px;
-            }
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head vm-dmt-toolbar-head vm-dmt-toolbar-head--one-line vm-radiant-toolbar-one-line">
 
-        .responsiveclassweblogin .col-md-6 {
-            width: 100%;
-            float: left;
-            margin: 10px 0px;
-        }
+                    <ol class="saas-acc-breadcrumb vm-dmt-breadcrumb vm-radiant-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>Reports</li>
+                        <li>Web Login Failed</li>
+                    </ol>
 
-        .responsiveclassweblogin .col-md-2 {
-            width: auto;
-            float: left;
-            padding: 0 !important;
-        }
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-dmt-filter-row vm-dmt-filter-row--one-line vm-dmt-filter-row--ticket vm-dmt-filter-row--radiant vm-radiant-inline-filters">
 
-        .webloginfaild-api {
-            padding-right: 0;
-        }
-
-            .webloginfaild-api a {
-                padding: 5px 8px;
-            }
-    }
-</style>
-<section class="content">
-    <div class="container-fluid">
-
-        <!--Four-Design-Admin-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>Web Login Failed</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Basic Setting&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Web Login Failed</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Admin-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-md-12 api-padding-right-re">
-                <div class="card" style="margin-bottom:10px;">
-                    <div class="row" style="margin:0px;">
-                        <div class="col-md-6 webloginfaild-api">
-                            <a href="@Url.Action("Web_Login","Home")" id="btn" class="btn " style=" height:32px;border:1px solid #c7c2c2;" title="Go to Web Success Login History">
-                                <span style="top:-1px;color:#000;">Success Login History</span>
-                            </a>
-                            <a href="@Url.Action("Web_LoginFailed","Home")" id="btn" class="btn fullbodydycolorbg" style="height:32px;border:1px solid #c7c2c2;">
-                                <span style="top:-1px;color:#fff;">Failed Login History</span>
-                            </a>
-
+                        <div class="vm-dmt-filter-search-group">
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_frm_date", frmDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_frm_date", placeholder = "From", title = "From date" })
+                            </div>
+                            <div class="saas-acc-dp-field vm-opr-dp-compact vm-dmt-field--date">
+                                <span class="saas-acc-dp-icon"><i class="fa fa-calendar"></i></span>
+                                @Html.TextBox("txt_to_date", toDate, new { @class = "form-control saas-acc-dp-input", required = "required", autocomplete = "off", id = "txt_to_date", placeholder = "To", title = "To date" })
+                            </div>
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search vm-radiant-search-btn" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
+                            </button>
                         </div>
-                        <div class="col-md-6 responsiveclassweblogin">
-                            @using (Html.BeginForm("Web_LoginFailed", "Home", FormMethod.Post))
-                            {
-                                <div class="row">
-                                    <div class="col-md-1">
 
-                                    </div>
-                                    <div class="col-md-6" style="padding:0px;">
-                                        <div class="form-group" style="margin-bottom:0px;">
-                                            <div class="input-daterange input-group">
-                                                <div class="" style="width:50%;float:left;position:relative;padding-right:3px;">
-                                                    <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                                    @Html.TextBox("txt_frm_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd;height:32px;", autocomplete = "off" })
-                                                </div>
-                                                <div class="" style="width: 50%; float: left;position:relative;padding-right:3px;">
-                                                    <div class="form-iconmy"><i class="fa fa-calendar tmw-total-color-one fullbodydycolorbg"></i></div>
-                                                    @Html.TextBox("txt_to_date", "", new { @class = "form-control", required = "required", style = "border:1px solid #dddddd;height:32px;", autocomplete = "off" })
-                                                </div>
-                                            </div>
-                                            <!-- /.input group -->
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2" style="padding:0px 5px;">
+                    </div>
 
-                                        <button type="submit" class="btn waves-effect" style=" height:32px;background:transparent;border:1px solid #ddd;">
-                                            <i class="fa fa-search" style="top:-1px;font-size:16px;color:black;"></i>
-                                            <span style="top:-2px;color:black;">Search</span>
-                                        </button>
+                </div>
 
-                                    </div>
-                                    <div class="col-md-3" style="padding-left:0px;width:auto;float:right;padding-right:0px;">
-                                        <div class="rechargepdfexal" style="float:right;width:auto;">
-                                            <span><img src="~/ashok-images/pdf.png"><input type="button" id="btnPDF" value="PDF" style="border:0px;background:transparent"></span>
-                                            <span>
-                                                <img src="~/ashok-images/xls.png"><input type="button" id="btnExport" value="Export" style="border:0px;background:transparent;">
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
+                <div class="vm-api-weblogin-tabs" role="tablist" aria-label="Login history type">
+                    <a href="@Url.Action("Web_Login", "Home")" class="vm-api-weblogin-tab" title="Successful web logins">
+                        <i class="fas fa-check-circle" aria-hidden="true"></i><span>Login History</span>
+                    </a>
+                    <a href="@Url.Action("Web_LoginFailed", "Home")" class="vm-api-weblogin-tab vm-api-weblogin-tab--active" title="Failed web logins">
+                        <i class="fas fa-times-circle" aria-hidden="true"></i><span>Failed Login History</span>
+                    </a>
+                </div>
+
+            </div>
+        }
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel">
+                <div class="vm-opr-table-panel__head vm-dmt-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-user-times" aria-hidden="true"></i>
+                        <span>Web login failed history</span>
+                    </div>
+                    <div class="vm-dmt-table-panel__right">
+                        <span class="vm-radiant-record-badge" title="Total records">
+                            Records: <strong>@recordCount</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search report..." autocomplete="off" />
                         </div>
+                        <div class="vm-dmt-table-actions vm-opr-filter-actions saas-acc-export-group">
+                            <button type="button" id="btnExport" class="saas-acc-btn saas-acc-btn--excel" title="Export Excel">
+                                <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiWebLoginFailedReport" class="table vm-opr-data-table" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Sr.&nbsp;No.</th>
+                                    <th>Registered&nbsp;User&nbsp;ID</th>
+                                    <th>Password</th>
+                                    <th>IP&nbsp;Address</th>
+                                    <th>Browser</th>
+                                    <th>Login&nbsp;Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiWebLoginFailedRows">
+                                @Html.Partial("_ApiWebLoginFailedRows", reportRows)
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="card">
-
-                    <div>
-                        <div class="table-responsive tableseconddes-master" style="position:inherit;">
-                            <table class="table table-bordered table-striped table-hover  -am-pm-" style="width:100%;background:#f5f5f5;">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>Sr.&nbsp;No.</th>
-                                        <th>Registered&nbsp;User&nbsp;ID</th>
-                                        <th>Password</th>
-                                        <th>IP&nbsp;Address</th>
-                                        <th>Browser</th>
-                                        <th>Login&nbsp;Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @{ var i = 1;}
-                                    @foreach (var item in Model)
-                                    {
-                                        <tr role="row" class="odd">
-                                            <td>@i</td>
-                                            <td>@item.EmailId</td>
-                                            <td>@item.pwd</td>
-                                            <td>@item.IP_Address</td>
-                                            <td>@item.browser</td>
-                                            <td>@item.LoginTime</td>
-                                        </tr>
-                                        i++;
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </section>
-<!-- Jquery Core Js -->
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
 
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-<!-- Demo Js -->
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
+@section PostVmScripts {
+    <script src="~/MainFrontDesign/js/admin-report-datepicker.js?v=3"></script>
+    <script>
+        window.apiWebLoginFailedExcelUrl = '@Url.Action("ExcelWeb_LoginFailed", "Home")';
 
-
-<script>
-    $(document).ready(function () {
-        $('.input-daterange').datepicker({
-            format: "yyyy-mm-dd",
-            todayHighlight: true,
-            autoclose: true,
-            orientation: "bottom auto",
-
-        });
-        var val = '@ViewBag.chk';
-        if (val != "post") {
-            $("#txt_frm_date").datepicker("setDate", new Date());
-            $("#txt_to_date").datepicker("setDate", new Date());
+        function apiWebLoginFailedSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiWebLoginFailedReport tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
         }
-    });
-</script>
 
-<script>
-    $(document).ready(function () {
-        $('#example').DataTable({
-            dom: 'Bfrtip',
-            buttons: [
-                'copyHtml5',
-                'excelHtml5',
-                'csvHtml5',
-                'pdfHtml5',
-                'print'
-            ]
-        });
-    });
-</script>
+        function apiWebLoginFailedExportQuery() {
+            return 'txt_frm_date=' + encodeURIComponent($('#txt_frm_date').val() || '')
+                + '&txt_to_date=' + encodeURIComponent($('#txt_to_date').val() || '');
+        }
 
-<script>
-    $("#btnExport").click(function(){
-        var txt_frm_date = $('#txt_frm_date').val();
-        var txt_to_date = $('#txt_to_date').val();
+        function bootApiWebLoginFailedReport() {
+            var $ = window.jQuery;
+            if (!$ || !$.fn || !$.fn.datepicker) {
+                window.setTimeout(bootApiWebLoginFailedReport, 50);
+                return;
+            }
 
-        var url = '@Url.Action("ExcelWeb_LoginFailed", "Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date;
+            if (typeof window.initAdminReportDateForm === 'function') {
+                window.initAdminReportDateForm('#apiWebLoginFailedReportForm');
+            } else {
+                $('#txt_frm_date, #txt_to_date').datepicker({
+                    format: 'yyyy-mm-dd',
+                    todayHighlight: true,
+                    autoclose: true,
+                    orientation: 'bottom auto',
+                    container: 'body'
+                });
+                if ($('#apiWebLoginFailedReportForm').attr('data-date-mode') !== 'post') {
+                    $('#txt_frm_date').datepicker('setDate', new Date());
+                    $('#txt_to_date').datepicker('setDate', new Date());
+                }
+            }
 
-        location.href = url;
-});
-</script>
+            $('#myInput').on('keyup', apiWebLoginFailedSearch);
+            $('#btnExport').on('click', function () {
+                window.location.href = window.apiWebLoginFailedExcelUrl + '?' + apiWebLoginFailedExportQuery();
+            });
+        }
 
+        if (document.readyState === 'complete') {
+            bootApiWebLoginFailedReport();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiWebLoginFailedReport);
+        } else {
+            window.setTimeout(bootApiWebLoginFailedReport, 200);
+        }
+    </script>
+}
 
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page,
+        body.saas-admin-ui section.content.saas-api-weblogin-report-page {
+            --api-rch-date-width: 116px;
+        }
 
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-radiant-inline-filters.vm-dmt-filter-row {
+            flex: 1 1 auto !important;
+            margin-left: auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-radiant-inline-filters .vm-dmt-filter-search-group .saas-acc-dp-field {
+            flex: 0 0 var(--api-rch-date-width) !important;
+            width: var(--api-rch-date-width) !important;
+            max-width: var(--api-rch-date-width) !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-report-page .vm-api-weblogin-tabs,
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-api-weblogin-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 12px 10px;
+            border-top: 1px solid #e2e8f0;
+            background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-report-page .vm-api-weblogin-tab,
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-api-weblogin-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-report-page .vm-api-weblogin-tab--active,
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-api-weblogin-tab--active {
+            border-color: #2563eb;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, .25);
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page #apiWebLoginFailedReport.vm-opr-data-table {
+            font-size: 13px !important;
+            width: 100% !important;
+            min-width: 820px !important;
+            table-layout: auto !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page #apiWebLoginFailedReport.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page #apiWebLoginFailedReport.vm-opr-data-table tbody td {
+            display: table-cell !important;
+            white-space: nowrap !important;
+            vertical-align: middle !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page #apiWebLoginFailedReport.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            padding: 10px 8px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page #apiWebLoginFailedReport tbody td.vm-dmt-text-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page #apiWebLoginFailedReport tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-report-page .vm-dmt-time-chip,
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-dmt-time-chip {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-weblogin-report-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-weblogin-report-page .vm-opr-table-scroll,
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-opr-table-scroll {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page {
+                --api-rch-date-width: calc(50% - 4px);
+            }
+
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-radiant-toolbar-one-line.vm-dmt-toolbar-head--one-line {
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-radiant-inline-filters.vm-dmt-filter-row,
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-dmt-filter-search-group,
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-dmt-table-panel__right,
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                flex-wrap: wrap !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-api-weblogin-tabs {
+                flex-direction: column;
+            }
+
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page .vm-api-weblogin-tab {
+                width: 100%;
+                justify-content: center;
+            }
+
+            body.saas-admin-ui section.content.saas-api-weblogin-failed-report-page #apiWebLoginFailedReport.vm-opr-data-table {
+                min-width: 820px !important;
+                width: max-content !important;
+            }
+        }
+    </style>
+}

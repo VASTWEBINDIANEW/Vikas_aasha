@@ -30640,6 +30640,103 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
             return Json(new { list = ch, state = ViewBag.state1, poscapp = poscp }, JsonRequestBehavior.AllowGet);
         }
 
+        [HttpGet]
+        public JsonResult GetRetailerDocs(string retailerId)
+        {
+            if (string.IsNullOrWhiteSpace(retailerId))
+            {
+                return Json(new { }, JsonRequestBehavior.AllowGet);
+            }
+
+            var r = db.Retailer_Details.SingleOrDefault(a => a.RetailerId == retailerId);
+            if (r == null)
+            {
+                return Json(new { }, JsonRequestBehavior.AllowGet);
+            }
+
+            return Json(new
+            {
+                aadhar = r.aadharcardPath,
+                aadharback = r.BackSideAadharcardphoto,
+                pan = r.pancardPath,
+                selfie = r.ShopwithSalfie,
+                gst = r.Registractioncertificatepath,
+                agreement = r.serviceagreementpath,
+                address = r.AddressProofpath
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult AdminUploadRetailerDoc(string retailerId, string docType, HttpPostedFileBase file)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(retailerId))
+                {
+                    return Json(new { success = false, message = "Retailer not found." });
+                }
+
+                var allowed = new[] { ".jpg", ".jpeg", ".png" };
+                var ext = file == null ? string.Empty : Path.GetExtension(file.FileName).ToLowerInvariant();
+                if (file == null || !allowed.Contains(ext) || file.ContentLength <= 0 || file.ContentLength > 4 * 1024 * 1024)
+                {
+                    return Json(new { success = false, message = "Sirf JPG/PNG (max 4 MB) upload karein." });
+                }
+
+                var r = db.Retailer_Details.SingleOrDefault(a => a.RetailerId == retailerId);
+                if (r == null)
+                {
+                    return Json(new { success = false, message = "Retailer not found." });
+                }
+
+                var photo = new WebImage(file.InputStream);
+                var newFileName = Guid.NewGuid().ToString("N") + ext;
+                var imagePath = @"\Retailer_image\" + newFileName;
+
+                switch ((docType ?? string.Empty).Trim().ToLowerInvariant())
+                {
+                    case "aadhar":
+                        r.aadharcardPath = imagePath;
+                        break;
+                    case "aadharback":
+                        r.BackSideAadharcardphoto = imagePath;
+                        break;
+                    case "pan":
+                        r.pancardPath = imagePath;
+                        break;
+                    case "selfie":
+                        r.ShopwithSalfie = imagePath;
+                        break;
+                    case "gst":
+                        r.Registractioncertificatepath = imagePath;
+                        break;
+                    case "agreement":
+                        r.serviceagreementpath = imagePath;
+                        break;
+                    case "address":
+                        r.AddressProofpath = imagePath;
+                        break;
+                    default:
+                        return Json(new { success = false, message = "Invalid document type." });
+                }
+
+                var physicalDir = Server.MapPath("~/Retailer_image");
+                if (!Directory.Exists(physicalDir))
+                {
+                    Directory.CreateDirectory(physicalDir);
+                }
+
+                photo.Save(@"~\" + imagePath);
+                db.SaveChanges();
+                return Json(new { success = true });
+            }
+            catch (Exception)
+            {
+                return Json(new { success = false, message = "Upload failed." });
+            }
+        }
+
         public ActionResult emailverifyforRetailer(string RetailerId, string Type)
         {
             var usersts = db.Users.Where(aa => aa.UserId == RetailerId).SingleOrDefault();
@@ -30687,6 +30784,12 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
 
         }
 
+        [HttpGet]
+        public ActionResult Edit_Retailer_List()
+        {
+            return RedirectToAction("Retailerlist");
+        }
+
         [HttpPost]
         public ActionResult Edit_Retailer_List(string RetailerId, string NameEdit, string FirmEdit, string pancardEdit, string AadhaarEdit, string gstEdit, string StateEdit, string DistrictEdit, string AddressEdit, string PinEdit, DateTime? DOBEdit, int CappingEdit, decimal? offmargineEdit, decimal? PosCappingEdit)
         {
@@ -30710,15 +30813,21 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
                 super.District = Convert.ToInt32(HttpUtility.UrlDecode(DistrictEdit)) != 0 ? Convert.ToInt32(HttpUtility.UrlDecode(DistrictEdit)) : super.District;
                 super.Address = AddressEdit;
                 super.Pincode = Convert.ToInt32(PinEdit);
-                super.dateofbirth = Convert.ToString(DOBEdit.Value);
+                if (DOBEdit.HasValue)
+                {
+                    super.dateofbirth = Convert.ToString(DOBEdit.Value);
+                }
                 super.caption = CappingEdit;
                 super.POS_CAPPING = PosCappingEdit;
                 db.SaveChanges();
 
                 var dlm_to_rem_margine = db.dlm_to_rem_margine.Where(p => p.remid == RetailerId && p.dlmid == db.Admin_details.FirstOrDefault().userid).SingleOrDefault();
-                dlm_to_rem_margine.marginecomm = offmargineEdit;
-                dlm_to_rem_margine.dlmid = userid;
-                db.SaveChanges();
+                if (dlm_to_rem_margine != null)
+                {
+                    dlm_to_rem_margine.marginecomm = offmargineEdit;
+                    dlm_to_rem_margine.dlmid = userid;
+                    db.SaveChanges();
+                }
 
                 ViewBag.state = new SelectList(db.Select_State_Details(), "State_Id", "State_Name").ToList();
                 ViewBag.state1 = new SelectList(db.Select_State_Details(), "State_Id", "State_Name").ToList();
@@ -30749,27 +30858,10 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
                 return PartialView("_Retailerlist", viewmodel);
 
             }
-            catch
+            catch (Exception ex)
             {
-
-                viewmodel.select_retailer_details_paging = db.Select_Retailer_Details_all_paging(1, 1, RetailerId).ToList();
-                viewmodel.Show_Service_namelist = db.Show_Service_name.ToList();
-                viewmodel.Service_BlockUserwiseclslist = from tbl in db.Show_Service_name
-                                                         join tbl1 in db.Service_BlockUserwise
-                                                         on tbl.idno equals tbl1.Show_Service_name_id
-                                                         select new Service_BlockUserwisecls
-                                                         {
-                                                             idno = tbl.idno,
-                                                             servicename = tbl.servicename,
-                                                             serviceidno = tbl1.Show_Service_name_id,
-                                                             remid = tbl1.remid,
-                                                             servicestatus = tbl1.status,
-                                                             basedupdate_id = tbl1.idno
-
-
-
-                                                         };
-                return PartialView("_Retailerlist", viewmodel);
+                Response.StatusCode = 500;
+                return Content("Unable to save retailer KYC: " + ex.Message);
             }
 
 
@@ -43332,15 +43424,24 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
 
         public ActionResult RechargeAPIUrl()
         {
-            var userid = User.Identity.GetUserId();
-            var list = db.RechargeapiInfoes.Where(aa => aa.Apiid == userid).ToList();
+            var userid = (User.Identity.GetUserId() ?? string.Empty).Trim();
+            var list = db.RechargeapiInfoes
+                .AsEnumerable()
+                .Where(aa => string.Equals((aa.Apiid ?? string.Empty).Trim(), userid, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(aa => aa.id)
+                .ToList();
             return View(list);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult InsertAPI(string addApinm, string addApiUrl, string addapitype, string addapireqtype, string addkeyuserid,
            string addvalueuserid, string addkeypasscode, string addvalpasscode, string addrchnumber, string addkeyoptcode,
            string addekyamount, string addrequestID, string addisstv, string addstatecode, string addkeynoromaing)
         {
-            var userid = User.Identity.GetUserId();
+            var userid = (User.Identity.GetUserId() ?? string.Empty).Trim();
+            var urlNorm = (addApiUrl ?? string.Empty).Trim();
+
             var checkapi = db.RechargeapiInfoes.OrderByDescending(aa => aa.id).Take(1).SingleOrDefault();
             var newtopid = "API101";
             if (checkapi != null)
@@ -43350,14 +43451,46 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
                 int newid = Convert.ToInt32(idtop) + 1;
                 newtopid = "API" + newid;
             }
-            var chk = db.RechargeapiInfoes.Where(aa => aa.apiendpoint.ToUpper() == addApiUrl.ToUpper() && aa.Apiid == userid).SingleOrDefault();
 
-            if (chk == null)
+            var chk = db.RechargeapiInfoes.AsEnumerable().FirstOrDefault(aa =>
+                string.Equals((aa.apiendpoint ?? string.Empty).Trim(), urlNorm, StringComparison.OrdinalIgnoreCase)
+                && string.Equals((aa.Apiid ?? string.Empty).Trim(), userid, StringComparison.OrdinalIgnoreCase));
+
+            if (chk == null && !string.IsNullOrWhiteSpace(urlNorm))
             {
-                db.RechargeApi_info_Add(addapitype.Trim(), addapireqtype, addApinm.Trim(), addApiUrl.Trim(), newtopid, userid.Trim(),
-                    addkeyuserid, addkeypasscode, addrchnumber, addkeyoptcode, addekyamount, addrequestID, addvalueuserid, addvalpasscode,
-                    addisstv, addstatecode, addkeynoromaing);
+                db.RechargeApi_info_Add(
+                    (addapitype ?? string.Empty).Trim(),
+                    addapireqtype,
+                    (addApinm ?? string.Empty).Trim(),
+                    urlNorm,
+                    newtopid,
+                    userid,
+                    addkeyuserid,
+                    addkeypasscode,
+                    addrchnumber,
+                    addkeyoptcode,
+                    addekyamount,
+                    addrequestID,
+                    addvalueuserid,
+                    addvalpasscode,
+                    addisstv,
+                    addstatecode,
+                    addkeynoromaing);
             }
+
+            if (!string.IsNullOrWhiteSpace(urlNorm))
+            {
+                var savedRow = db.RechargeapiInfoes.AsEnumerable()
+                    .Where(aa => string.Equals((aa.apiendpoint ?? string.Empty).Trim(), urlNorm, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(aa => aa.id)
+                    .FirstOrDefault();
+                if (savedRow != null && !string.Equals((savedRow.Apiid ?? string.Empty).Trim(), userid, StringComparison.OrdinalIgnoreCase))
+                {
+                    savedRow.Apiid = userid;
+                    db.SaveChanges();
+                }
+            }
+
             return RedirectToAction("RechargeAPIUrl");
         }
         public ActionResult EDITAPI(int editid, string editApinm, string editApiUrl, string editapitype, string editapireqtype, string Editkeyuserid,
@@ -47045,43 +47178,43 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
             {
                 return Json(new { status = "Failed", msg = "Your security pin is expired or have to be changed!! Please set new security pin" }, JsonRequestBehavior.AllowGet);
             }
-            JObject response = new JObject();
-            if (btnnamekonsa == "Confirm")
+            var isConfirm = string.Equals((btnnamekonsa ?? "").Trim(), "Confirm", StringComparison.OrdinalIgnoreCase)
+                || (!string.IsNullOrWhiteSpace(txtIPADDRESS) && !string.IsNullOrWhiteSpace(txthighsecuritypwd));
+            if (!isConfirm)
             {
-                var password = Encrypt(txthighsecuritypwd);
-                var tranpass = (from paa in db.admin_new_pass where paa.securitypass == password select paa).Count();
-                if (tranpass > 0)
-                {
-                    var ipexist = db.ipadreesvalidates.Where(x => x.ipaddress == txtIPADDRESS).FirstOrDefault();
-                    if (ipexist == null)
-                    {
-                        var count3ip = db.ipadreesvalidates.Count();
-                        if (count3ip <= 3)
-                        {
-                            ipadreesvalidate tblss = new ipadreesvalidate();
-                            tblss.ipaddress = txtIPADDRESS;
-                            tblss.ipstatus = "Y";
-                            db.ipadreesvalidates.Add(tblss);
-                            db.SaveChanges();
-                            //for logout from all devices web
-                            UserManager.UpdateSecurityStamp(userid);
-
-                            return Json(new { status = "Suceess", msg = "IP Set Successfully,Please refresh and login with same IP" }, JsonRequestBehavior.AllowGet);
-
-                        }
-                        else
-                        {
-                            return Json(new { status = "Failed", msg = "You can't set more than 4 IP" }, JsonRequestBehavior.AllowGet);
-                        }
-                    }
-
-                }
-                else
-                {
-                    return Json(new { status = "Failed", msg = "Wrong Security Password" }, JsonRequestBehavior.AllowGet);
-                }
+                return Json(new { status = "Failed", msg = "Click Proceed then Confirm to save IP." }, JsonRequestBehavior.AllowGet);
             }
-            return Json(new { status = "Failed", msg = "Already Set" }, JsonRequestBehavior.AllowGet);
+            txtIPADDRESS = (txtIPADDRESS ?? "").Trim();
+            if (string.IsNullOrEmpty(txtIPADDRESS))
+            {
+                return Json(new { status = "Failed", msg = "Please enter a valid IP address." }, JsonRequestBehavior.AllowGet);
+            }
+            var password = Encrypt(txthighsecuritypwd);
+            var tranpass = (from paa in db.admin_new_pass where paa.securitypass == password select paa).Count();
+            if (tranpass <= 0)
+            {
+                return Json(new { status = "Failed", msg = "Wrong Security Password" }, JsonRequestBehavior.AllowGet);
+            }
+            var ipexist = db.ipadreesvalidates
+                .Where(x => x.ipaddress != null)
+                .ToList()
+                .FirstOrDefault(x => x.ipaddress.Trim().Equals(txtIPADDRESS, StringComparison.OrdinalIgnoreCase));
+            if (ipexist != null)
+            {
+                return Json(new { status = "Failed", msg = "This IP is already added." }, JsonRequestBehavior.AllowGet);
+            }
+            var count3ip = db.ipadreesvalidates.Count();
+            if (count3ip > 3)
+            {
+                return Json(new { status = "Failed", msg = "You can't set more than 4 IP" }, JsonRequestBehavior.AllowGet);
+            }
+            ipadreesvalidate tblss = new ipadreesvalidate();
+            tblss.ipaddress = txtIPADDRESS;
+            tblss.ipstatus = "Y";
+            db.ipadreesvalidates.Add(tblss);
+            db.SaveChanges();
+            UserManager.UpdateSecurityStamp(userid);
+            return Json(new { status = "Suceess", msg = "IP Set Successfully,Please refresh and login with same IP" }, JsonRequestBehavior.AllowGet);
         }
 
 
@@ -47104,16 +47237,17 @@ namespace Vastwebmulti.Areas.ADMIN.Controllers
             }
             var password = Encrypt(highsecpass);
             var tranpass = (from paa in db.admin_new_pass where paa.securitypass == password select paa).Count();
-            if (tranpass > 0)
-            {
-                var result = db.ipadreesvalidates.Find(ID);
-                db.ipadreesvalidates.Remove(result);
-                db.SaveChanges();
-            }
-            else
+            if (tranpass <= 0)
             {
                 return Json(new { status = false, msg = "Wrong Security Password" }, JsonRequestBehavior.AllowGet);
             }
+            var result = db.ipadreesvalidates.Find(ID);
+            if (result == null)
+            {
+                return Json(new { status = false, msg = "IP record not found." }, JsonRequestBehavior.AllowGet);
+            }
+            db.ipadreesvalidates.Remove(result);
+            db.SaveChanges();
             return Json(new { status = true, msg = "IP Deleted Successfully" }, JsonRequestBehavior.AllowGet);
         }
 

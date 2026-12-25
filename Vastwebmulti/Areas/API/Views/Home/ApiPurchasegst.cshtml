@@ -1,460 +1,433 @@
-﻿@model IEnumerable<Vastwebmulti.Models.show_sell_invoice_api_Result>
+﻿@model List<Vastwebmulti.Models.show_sell_invoice_api_Result>
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "ApiPurchasegst";
+    ViewBag.Title = "Purchase GST";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var rows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.show_sell_invoice_api_Result>();
+    var recordCount = rows.Count;
+    var selectedMonth = (Request["Month"] ?? (ViewBag.chkmonth != null ? ViewBag.chkmonth.ToString() : "") ?? "").Trim();
+    var selectedYear = (Request["Year"] ?? "").Trim();
+    if (string.IsNullOrEmpty(selectedMonth))
+    {
+        selectedMonth = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(System.DateTime.Today.AddMonths(-1).Month);
+    }
+    if (string.IsNullOrEmpty(selectedYear))
+    {
+        selectedYear = System.DateTime.Today.Year.ToString();
+    }
+    var dateMode = !string.IsNullOrEmpty(Request["Month"]) ? "post" : "get";
 }
 
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-nav.css?v=7" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=31" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=2" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-incoming-report-modern.css?v=8" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-flight-report-modern.css?v=8" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<script>document.body.classList.add('saas-flight-report-dp-page', 'saas-api-sell-gst-page', 'saas-api-purchase-gst-page');</script>
 
-<style>
-    .datepicker-orient-bottom {
-        top: 145px !important;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-incoming-report-page saas-dealer-flight-report-page saas-api-sell-gst-page saas-api-purchase-gst-page">
 
-    .pdfblocks {
-        height: 40px !important;
-        padding: 5px !important;
-        right: 73px !important;
-    }
+    <div class="container-fluid vm-opr-page-shell">
 
-        .pdfblocks span {
-            color: white !important;
-            padding: 5px 1px;
-            font-weight: 600;
-            font-size: 18px !important;
-            height: 40px !important;
-            width: 30% !important;
+        @{
+            var purchaseGstFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiPurchaseGstForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode }
+            };
         }
-
-    .selecttwo-full .select2.select2-container.select2-container--default {
-        width: 100% !important;
-        float: left;
-    }
-
-    @@media screen and (max-width:991px) {
-        .rechargefirst {
-            width: 34%;
-            float: left;
-        }
-
-        .col-md-3.rechargesecond {
-            width: 33%;
-            float: left;
-        }
-
-            .col-md-3.rechargesecond .select2, .rechargefirst .select2 {
-                width: 100% !important;
-            }
-
-        .col-md-2.rechargefiveclass {
-            width: 33%;
-            float: left;
-        }
-
-        .col-md-3.rechargethrees {
-            width: 40%;
-            float: left;
-            margin-top: 4px
-        }
-
-        .col-md-2.rechargefive {
-            width: 13%;
-            float: left;
-            margin-top: 4px
-        }
-
-        .rechargepdfexal {
-            width: 41%;
-            margin-top: 4px
-        }
-
-        .ls-closed section.content {
-            margin-left: 0px;
-        }
-
-        .rechargefirst, .col-md-3.rechargesecond {
-            width: 50%;
-        }
-
-        .col-md-2.rechargefiveclass {
-            width: 100%;
-            margin: 4px 0px;
-            float: left;
-        }
-
-        .col-md-3.rechargethrees {
-            width: 100%;
-            margin-top: 0px;
-        }
-
-        .rechargepdfexal {
-            width: 70%;
-        }
-
-        .col-md-2.rechargefive {
-            width: 25%;
-        }
-    }
-</style>
-
-<section class="content">
-    <div class="container-fluid retailer-page fundtranfer rechargefirstclass">
-
-        <!--Four-Design-Admin-page-Header-Section-Start-->
-        <div class="page-title-box-fourde-dealer">
-            <h3>Api Purchase GST</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard","Home")" style="color:var(--fullbodybg-four);">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                <li><a href="javascript:void(0);">Api Purchase GST</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Admin-page-Header-Section-End-->
-
-        <div class="row clearfix">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 selecttwo-full">
-                <div class="card" style="margin-top:2px;float: left;width: 100%;">
-                    @using (Html.BeginForm("ApiPurchasegst", "Home", FormMethod.Post))
-                    {
-                        <div class="">
-                            <div class="col-md-2 rechargefirst">
-                                <div class="form-group">
-                                    <div class="" style="">
-                                        @Html.DropDownList("Month", ViewBag.month as SelectList, new { @class = " form-control", @style = "border:1px solid #8e7f7f4d;" })
-
-                                    </div>
-                                </div>
-
+        @using (Html.BeginForm("ApiPurchasegst", "Home", FormMethod.Post, purchaseGstFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-pan-toolbar-unified saas-acc-toolbar--stacked vm-opr-toolbar-unified">
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head">
+                    <ol class="saas-acc-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>GST Invoice</li>
+                        <li>Purchase GST</li>
+                    </ol>
+                    <div class="vm-opr-page-nav">
+                        <nav class="vm-opr-nav--page" aria-label="GST invoice reports">
+                            <a class="vm-opr-nav__link" href="@Url.Action("ApiSellgst", "Home")">Sell Gst</a>
+                            <a class="vm-opr-nav__link is-active" href="@Url.Action("ApiPurchasegst", "Home")">Purchase Gst</a>
+                            <a class="vm-opr-nav__link" href="@Url.Action("uploadgst", "Home")">Upload Gst</a>
+                            <a class="vm-opr-nav__link" href="@Url.Action("ApiRechargeSellgst", "Home")">Sell Recharge Gst</a>
+                            <a class="vm-opr-nav__link" href="@Url.Action("uploadgstRecharge", "Home")">Upload Recharge Gst</a>
+                        </nav>
+                    </div>
+                </div>
+                <div class="vm-rpt-filters-panel">
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-inc-filter-row vm-rpt-filters-panel__bar">
+                        <div class="vm-inc-filter-left vm-api-sell-gst-filters">
+                            <div class="vm-opr-field vm-opr-field--port">
+                                @Html.DropDownList("Month", ViewBag.month as SelectList, new { id = "Month", @class = "vm-opr-select form-control for-select2", @title = "Month" })
                             </div>
-
-                            <div class="col-md-3 rechargesecond">
-                                <div class="form-group">
-                                    <div class="" style="">
-                                        @Html.DropDownList("Year", ViewBag.year as SelectList, new { @class = " form-control", @style = "border:1px solid #8e7f7f4d;" })
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-2 rechargefive">
-                                <div class="form-group">
-                                    <div class="form-line" style="border-bottom:none;margin-top:0px;">
-                                        <center>
-                                            <button type="submit" class="btn" id="btntype" name="btntype" style="margin-top:1px; margin-left:2px; height:32px;border:1px solid #c7c2c2;background:#dedddd;">
-                                                <i class="fa fa-search" style="top:-1px;font-size:13px;color:black;"></i>
-                                                <span style="top:-1px;color:black;">Search</span>
-                                            </button>
-
-                                        </center>
-                                    </div>
-                                </div>
+                            <div class="vm-opr-field vm-opr-field--port">
+                                @Html.DropDownList("Year", ViewBag.year as SelectList, new { id = "Year", @class = "vm-opr-select form-control for-select2", @title = "Year" })
                             </div>
                         </div>
-                    }
+                        <div class="vm-inc-filter-right">
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        @Html.Partial("_menu_invoice")
-        <div class="row clearfix">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="body change-iconrech-report" style="padding:12px;padding-left: 0;padding-right: 0;padding-top: 15px;">
-                        <div class="table-responsive recharge-responsive tableseconddes-master" style="position:inherit;margin-top:-10px;">
-                            <table id="tbldata" class="table table-bordered table-striped table-hover" cellspacing="0" style="width:100%;">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>Invoice Number</th>
-                                        <th>Firm Name</th>
-                                        <th>Email</th>
-                                        <th>#</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in Model)
-                                    {
+        }
 
-                                        <tr>
-                                            <td>@item.invoiceno</td>
-                                            <td>@item.farmname</td>
-                                            <td>@item.emailid</td>
-                                            <td>
-                                                <button onclick="Download('@item.apiid')" type="button" target="_blank" class="btn btn-sm btn-success" style="border-color:transparent !important;background-color:transparent !important;">
-                                                    <i class="fa fa-file-pdf-o fa-2x" style="color:red;"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel" id="showreport">
+                <div class="vm-opr-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-file-invoice" aria-hidden="true"></i>
+                        <span>Purchase GST invoice list</span>
+                    </div>
+                    <div class="vm-opr-table-panel__right vm-flight-table-head-right">
+                        <span class="vm-radiant-record-badge" title="Total records">
+                            Records: <strong>@recordCount</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search invoice, firm or email..." autocomplete="off" />
                         </div>
-
+                    </div>
+                </div>
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiPurchaseGstTable" class="table table-bordered table-striped table-hover vm-opr-data-table vm-api-sell-gst-data-table vm-api-purchase-gst-data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Invoice no.</th>
+                                    <th scope="col">Firm name</th>
+                                    <th scope="col">Email</th>
+                                    <th scope="col" class="vm-api-sell-gst-col-action">Invoice</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiPurchaseGstRows">
+                                @Html.Partial("_ApiPurchaseGstRows", rows)
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </section>
 
+@section PostVmScripts {
+    <script>
+        window.apiPurchaseGstPdfUrl = '@Url.Action("Print_Purchase_Gst_Api", "Home")';
+        window.apiSellGstSelect2Url = '@Url.Content("~/MainFrontDesign/select2/dist/js/select2.full.min.js")';
 
-<!-- Jquery Core Js -->
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-colorpicker/js/bootstrap-colorpicker.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/jquery.dataTables.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/skin/bootstrap/js/dataTables.bootstrap.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/dataTables.buttons.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.flash.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/jszip.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/pdfmake.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/vfs_fonts.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.html5.min.js"></script>
-<script src="~/AdminDesign/plugins/jquery-datatable/extensions/export/buttons.print.min.js"></script>
-<script src="~/AdminDesign/js/pages/tables/jquery-datatable.js"></script>
-
-<script src="~/Swalalert/sweetalert-dev.js"></script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
-<script src="~/MainFrontDesign/select2/dist/js/select2.full.min.js"></script>
-
-<script>
-    function confirm(e) {
-        $('#disp-'+e).hide();
-        $('#confirm-'+e).show();
-        $('#close-'+e).show();
-    }
-    function cancel(e) {
-          $('#disp-'+e).show();
-        $('#confirm-'+e).hide();
-        $('#close-'+e).hide();
-    }
-    function disputedata(e) {
-         var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-        var txtmob = $('#txtmob').val();
-
-             $.post("@Url.Action("dispute","Home")",
-             {"id": e, "txtregion": ""},
-                 function (data) {
-                     $.post("@Url.Action("InfiniteScroll","Home")",
-             { "pageindex": pageindex, "txt_frm_date": txt_frm_date, "txt_to_date": txt_to_date,"ddl_status":ddl_status,"Operator":Operator,"txtmob":txtmob },
-                    function (data) {
-                        $("#trow").html(data.HTMLString);
-                    });
-           });
-
-    }
-</script>
-
-<script>
-    var txt_frm_date = $('#txt_frm_date').val();
-    var txt_to_date = $('#txt_to_date').val();
-    var ddl_status = $('#ddl_status').val();
-    var Operator = $('#Operator').val();
-    var txtmob = $('#txtmob').val();
-        var pageindex = 2;
-        var NoMoredata = false;
-        var inProgress = false;
-    $(window).scroll(function () {
-            if ($(window).scrollTop() > Number($("#tbldata").height()) / 4 && !NoMoredata && !inProgress) {
-                inProgress = true;
-                $("#loadingdiv").show();
-                $.post("@Url.Action("InfiniteScroll","Home")",
-             { "pageindex": pageindex, "txt_frm_date": txt_frm_date, "txt_to_date": txt_to_date,"ddl_status":ddl_status,"Operator":Operator,"txtmob":txtmob },
-                    function (data) {
-                        pageindex = pageindex + 1;
-                        NoMoredata = data.NoMoredata;
-                        $("#trow").append(data.HTMLString);
-                        $("#loadingdiv").hide();
-                        inProgress = false;
-                    });
-            }
-        });
-</script>
-<script type="text/javascript">
-    function GotoPDFRecharge(e) {
-                       // alert(e)
-                       var idno = e.toString();
-                       var url = '@Url.Action("RechargePDF", "Home")?Idno=' + idno + '';
-                       //window.location.href = url,;
-                       window.open(url, '_blank');
-                   }
-</script>
-
-<script>
-    function isNumber(evt) {
-        var iKeyCode = (evt.which) ? evt.which : evt.keyCode
-        if (iKeyCode != 45 && iKeyCode > 31 && (iKeyCode < 48 || iKeyCode > 57))
-            return false;
-        return true;
-    }
-</script>
-<script type="text/javascript">
-    $(document).ready(function () {
-
-        $('.input-daterange').datepicker({
-            format: "yyyy-mm-dd",
-            todayHighlight: true,
-            autoclose: true,
-            orientation: "bottom auto",
-
-        });
-        var val = '@ViewBag.chk';
-        if (val != "post") {
-            $("#txt_frm_date").datepicker("setDate", new Date());
-            $("#txt_to_date").datepicker("setDate", new Date());
+        function apiPurchaseGstDownload(apiid) {
+            var month = $('#Month').val() || '';
+            var year = $('#Year').val() || '';
+            var url = window.apiPurchaseGstPdfUrl
+                + '?Month=' + encodeURIComponent(month)
+                + '&Year=' + encodeURIComponent(year);
+            window.open(url, '_blank');
         }
 
-   });
+        function apiPurchaseGstSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiPurchaseGstTable tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
+        }
 
-</script>
+        function apiPurchaseGstLoadScript(src, done) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = done;
+            s.onerror = done;
+            document.body.appendChild(s);
+        }
 
-<!--Dispute Id-->
-<script>
-    function findtotal() {
-
-         var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-         var txtmob = $('#txtmob').val();
-             $.post("@Url.Action("FindTotal", "Home")",
-             {"txt_frm_date": txt_frm_date, "txt_to_date": txt_to_date,"ddl_status":ddl_status,"Operator":Operator,"txtmob":txtmob},
-                 function (data) {
-                     $('#successtotal').text(data.success);
-                     $('#Failedtotal').text(data.failed);
-                       $('#Pendingtotal').text(data.pending);
-                    });
-    }
-</script>
-
-<!--Genertae Invoice-->
-<script type="text/javascript">
-    function GenrateInvoice(ultra_request_id, RechargeTo, OptName, amt, OptID, Date) {
-       var url = '@Url.Action("GotoInvoicePDF1", "Home")?Id=' + ultra_request_id + '&RechargeTo=' + RechargeTo + '&OptName=' + OptName + '&amt=' + amt + '&OptID=' + OptID + '&Date=' + Date + '';
-            window.open(url, '_blank');
-     }
-</script>
-<script>
-    $("#btnExport").click(function(){
-   var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-        var txtmob = $('#txtmob').val();
-        var url = '@Url.Action("ExcelRechargereport","Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddl_status=' + ddl_status + '&Operator=' + Operator + '&txtmob=' + txtmob;
-        location.href = url;
-});
-</script>
-<script>
-    $("#btnPDF").click(function () {
-     var txt_frm_date = $('#txt_frm_date').val();
-         var txt_to_date = $('#txt_to_date').val();
-         var ddl_status = $('#ddl_status').val();
-         var Operator = $('#Operator').val();
-        var txtmob = $('#txtmob').val();
-        var url = '@Url.Action("PDFRechargereport","Home")?txt_frm_date=' + txt_frm_date + '&txt_to_date=' + txt_to_date + '&ddl_status=' + ddl_status + '&Operator=' + Operator + '&txtmob=' + txtmob;
-        window.open(
-url,
-  '_blank' // <- This is what makes it open in a new window.
-);
-    });
-</script>
-<script>
-    $(document).ready(function () {
-        var current = location.pathname;
-        $('.report-list-change li a').each(function () {
-            var $this = $(this);
-            if ($this.attr('href').indexOf(current) !== -1) {
-                $this.addClass('active');
-
-
+        function bootApiPurchaseGst() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiPurchaseGst, 50);
+                return;
             }
-        })
-    });
-</script>
-<script>
-    $(document).ready(function () {
-        $("#pdfblock").click(function () {
-            $(".pdfblocks").css("display", "block");
 
-        });
-    });
-</script>
-<script>
-    $(document).ready(function () {
-        $(".rechargefirst span.select2-selection").click(function () {
-            $(".select2-dropdown").addClass('selectcutomere');
-        });
-    });
-</script>
+            function afterPlugins() {
+                $('#Month').val(@Html.Raw(Json.Encode(selectedMonth)));
+                $('#Year').val(@Html.Raw(Json.Encode(selectedYear)));
 
-<script>
-    $(document).ready(function () {
-        $(".rechargesecond span.select2-selection").click(function () {
-            $(".select2-dropdown").addClass('selectcutomeress');
-        });
-    });
-</script>
+                $('.saas-api-purchase-gst-page .for-select2').each(function () {
+                    var $el = $(this);
+                    if ($.fn.select2 && !$el.hasClass('select2-hidden-accessible')) {
+                        $el.select2({
+                            width: '100%',
+                            dropdownParent: $('body'),
+                            containerCssClass: 'vm-flight-select2',
+                            dropdownCssClass: 'vm-flight-select2-drop',
+                            minimumResultsForSearch: 8
+                        });
+                    }
+                });
 
+                $('#myInput').on('keyup', apiPurchaseGstSearch);
+            }
 
-<script>
-    $(document).ready(function () {
-        $(".rechargethrees input").click(function () {
-            $(".datepicker").addClass('datepickerrecharge');
-        });
-    });
-</script>
+            if ($.fn.select2) {
+                afterPlugins();
+                return;
+            }
+            apiPurchaseGstLoadScript(window.apiSellGstSelect2Url, afterPlugins);
+        }
 
+        if (document.readyState === 'complete') {
+            bootApiPurchaseGst();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiPurchaseGst);
+        } else {
+            window.setTimeout(bootApiPurchaseGst, 200);
+        }
+    </script>
+}
 
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .page-title-box-fourde-dealer {
+            display: none !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-api-sell-gst-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
 
-@*<script>
-        $('select').select2();
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-api-sell-gst-filters .vm-opr-field--port {
+            min-width: 140px;
+            max-width: 200px;
+        }
 
-    </script>*@
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>
-<script>
-    $(document).ready(function () {
-        var month = '@ViewBag.chkmonth';
-        $('#Month').val(month);
-        $('#Month').select2().trigger('change');
-        $('#apiid').select2();
-        $('#Year').select2();
-    });
-</script>
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-opr-table-panel__right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: flex-end;
+        }
 
-<!--<!--=======    Modal For Bank Details   ========-->
-<!--<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />-->
-<!-- Jquery Core Js -->
-<!--<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-ft-search-wrap {
+            min-width: 200px;
+            flex: 1 1 200px;
+            max-width: 320px;
+        }
 
-<script src="~/Swalalert/sweetalert-dev.js"></script>-->
-<!-- Custom Js -->
-<!--<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-api-sell-gst-pdf-btn {
+            min-height: 32px;
+            padding: 0 12px;
+        }
 
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>-->
-@*<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-inc-filter-row {
+                flex-direction: column;
+                align-items: stretch !important;
+            }
 
-@*<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>*@-->
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-api-sell-gst-filters,
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-inc-filter-right {
+                width: 100%;
+            }
 
-<!------------------------------------------partialpage-->
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-api-sell-gst-filters .vm-opr-field--port {
+                flex: 1 1 calc(50% - 4px) !important;
+                max-width: none;
+                min-width: 0 !important;
+            }
 
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-opr-nav--page {
+                flex-wrap: wrap;
+            }
 
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-flight-table-head-right {
+                width: 100% !important;
+                justify-content: space-between !important;
+            }
 
-<script>
-    function Download(apiid) {
-        var Month = $('#Month').val();
-        var Year = $('#Year').val();
-            var url = '@Url.Action("Print_Purchase_Gst_Api", "Home")?Month=' + Month + '&Year=' + Year + '';
-            window.open(url, '_blank');
-    }
-</script>
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
 
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-api-sell-gst-pdf-btn {
+                padding: 0 8px !important;
+                font-size: 12px !important;
+            }
+        }
 
+        /* 4-column purchase GST table — operator-report column squeeze reset */
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 13px !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead {
+            display: table-header-group !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody {
+            display: table-row-group !important;
+        }
 
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead tr,
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody tr {
+            display: table-row !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td {
+            display: table-cell !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            word-break: normal !important;
+            overflow-wrap: anywhere !important;
+            vertical-align: middle !important;
+            padding: 10px 6px !important;
+            box-sizing: border-box !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            line-height: 1.25 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td {
+            font-size: 13px !important;
+            font-weight: 500 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(1) {
+            width: 22% !important;
+            min-width: 88px !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(2) {
+            width: 28% !important;
+            min-width: 88px !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(3) {
+            width: 32% !important;
+            min-width: 96px !important;
+            text-align: left !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(4) {
+            width: 18% !important;
+            min-width: 72px !important;
+            max-width: none !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable tbody td.vm-dmt-text-cell {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            text-align: center !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            line-height: 1.45 !important;
+            padding: 18px 12px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable tbody tr.vm-opr-table-empty-row td {
+            width: 100% !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-purchase-gst-page .table-responsive.vm-opr-table-scroll {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @@media (min-width: 992px) {
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table {
+                table-layout: auto !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable tbody td.vm-dmt-text-cell {
+                max-width: 260px;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page {
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: fixed !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable tbody td.vm-dmt-text-cell {
+                white-space: normal !important;
+                word-break: break-word !important;
+                overflow-wrap: break-word !important;
+                text-overflow: unset !important;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(1),
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(1) {
+                width: 24% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(2),
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(2) {
+                width: 26% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(3),
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(3) {
+                width: 28% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table thead th:nth-child(4),
+            body.saas-admin-ui section.content.saas-api-purchase-gst-page #apiPurchaseGstTable.vm-opr-data-table tbody td:nth-child(4) {
+                width: 22% !important;
+                min-width: 68px !important;
+            }
+        }
+    </style>
+}

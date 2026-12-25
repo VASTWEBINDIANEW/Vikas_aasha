@@ -18,7 +18,7 @@
 <link href="~/MainFrontDesign/css/admin-fund-transfer-modern.css?v=27" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-fund-transfer-mobile.css?v=24" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-master-list-modern.css?v=25" rel="stylesheet" />
-<link href="~/MainFrontDesign/css/admin-retailer-list-modern.css?v=103" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-retailer-list-modern.css?v=104" rel="stylesheet" />
 
 <style>
     body.stop-scrolling { overflow: inherit; overflow-x: hidden; }
@@ -720,7 +720,7 @@
     }
 
     function vmRlMoveModalsToBody() {
-        $('#defaultModal222,#panviewdoc,#aadharviewdoc,#ShopwithSalfieviewdoc,#VideoKYCdocshowviewdoc,#gstviewdoc,#frmagrviewdoc,#otpmodal,#otpmodaldocument').each(function () {
+        $('#defaultModal222,#panviewdoc,#aadharviewdoc,#ShopwithSalfieviewdoc,#VideoKYCdocshowviewdoc,#gstviewdoc,#frmagrviewdoc,#otpmodal,#otpmodaldocument,#vmRlAdminDocPreviewModal').each(function () {
             var $m = $(this);
             if ($m.length && !$m.parent().is('body')) {
                 $m.appendTo('body');
@@ -728,15 +728,35 @@
         });
     }
 
+    window.vmRlUnlockKycEditFields = function () {
+        var $ = window.vmAdminJq || window.jQuery;
+        if (!$) {
+            return;
+        }
+        var fieldSel = '#NameEdit,#FirmEdit,#AddressEdit,#DOBEdit,#PinEdit,#pancardEdit,#AadhaarEdit,#gstEdit,#CappingEdit,#PosCappingEdit,#offmargineEdit';
+        $(fieldSel).prop('readonly', false).prop('disabled', false).removeAttr('readonly');
+        $('#StateEdit,#DistrictEdit').prop('readonly', false).prop('disabled', false).removeAttr('readonly');
+        $('#StateEdit,#DistrictEdit').each(function () {
+            var $el = $(this);
+            if ($el.data('select2')) {
+                $el.prop('disabled', false);
+            }
+        });
+    };
+
     function vmRlResetDetailModal() {
         var $m = $('#defaultModal222');
         $m.find('.first-form').show();
         $m.find('.second-form').hide();
         $m.find('.modal-footer button.one, .first-form button.one').show();
-        $m.find('.modal-footer button.One2, .second-form button.One2').hide();
+        $m.find('.second-form button.One2, #vmRlKycSaveBtn').hide();
+        $('#vmRlKycSaveBtnView').show();
         $('#error').text('');
         $('#loadredmodel').hide();
         $('#userinfodiv').removeClass('vm-rl-modal-busy').css({ visibility: 'visible', opacity: 1 }).show();
+        if (typeof window.vmRlUnlockKycEditFields === 'function') {
+            window.vmRlUnlockKycEditFields();
+        }
     }
 
     function vmRlEnsureDetailModal() {
@@ -2073,10 +2093,19 @@ window.open(
             return false;
         }
         var $m = $('#defaultModal222');
+        $('#userinfodiv').removeClass('vm-rl-modal-busy');
         $m.find('.first-form').hide();
         $m.find('.second-form').show();
         $m.find('.modal-footer button.one, .first-form button.one').hide();
-        $m.find('.modal-footer button.One2, .second-form button.One2').show();
+        $('#vmRlKycSaveBtnView').hide();
+        $m.find('#vmRlKycSaveBtn, .second-form button.One2').show();
+        if (typeof vmRlRestoreDetailModalPointerEvents === 'function') {
+            vmRlRestoreDetailModalPointerEvents();
+        }
+        $('body').removeClass('vm-rl-otp-stack-open');
+        if (typeof window.vmRlUnlockKycEditFields === 'function') {
+            window.vmRlUnlockKycEditFields();
+        }
         $('#StateEdit, #DistrictEdit').prop('readonly', false).prop('disabled', false).removeAttr('readonly');
         if (typeof window.vmRlHydrateKycEditDropdowns === 'function') {
             window.vmRlHydrateKycEditDropdowns();
@@ -3182,6 +3211,42 @@ function () {
 </script>
 
 @section PostSelect2Scripts {
+<style>
+    #vmUpBox { margin: 12px 0; border: 1px solid #dbeafe; border-radius: 8px; overflow: hidden; }
+    #vmUpBox .vm-up-head { padding: 8px 12px; background: #eff6ff; font-weight: 700; font-size: 13px; color: #0f172a; }
+    #vmUpBox .vm-up-row { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-top: 1px solid #eef2f7; flex-wrap: wrap; }
+    #vmUpBox .vm-up-name { flex: 1 1 140px; font-size: 12px; font-weight: 600; color: #334155; }
+    #vmUpBox .vm-up-btn { margin: 0; padding: 4px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #0f172a; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    #vmUpBox label.vm-up-btn { margin-bottom: 0 !important; }
+    #vmUpBox .vm-up-btn:hover { background: #f8fafc; }
+    #vmRlAdminDocPreviewModal { z-index: 100120 !important; }
+    #vmRlAdminDocPreviewModal .vm-rl-admin-doc-preview-body { padding: 0; background: #0f172a; text-align: center; }
+    #vmRlAdminDocPreviewModal #vmRlAdminDocPreviewImg { max-width: 100%; max-height: 75vh; width: auto; height: auto; display: block; margin: 0 auto; }
+</style>
+<div id="vmUpBox" style="display:none;">
+    @Html.AntiForgeryToken()
+    <div class="vm-up-head"><i class="fas fa-upload" aria-hidden="true"></i> Upload Document</div>
+    <div id="vmUpList"></div>
+</div>
+<div class="modal fade saas-admin-modal vm-rl-admin-doc-preview-modal" id="vmRlAdminDocPreviewModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header saas-admin-modal-header accent-sky">
+                <div class="saas-admin-modal-head-main">
+                    <span class="saas-admin-modal-icon"><i class="fas fa-image" aria-hidden="true"></i></span>
+                    <h4 class="modal-title saas-admin-modal-title" id="vmRlAdminDocPreviewTitle">Document preview</h4>
+                </div>
+                <button type="button" class="saas-admin-modal-close" data-dismiss="modal" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+            </div>
+            <div class="modal-body saas-admin-modal-body vm-rl-admin-doc-preview-body">
+                <img id="vmRlAdminDocPreviewImg" src="" alt="Document preview" />
+            </div>
+            <div class="modal-footer saas-admin-modal-footer">
+                <button type="button" class="saas-admin-modal-btn saas-admin-modal-btn--ghost" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
     (function () {
         'use strict';
@@ -3193,6 +3258,168 @@ function () {
         boot();
         window.setTimeout(boot, 300);
     })();
+</script>
+<script>
+(function () {
+    var box = document.getElementById('vmUpBox');
+    var list = document.getElementById('vmUpList');
+    if (!box || !list) { return; }
+
+    var rid = '';
+    var root = '@Url.Content("~/")';
+    var docs = [
+        ['aadhar', 'Aadhaar Front'],
+        ['aadharback', 'Aadhaar Back'],
+        ['pan', 'PAN Card'],
+        ['selfie', 'Shop with Selfie'],
+        ['gst', 'GST Certificate'],
+        ['agreement', 'Service Agreement'],
+        ['address', 'Address Proof']
+    ];
+
+    function tokenEl() {
+        return box.querySelector('input[name="__RequestVerificationToken"]');
+    }
+
+    function place() {
+        var wrap = document.querySelector('#defaultModal222 .vm-ml-modal-content-wrap');
+        if (!wrap) { return; }
+        var secondForm = wrap.querySelector('.second-form');
+        if (secondForm && box.nextElementSibling !== secondForm) {
+            wrap.insertBefore(box, secondForm);
+        } else if (!secondForm && box.parentNode !== wrap) {
+            wrap.appendChild(box);
+        }
+        box.style.display = 'block';
+    }
+
+    function showDocPreview(url, title) {
+        if (!url) { return; }
+        var $ = window.jQuery;
+        if (!$ || !$.fn.modal) {
+            window.open(url, '_blank');
+            return;
+        }
+        if (typeof window.vmRlMoveModalsToBody === 'function') {
+            window.vmRlMoveModalsToBody();
+        }
+        $('#vmRlAdminDocPreviewTitle').text(title || 'Document preview');
+        $('#vmRlAdminDocPreviewImg').attr('src', url);
+        $('#vmRlAdminDocPreviewModal').modal('show');
+    }
+
+    function docUrl(path) {
+        if (!path) { return ''; }
+        var p = String(path).replace(/\\/g, '/').replace(/^\//, '');
+        return encodeURI(root + p);
+    }
+
+    function load() {
+        var id = rid;
+        if (!id) {
+            list.innerHTML = '<div class="vm-up-row">Retailer select karein.</div>';
+            return;
+        }
+        list.innerHTML = '<div class="vm-up-row">Loading...</div>';
+        fetch('@Url.Action("GetRetailerDocs", "Home")?retailerId=' + encodeURIComponent(id), { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (id !== rid) { return; }
+                list.innerHTML = docs.map(function (x) {
+                    var path = d[x[0]];
+                    var view = path ? '<button type="button" class="vm-up-btn vm-up-view" data-title="' + x[1].replace(/"/g, '&quot;') + '" data-url="' + docUrl(path) + '">View</button>' : '';
+                    return '<div class="vm-up-row"><span class="vm-up-name">' + x[1] + '</span>' +
+                        '<label class="vm-up-btn">' + (path ? 'Change' : 'Upload') +
+                        '<input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-type="' + x[0] + '" hidden></label>' + view + '</div>';
+                }).join('');
+            })
+            .catch(function () {
+                list.innerHTML = '<div class="vm-up-row">Documents load nahi hue.</div>';
+            });
+    }
+
+    list.addEventListener('click', function (e) {
+        var btn = e.target.closest('.vm-up-view');
+        if (!btn) { return; }
+        e.preventDefault();
+        showDocPreview(btn.getAttribute('data-url'), btn.getAttribute('data-title'));
+    });
+
+    box.addEventListener('change', function (e) {
+        var input = e.target;
+        if (!input || !input.files || !input.files[0] || !rid) { return; }
+        if (input.files[0].size > 4 * 1024 * 1024) {
+            window.alert('File 4 MB se badi hai.');
+            input.value = '';
+            return;
+        }
+        var tok = tokenEl();
+        if (!tok) {
+            window.alert('Security token missing. Page refresh karein.');
+            return;
+        }
+        var fd = new FormData();
+        fd.append('__RequestVerificationToken', tok.value);
+        fd.append('retailerId', rid);
+        fd.append('docType', input.getAttribute('data-type'));
+        fd.append('file', input.files[0]);
+        list.innerHTML = '<div class="vm-up-row"><i class="fa fa-spinner fa-spin"></i> Uploading...</div>';
+        fetch('@Url.Action("AdminUploadRetailerDoc", "Home")', { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (!res || !res.success) {
+                    if (typeof swal === 'function') {
+                        swal('Upload failed', (res && res.message) ? res.message : 'Please try again.', 'error');
+                    } else {
+                        window.alert((res && res.message) ? res.message : 'Upload failed.');
+                    }
+                } else if (typeof swal === 'function') {
+                    swal('Uploaded!', 'Document save ho gaya.', 'success');
+                }
+                input.value = '';
+                load();
+                if (res && res.success && window.vmRlRetailerDetailCache && window.vmRlRetailerDetailCache[rid]) {
+                    delete window.vmRlRetailerDetailCache[rid];
+                }
+            })
+            .catch(function () {
+                window.alert('Upload failed.');
+                load();
+            });
+    });
+
+    document.addEventListener('click', function (e) {
+        var cell = e.target.closest('#mdList td.vm-rl-kyc-cell');
+        if (!cell) { return; }
+        rid = cell.getAttribute('data-retailer-id') || '';
+        load();
+        window.setTimeout(place, 300);
+    }, true);
+
+    var $ = window.jQuery;
+    if ($) {
+        $(document).on('shown.bs.modal', '#defaultModal222', function () {
+            var nextRid = $('#RetailerId').val() || $('#RetailerIdshow').val() || rid;
+            if (nextRid) {
+                rid = nextRid;
+                load();
+            }
+            place();
+        });
+
+        $(document).on('hidden.bs.modal', '#vmRlAdminDocPreviewModal', function () {
+            $('#vmRlAdminDocPreviewImg').attr('src', '');
+        });
+    }
+
+    window.vmRlOpenKycEditForm = (function (orig) {
+        return function (evt) {
+            var ret = orig ? orig(evt) : false;
+            window.setTimeout(place, 80);
+            return ret;
+        };
+    })(window.vmRlOpenKycEditForm);
+})();
 </script>
 }
 

@@ -1,0 +1,45 @@
+@model List<Vastwebmulti.Models.Login_info>
+@using System.Linq
+@using System.Web
+@{
+    Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.Login_info>();
+    Func<string, IHtmlString> cell = value =>
+        string.IsNullOrWhiteSpace(value)
+            ? new HtmlString("&mdash;")
+            : new HtmlString(HttpUtility.HtmlEncode(value));
+}
+
+@if (items.Any())
+{
+    var i = 1;
+    foreach (var item in items)
+    {
+        var loginAt = item.CurrentLoginTime.HasValue
+            ? item.CurrentLoginTime.Value.ToString("dd-MMM-yyyy HH:mm:ss")
+            : null;
+
+        <tr class="vm-dmt-row">
+            <td class="vm-dmt-sr-cell">@i</td>
+            <td title="@item.UserId">@cell(item.UserId)</td>
+            <td>@cell(item.IP_Address)</td>
+            <td class="vm-dmt-text-cell" title="@item.browser">@cell(item.browser)</td>
+            <td>@cell(item.Latitude)</td>
+            <td>@cell(item.Logitude)</td>
+            <td class="vm-dmt-text-cell" title="@item.Location">@cell(item.Location)</td>
+            <td class="vm-dmt-text-cell" title="@item.City">@cell(item.City)</td>
+            <td class="vm-dmt-text-cell" title="@item.Internettype">@cell(item.Internettype)</td>
+            <td><span class="vm-dmt-time-chip">@cell(loginAt)</span></td>
+        </tr>
+        i++;
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="10" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fas fa-sign-in-alt" aria-hidden="true"></i>
+            <span>No web login records found for selected dates.</span>
+        </td>
+    </tr>
+}

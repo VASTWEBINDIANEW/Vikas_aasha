@@ -1,0 +1,42 @@
+@model List<Vastwebmulti.Models.Retailer_Cr_Dr_Report_Result>
+@using System.Linq
+@{
+    Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.Retailer_Cr_Dr_Report_Result>();
+}
+
+@if (items.Any())
+{
+    var i = 1;
+    foreach (var item in items)
+    {
+        var reqId = item.RequestId > 0 ? item.RequestId.ToString() : "—";
+        var particular = string.IsNullOrWhiteSpace(item.Particulars) ? "—" : item.Particulars;
+        var amount = item.Amount.HasValue ? item.Amount.Value.ToString("0.##") : "—";
+        var credit = item.credit.HasValue ? item.credit.Value.ToString("0.##") : "—";
+        var debit = item.debit.HasValue ? item.debit.Value.ToString("0.##") : "—";
+        var balance = item.Balance.HasValue ? item.Balance.Value.ToString("0.##") : "—";
+        var dateVal = item.Date.HasValue ? item.Date.Value.ToString("dd-MMM-yyyy HH:mm:ss") : "—";
+
+        <tr class="vm-dmt-row">
+            <td class="vm-dmt-sr-cell">@i</td>
+            <td title="@reqId">@reqId</td>
+            <td class="vm-dmt-text-cell" title="@particular">@particular</td>
+            <td class="vm-dmt-amt-cell">@amount</td>
+            <td class="vm-dmt-amt-cell vm-dmt-amt-cell--credit">@credit</td>
+            <td class="vm-dmt-amt-cell vm-dmt-amt-cell--debit">@debit</td>
+            <td class="vm-dmt-amt-cell vm-dmt-amt-cell--balance">@balance</td>
+            <td><span class="vm-dmt-time-chip">@dateVal</span></td>
+        </tr>
+        i++;
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="8" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fas fa-book" aria-hidden="true"></i>
+            <span>No ledger records found for selected dates.</span>
+        </td>
+    </tr>
+}

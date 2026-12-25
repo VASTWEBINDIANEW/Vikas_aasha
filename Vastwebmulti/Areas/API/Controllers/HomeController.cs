@@ -2627,14 +2627,15 @@ namespace Vastwebmulti.Areas.API.Controllers
             var ledger = db.Retailer_Cr_Dr_Report("API", userid, txt_frm_date, txt_to_date).ToList();
             return View(ledger);
         }
-        public ActionResult ExcelLedger_Report(string txt_frm_date)
+        public ActionResult ExcelLedger_Report(string txt_frm_date, string txt_to_date)
         {
             var userid = User.Identity.GetUserId();
             ViewBag.chk = "post";
-            string txtfrm = DateTime.Now.Date.ToString();
-            string frm_date = Convert.ToDateTime(txt_frm_date).Date.ToString();
-            string to_date = Convert.ToDateTime(txt_frm_date).AddDays(1).ToString();
-            var ledger = db.Retailer_Cr_Dr_Report("API", userid, Convert.ToDateTime(frm_date), Convert.ToDateTime(to_date)).ToList();
+            DateTime frm = Convert.ToDateTime(txt_frm_date).Date;
+            DateTime to = string.IsNullOrWhiteSpace(txt_to_date)
+                ? frm.AddDays(1)
+                : Convert.ToDateTime(txt_to_date).AddDays(1);
+            var ledger = db.Retailer_Cr_Dr_Report("API", userid, frm, to).ToList();
 
 
 
@@ -2677,14 +2678,15 @@ namespace Vastwebmulti.Areas.API.Controllers
 
         }
 
-        public ActionResult PDFLedger_Report(string txt_frm_date)
+        public ActionResult PDFLedger_Report(string txt_frm_date, string txt_to_date)
         {
             var userid = User.Identity.GetUserId();
             ViewBag.chk = "post";
-            string txtfrm = DateTime.Now.Date.ToString();
-            string frm_date = Convert.ToDateTime(txt_frm_date).Date.ToString();
-            string to_date = Convert.ToDateTime(txt_frm_date).AddDays(1).ToString();
-            var ledger = db.Retailer_Cr_Dr_Report("API", userid, Convert.ToDateTime(frm_date), Convert.ToDateTime(to_date)).ToList();
+            DateTime frm = Convert.ToDateTime(txt_frm_date).Date;
+            DateTime to = string.IsNullOrWhiteSpace(txt_to_date)
+                ? frm.AddDays(1)
+                : Convert.ToDateTime(txt_to_date).AddDays(1);
+            var ledger = db.Retailer_Cr_Dr_Report("API", userid, frm, to).ToList();
             return new ViewAsPdf(ledger);
 
         }

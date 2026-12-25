@@ -1,0 +1,36 @@
+@model List<Vastwebmulti.Models.apichk_purchase_info_Result>
+@using System.Linq
+@using System.Web
+@{
+    Layout = null;
+    var items = Model ?? new List<Vastwebmulti.Models.apichk_purchase_info_Result>();
+    Func<string, IHtmlString> cell = value =>
+        string.IsNullOrWhiteSpace(value)
+            ? new HtmlString("&mdash;")
+            : new HtmlString(HttpUtility.HtmlEncode(value));
+}
+
+@if (items.Any())
+{
+    foreach (var item in items)
+    {
+        <tr class="vm-dmt-row" data-api-id="@item.apiid">
+            <td class="vm-dmt-text-cell" title="@item.farmname">@cell(item.farmname)</td>
+            <td class="vm-dmt-text-cell" title="@item.emailid">@cell(item.emailid)</td>
+            <td class="vm-api-sell-gst-pdf-cell">
+                <button type="button" class="saas-acc-btn saas-acc-btn--pdf vm-api-sell-gst-pdf-btn" onclick="apiSellGstDownload('@HttpUtility.JavaScriptStringEncode(item.apiid ?? "")')" title="Download GST PDF">
+                    <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                </button>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="3" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fas fa-file-invoice" aria-hidden="true"></i>
+            <span>No sell GST records found for selected month and year.</span>
+        </td>
+    </tr>
+}

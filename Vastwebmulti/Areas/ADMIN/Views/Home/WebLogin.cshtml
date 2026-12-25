@@ -18,7 +18,7 @@
 <link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=26" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-ticket-report-modern.css?v=44" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-flight-travel-report-mobile.css?v=29" rel="stylesheet" />
-    <link href="~/MainFrontDesign/css/admin-web-login-modern.css?v=37" rel="stylesheet" />
+    <link href="~/MainFrontDesign/css/admin-web-login-modern.css?v=38" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-web-login-mobile.css?v=11" rel="stylesheet" />
 
 <section class="content WebLogin_Page web_login_page New_Employee_Page Masterlist-page saas-admin-account-page saas-admin-report-page saas-fund-transfer-page saas-fund-user-page saas-master-list-page saas-fund-transfer-premium saas-operator-report-page saas-dmt-report-page saas-ticket-report-page saas-prepaid-card-report-page saas-ecommerce-history-page saas-security-report-page saas-giftcard-report-page">
@@ -189,7 +189,7 @@
                                             <label class="wl-ip-label" for="txthighsecuritypwd">High Security Password</label>
                                             <input type="password" autocomplete="new-password" required class="form-control" id="txthighsecuritypwd" name="txthighsecuritypwd" placeholder="Enter High Security Password" />
                                             <div class="wl-ip-actions">
-                                                <button type="submit" id="btnshowinsert" name="btnnamekonsa" class="ne-btn-submit"><i class="fas fa-check"></i> Confirm</button>
+                                                <button type="submit" id="btnshowinsert" name="btnnamekonsa" value="Confirm" class="ne-btn-submit"><i class="fas fa-check"></i> Confirm</button>
                                             </div>
                                         </div>
                                     }
@@ -212,6 +212,26 @@
 
                                 <tbody id="tbllshowipaddlist"></tbody>
                             </table>
+                            </div>
+                            <div id="wlIpDeletePassPanel" class="wl-ip-delete-pass-panel" style="display:none;" aria-hidden="true">
+                                <div class="wl-ip-delete-pass-panel__head"><i class="fas fa-shield-alt"></i> Delete IP address?</div>
+                                <p class="wl-ip-delete-pass-panel__hint">Enter high security password to remove this IP from the admin login whitelist.</p>
+                                <label class="wl-ip-label" for="wlIpDeletePassInput">High security password</label>
+                                <input type="password"
+                                       class="form-control wl-ip-delete-pass-input"
+                                       id="wlIpDeletePassInput"
+                                       name="wl_ip_delete_security_pass"
+                                       autocomplete="new-password"
+                                       autocapitalize="off"
+                                       autocorrect="off"
+                                       spellcheck="false"
+                                       data-lpignore="true"
+                                       data-1p-ignore="true"
+                                       placeholder="Enter high security password" />
+                                <div class="wl-ip-delete-pass-panel__actions">
+                                    <button type="button" class="ne-btn-submit wl-ip-delete-pass-submit" onclick="wlIpDeleteSubmit()"><i class="fas fa-trash-alt"></i> Delete IP</button>
+                                    <button type="button" class="ne-btn-reset" onclick="wlIpDeletePassCancel()"><i class="fas fa-times"></i> Cancel</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1032,6 +1052,71 @@
     }
     .WebLogin_Page .rc-inner-table tbody tr:nth-child(even) td { background: #f8fafc; }
     .WebLogin_Page .rc-inner-table tbody tr:hover td { background: #eff6ff !important; }
+    .WebLogin_Page .wl-ip-table td.wl-ip-col-action { text-align: center; white-space: nowrap; }
+    .WebLogin_Page .wl-ip-row-actions {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    }
+    .WebLogin_Page .wl-ip-del-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; padding: 0; border-radius: 8px;
+        border: 1px solid #fecaca; background: #fef2f2; color: #dc2626;
+        cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .WebLogin_Page .wl-ip-del-btn:hover {
+        background: #fee2e2; border-color: #f87171; color: #b91c1c;
+    }
+    .WebLogin_Page .wl-ip-del-btn i { font-size: 14px; line-height: 1; pointer-events: none; }
+    .WebLogin_Page .wl-ip-del-confirm {
+        display: none; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+    }
+    .WebLogin_Page .wl-ip-del-confirm.is-open { display: inline-flex; }
+    .WebLogin_Page .wl-ip-del-yes,
+    .WebLogin_Page .wl-ip-del-no {
+        display: inline-flex; align-items: center; gap: 4px;
+        height: 30px; padding: 0 10px; border-radius: 8px; font-size: .68rem; font-weight: 600;
+        border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+    }
+    .WebLogin_Page .wl-ip-del-yes {
+        background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff;
+        border-color: #dc2626; box-shadow: 0 2px 6px rgba(220, 38, 38, .2);
+    }
+    .WebLogin_Page .wl-ip-del-yes:hover { opacity: .92; }
+    .WebLogin_Page .wl-ip-del-no {
+        background: #fff; color: #64748b; border-color: #cbd5e1;
+    }
+    .WebLogin_Page .wl-ip-del-no:hover { background: #f8fafc; }
+    .WebLogin_Page .wl-ip-status-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 28px; height: 22px; padding: 0 8px; border-radius: 999px;
+        font-size: .65rem; font-weight: 700; letter-spacing: .03em;
+        background: #dcfce7; color: #15803d; border: 1px solid #86efac;
+    }
+    .WebLogin_Page .wl-ip-delete-pass-panel {
+        margin-top: 12px; padding: 14px; border-radius: 12px;
+        background: #fff; border: 1.5px solid #fecaca;
+        box-shadow: 0 8px 24px rgba(220, 38, 38, .08);
+    }
+    .WebLogin_Page .wl-ip-delete-pass-panel__head {
+        font-size: .82rem; font-weight: 700; color: #b91c1c; margin-bottom: 4px;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .WebLogin_Page .wl-ip-delete-pass-panel__hint {
+        margin: 0 0 10px; font-size: .72rem; color: #64748b; line-height: 1.45;
+    }
+    .WebLogin_Page .wl-ip-delete-pass-input {
+        height: 38px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+        background: #fff !important;
+        pointer-events: auto !important;
+        -webkit-user-select: text !important;
+        user-select: text !important;
+    }
+    .WebLogin_Page .wl-ip-delete-pass-panel__actions {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    }
+    .WebLogin_Page .wl-ip-delete-pass-submit {
+        background: linear-gradient(135deg, #b91c1c, #ef4444) !important;
+        border-color: #dc2626 !important;
+    }
 
     /* -- RC parity: left panel tabs � single line -- */
     .WebLogin_Page .rc-left-tabs {
@@ -2705,6 +2790,13 @@
 
 </script>
 <script>
+    $(document).on('keydown', '#wlIpDeletePassInput', function (e) {
+        if (e.which === 13) {
+            e.preventDefault();
+            wlIpDeleteSubmit();
+        }
+    });
+
     $('#btnsshownext').click(function () {
 
 
@@ -2750,30 +2842,26 @@
     }
     
     function IPINSERTONSUCCESSGETDATA(data) {
-
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (e) { data = {}; }
+        }
+        if (data && data.status === "Suceess") {
+            window.location.reload();
+            return;
+        }
         $('.ipmsgsuccess').html('');
-        //$('.ipmsgsuccess').html(data.msg)
-
-        setTimeout(() => ($('.ipmsgsuccess').html('')), 5000)
-
-        if (data.status == "Suceess") {
-            $('.ipmsgsuccess').removeClass('ip-sucess-color')
-            $('.ipmsgsuccess').html(data.msg)
-        }
-        else {
-            $('.ipmsgsuccess').html(data.msg);
-            $('.ipmsgsuccess').addClass('ip-sucess-color')
-        }
-
-        GetallinsertedIPaddress();
+        setTimeout(function () { $('.ipmsgsuccess').html(''); }, 5000);
+        $('.ipmsgsuccess').html(data.msg || 'Could not save IP.');
+        $('.ipmsgsuccess').addClass('ip-sucess-color');
         $('.showdataforms').show();
         $('.notshowformsdata').hide();
         $('#btnfetchsdfsdIP').show();
-        $('#txtIPADDRESS').val('')
-        $('#txthighsecuritypwd').val('')
+        $('#txtIPADDRESS').val('');
+        $('#txthighsecuritypwd').val('');
     }
     function listshowallipaddress() {
         GetallinsertedIPaddress();
+        wlIpDeletePassPanelHide();
         $('.showdataforms').show();
         $('.notshowformsdata').hide();
         $('#txtIPADDRESS').val('')
@@ -2783,8 +2871,8 @@
 
     function GetallinsertedIPaddress() {
           $.ajax({
-            url:'@Url.Action("GetallIPaddresslist", "Home")',
-            typr: "GET",
+            url: '@Url.Action("GetallIPaddresslist", "Home")',
+            type: 'GET',
             contentType: "application/json;charset=UTF-8",
             dataType: "json",
             success: function (result) {
@@ -2792,15 +2880,20 @@
                 var html = '';
                 var i = 1;
                 $.each(result, function (key, item) {
+                    var st = (item.ipstatus || '').toString().trim().toUpperCase();
+                    var statusHtml = st === 'Y'
+                        ? '<span class="wl-ip-status-pill">Active</span>'
+                        : '<span class="wl-ip-status-pill" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;">' + (item.ipstatus || '—') + '</span>';
                     html += '<tr>';
-                    html +=  '<td>' + i + '</td>';
-
-                    html += '<td>' + item.ipaddress + '</td>';
-                    html += '<td>' + item.ipstatus + '</td>';
-
-                    html += '<td> <a id="btnhideforconfirm' + item.id + '" class="defoult" href="#" onclick="Deleleipadd(' + item.id + ')" style="display:none;background-color:red;color: #fff;">Sure</a> <button id="btnshowfordelete' + item.id + '" class="defoult" name="btnshowfordelete' + item.id + '" onclick="Confirmationmessages(' + item.id + ')"> Delete</button>  </td>';
-
-
+                    html += '<td>' + i + '</td>';
+                    html += '<td><code style="font-size:.72rem;color:#0f172a;">' + item.ipaddress + '</code></td>';
+                    html += '<td>' + statusHtml + '</td>';
+                    html += '<td class="wl-ip-col-action"><div class="wl-ip-row-actions" data-ip-id="' + item.id + '">';
+                    html += '<button type="button" class="wl-ip-del-btn" id="wlIpDelBtn' + item.id + '" title="Delete IP" aria-label="Delete IP" onclick="wlIpDeleteAsk(' + item.id + ')"><i class="fas fa-trash-alt"></i></button>';
+                    html += '<div class="wl-ip-del-confirm" id="wlIpDelConfirm' + item.id + '">';
+                    html += '<button type="button" class="wl-ip-del-yes" onclick="Deleleipadd(' + item.id + ')"><i class="fas fa-check"></i> Delete</button>';
+                    html += '<button type="button" class="wl-ip-del-no" onclick="wlIpDeleteCancel(' + item.id + ')"><i class="fas fa-times"></i> Cancel</button>';
+                    html += '</div></div></td>';
                     html += '</tr>';
                     i++;
                 });
@@ -2810,45 +2903,107 @@
 
     }
 
-    function Deleleipadd(ID) {
-        let highsecpass = prompt('Enter High Security Password');
-        if (highsecpass != null) {
-            $.ajax({
-                url: '@Url.Action("IPaddressDelete", "Home")?ID=' + ID + '&highsecpass=' + highsecpass ,
-                type: "POST",
-                contentType: "application/json;charset=UTF-8",
-                dataType: "json",
-                success: function (result) {
-                    $('.showdataforms').show();
-                    $('.notshowformsdata').hide();
-                    $('#btnfetchsdfsdIP').show();
-                    $('#txtIPADDRESS').val('')
-                    $('#txthighsecuritypwd').val('')
-                    GetallinsertedIPaddress();
+    function wlIpDeleteAsk(id) {
+        $('.wl-ip-del-confirm.is-open').removeClass('is-open');
+        $('.wl-ip-del-btn').show();
+        $('#wlIpDelBtn' + id).hide();
+        $('#wlIpDelConfirm' + id).addClass('is-open');
+    }
 
-                        setTimeout(() => ($('.ipmsgsuccess').html('')), 5000)
+    var wlIpPendingDeleteId = null;
 
-                        if (result.status == true) {
-                            $('.ipmsgsuccess').removeClass('ip-sucess-color')
-                            $('.ipmsgsuccess').html(result.msg)
-                        }
-                        else {
-                            $('.ipmsgsuccess').html(result.msg);
-                            $('.ipmsgsuccess').addClass('ip-sucess-color')
-                        }
-                },
-                error: function (errormessage) {
-                    alert(errormessage.responseText);
-                }
-            });
+    function wlIpDeletePassPanelHide() {
+        $('#wlIpDeletePassPanel').hide().attr('aria-hidden', 'true');
+        $('#wlIpDeletePassInput').val('');
+        wlIpPendingDeleteId = null;
+    }
+
+    function wlIpDeletePassCancel() {
+        var id = wlIpPendingDeleteId;
+        wlIpDeletePassPanelHide();
+        if (id != null) {
+            $('#wlIpDelConfirm' + id).removeClass('is-open');
+            $('#wlIpDelBtn' + id).show();
         }
     }
 
-    function Confirmationmessages(id) {
-        var currentids = "#btnshowfordelete" + id;
-        var btnhideforconfirm = "#btnhideforconfirm" + id;
-        $(currentids).hide();
-        $(btnhideforconfirm).show();
+    function wlIpDeleteCancel(id) {
+        $('#wlIpDelConfirm' + id).removeClass('is-open');
+        $('#wlIpDelBtn' + id).show();
+        if (wlIpPendingDeleteId === id) {
+            wlIpDeletePassPanelHide();
+        }
+    }
+
+    function wlIpAfterListChange(msg, isError) {
+        $('.showdataforms').show();
+        $('.notshowformsdata').hide();
+        $('#btnfetchsdfsdIP').show();
+        $('#txtIPADDRESS').val('');
+        $('#txthighsecuritypwd').val('');
+        GetallinsertedIPaddress();
+        $('.ipmsgsuccess').html(msg || '');
+        if (isError) {
+            $('.ipmsgsuccess').addClass('ip-sucess-color');
+        } else {
+            $('.ipmsgsuccess').removeClass('ip-sucess-color');
+        }
+        if (msg) {
+            setTimeout(function () { $('.ipmsgsuccess').html(''); }, 5000);
+        }
+    }
+
+    function Deleleipadd(ID) {
+        wlIpPendingDeleteId = ID;
+        $('#wlIpDelConfirm' + ID).removeClass('is-open');
+        $('#wlIpDeletePassPanel').show().attr('aria-hidden', 'false');
+        var $inp = $('#wlIpDeletePassInput');
+        $inp.val('');
+        setTimeout(function () {
+            $inp.trigger('focus');
+        }, 80);
+        var $body = $('#ALLIPSHOWINGADDD .wl-modal-body');
+        if ($body.length) {
+            $body.animate({ scrollTop: $body[0].scrollHeight }, 220);
+        }
+    }
+
+    function wlIpDeleteSubmit() {
+        var ID = wlIpPendingDeleteId;
+        var pass = $('#wlIpDeletePassInput').val();
+        if (ID == null) {
+            return;
+        }
+        if (!pass || !String(pass).trim()) {
+            $('.ipmsgsuccess').addClass('ip-sucess-color').html('Please enter high security password.');
+            $('#wlIpDeletePassInput').trigger('focus');
+            return;
+        }
+        $.ajax({
+            url: '@Url.Action("IPaddressDelete", "Home")',
+            type: 'POST',
+            data: { ID: ID, highsecpass: String(pass).trim() },
+            dataType: 'json',
+            success: function (result) {
+                if (result && result.status === true) {
+                    window.location.reload();
+                    return;
+                }
+                wlIpDeletePassCancel();
+                wlIpDeleteCancel(ID);
+                swal({
+                    title: 'Could not delete',
+                    text: (result && result.msg) ? result.msg : 'Wrong security password or IP not found.',
+                    type: 'error',
+                    confirmButtonColor: '#2563eb'
+                });
+                wlIpAfterListChange((result && result.msg) ? result.msg : 'Could not delete IP.', true);
+            },
+            error: function () {
+                swal('Request failed', 'Unable to delete IP. Please try again.', 'error');
+                wlIpAfterListChange('Delete request failed. Please try again.', true);
+            }
+        });
     }
 
 

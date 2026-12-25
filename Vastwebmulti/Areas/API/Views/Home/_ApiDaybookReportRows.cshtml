@@ -1,0 +1,72 @@
+@model Vastwebmulti.Areas.API.Models.Daybookapireport
+@using System.Linq
+@using System.Web
+@{
+    Layout = null;
+    var live = Model != null ? Model.DaybookLive : null;
+    var old = Model != null ? Model.Daybook_Old : null;
+    Func<string, IHtmlString> cell = value =>
+        string.IsNullOrWhiteSpace(value)
+            ? new HtmlString("&mdash;")
+            : new HtmlString(HttpUtility.HtmlEncode(value));
+    Func<decimal, IHtmlString> amtDec = value =>
+        new HtmlString(HttpUtility.HtmlEncode(value.ToString("0.##")));
+    Func<decimal?, IHtmlString> amtN = value =>
+        value.HasValue
+            ? new HtmlString(HttpUtility.HtmlEncode(value.Value.ToString("0.##")))
+            : new HtmlString("&mdash;");
+}
+
+@if (live != null && live.Any())
+{
+    foreach (var item in live)
+    {
+        var firm = string.IsNullOrWhiteSpace(item.farmname) ? item.username : item.farmname;
+        <tr class="vm-dmt-row">
+            <td class="vm-dmt-text-cell" title="@firm">@cell(firm)</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.RCH)</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.IMPS)</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.AEPS)</td>
+            <td class="vm-dmt-amt-cell">0.00</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.PAN)</td>
+            <td class="vm-dmt-amt-cell">0.00</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.PURCHASE)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.openbal)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.closebal)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.OLDDAYREFUND)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.OLDDAYFAILED)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.DIFF)</td>
+        </tr>
+    }
+}
+else if (old != null && old.Any())
+{
+    foreach (var item in old)
+    {
+        var firm = string.IsNullOrWhiteSpace(item.farmname) ? item.username : item.farmname;
+        <tr class="vm-dmt-row">
+            <td class="vm-dmt-text-cell" title="@firm">@cell(firm)</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.RCH)</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.IMPS)</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.AEPS)</td>
+            <td class="vm-dmt-amt-cell">0.00</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.PAN)</td>
+            <td class="vm-dmt-amt-cell">0.00</td>
+            <td class="vm-dmt-amt-cell">@amtDec(item.PURCHASE)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.openbal)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.closebal)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.OLDDAYREFUND)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.OLDDAYFAILED)</td>
+            <td class="vm-dmt-amt-cell">@amtN(item.DIFF)</td>
+        </tr>
+    }
+}
+else
+{
+    <tr class="vm-opr-table-empty-row">
+        <td colspan="13" class="vm-opr-table-empty vm-dmt-table-empty">
+            <i class="fas fa-calendar-day" aria-hidden="true"></i>
+            <span>No day book records found for selected date.</span>
+        </td>
+    </tr>
+}

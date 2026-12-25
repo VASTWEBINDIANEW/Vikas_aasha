@@ -1,9 +1,7 @@
 @model IEnumerable<Vastwebmulti.Models.RechargeapiInfo>
-@using System.Linq
 @{
     ViewBag.Title = "RechargeAPIUrl";
     Layout = "~/Areas/ADMIN/Views/Shared/_Layout.cshtml";
-    var rows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.RechargeapiInfo>();
 }
 
 <link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
@@ -13,11 +11,11 @@
 <link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=33" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
 <link href="~/MainFrontDesign/css/admin-money-transfer-report-modern.css?v=28" rel="stylesheet" />
-<link href="~/MainFrontDesign/css/admin-api-operator-modern.css?v=31" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-api-operator-modern.css?v=33" rel="stylesheet" />
 <link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
 <link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
 
-<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-dmt-report-page saas-api-operator-page saas-recharge-api-url-page">
+<section class="content saas-admin-account-page saas-admin-report-page saas-api-operator-page saas-recharge-api-url-page">
     <div class="container-fluid vm-opr-page-shell">
 
         <div class="saas-acc-toolbar saas-acc-toolbar--stacked vm-opr-toolbar-unified">
@@ -41,7 +39,7 @@
                             <a href="@Url.Action("ApiCallBackUrl", "Home")" class="vm-recharge-api-sub-tab" role="tab" aria-selected="false">Recharge API Call Back</a>
                             <a href="@Url.Action("ApiCallBack", "Home")" class="vm-recharge-api-sub-tab" role="tab" aria-selected="false">Call Back Page</a>
                         </div>
-                        <button type="button" class="saas-acc-btn saas-acc-btn--search vm-api-nm-add-btn vm-recharge-api-add-btn" title="Add New Recharge API">
+                        <button type="button" class="saas-acc-btn saas-acc-btn--search vm-api-nm-add-btn vm-recharge-api-add-btn" title="Add New Recharge API" data-toggle="modal" data-target="#rechargeApiAddModal">
                             <i class="fas fa-plus" aria-hidden="true"></i><span>Add New</span>
                         </button>
                     </div>
@@ -88,77 +86,80 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var item in rows)
+                                @if (Model != null)
                                 {
-                                    <tr data-id="@item.id" data-api-name="@(item.apiname ?? "")">
-                                        <td class="vm-recharge-api-td--name">@item.apiname</td>
-                                        <td class="vm-recharge-api-td--url">@item.apiendpoint</td>
-                                        <td class="vm-recharge-api-td--type">@item.apitype</td>
-                                        <td class="vm-recharge-api-td--req">@item.Requesttype</td>
-                                        <td class="vm-recharge-api-td--key">@item.Keyuserid</td>
-                                        <td class="vm-recharge-api-td--val">@item.valuserid</td>
-                                        <td class="vm-recharge-api-td--key">@item.Keypasscode</td>
-                                        <td class="vm-recharge-api-td--val">@item.valpasscode</td>
-                                        <td class="vm-recharge-api-td--key">@item.Keyrechargeno</td>
-                                        <td class="vm-recharge-api-td--key">@item.Keyoptcode</td>
-                                        <td class="vm-recharge-api-td--key">@item.KeyAmount</td>
-                                        <td class="vm-recharge-api-td--key">@item.KeyReqid</td>
-                                        <td class="vm-recharge-api-td--type">@item.isstv</td>
-                                        <td class="vm-recharge-api-td--key">@item.keystatecode</td>
-                                        <td class="vm-recharge-api-td--key">@item.keynoromaing</td>
-                                        <td class="vm-recharge-api-td--toggle">
-                                            @if (item.Sts == true)
-                                            {
-                                                <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--on vm-recharge-api-status-toggle" data-id="@item.id" title="Turn off">
-                                                    <span class="onoffswitch"><span class="costom-on">on</span></span>
-                                                </button>
-                                            }
-                                            else
-                                            {
-                                                <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--off vm-recharge-api-status-toggle" data-id="@item.id" title="Turn on">
-                                                    <span class="onoffswitch"><span class="custom-off">off</span></span>
-                                                </button>
-                                            }
-                                        </td>
-                                        <td class="vm-recharge-api-td--toggle vm-recharge-api-td--s2f">
-                                            @if (item.success_to_failed == true)
-                                            {
-                                                <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--on vm-recharge-api-flag-toggle" data-id="@item.id" data-type="success_to_failed" title="Turn off">
-                                                    <span class="onoffswitch"><span class="costom-on">on</span></span>
-                                                </button>
-                                            }
-                                            else
-                                            {
-                                                <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--off vm-recharge-api-flag-toggle" data-id="@item.id" data-type="success_to_failed" title="Turn on">
-                                                    <span class="onoffswitch"><span class="custom-off">off</span></span>
-                                                </button>
-                                            }
-                                        </td>
-                                        <td class="vm-recharge-api-td--toggle vm-recharge-api-td--f2s">
-                                            @if (item.failed_to_success == true)
-                                            {
-                                                <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--on vm-recharge-api-flag-toggle" data-id="@item.id" data-type="failed_to_success" title="Turn off">
-                                                    <span class="onoffswitch"><span class="costom-on">on</span></span>
-                                                </button>
-                                            }
-                                            else
-                                            {
-                                                <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--off vm-recharge-api-flag-toggle" data-id="@item.id" data-type="failed_to_success" title="Turn on">
-                                                    <span class="onoffswitch"><span class="custom-off">off</span></span>
-                                                </button>
-                                            }
-                                        </td>
-                                        <td class="vm-recharge-api-td--action vm-api-nm-action-cell">
-                                            <div class="vm-api-nm-action-group">
-                                                <button type="button" class="vm-api-operator-edit-btn vm-recharge-api-edit-btn" data-id="@item.id" title="Edit API">
-                                                    <i class="fas fa-edit" aria-hidden="true"></i> Edit
-                                                </button>
-                                                <button type="button" class="vm-api-nm-delete-btn vm-recharge-api-delete-btn" data-id="@item.id" title="Delete API">
-                                                    <i class="fas fa-trash-alt" aria-hidden="true"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
+                                    foreach (var item in Model)
+                                    {
+                                        <tr data-id="@item.id" data-api-name="@(item.apiname ?? "")">
+                                            <td class="vm-recharge-api-td--name">@item.apiname</td>
+                                            <td class="vm-recharge-api-td--url">@item.apiendpoint</td>
+                                            <td class="vm-recharge-api-td--type">@item.apitype</td>
+                                            <td class="vm-recharge-api-td--req">@item.Requesttype</td>
+                                            <td class="vm-recharge-api-td--key">@item.Keyuserid</td>
+                                            <td class="vm-recharge-api-td--val">@item.valuserid</td>
+                                            <td class="vm-recharge-api-td--key">@item.Keypasscode</td>
+                                            <td class="vm-recharge-api-td--val">@item.valpasscode</td>
+                                            <td class="vm-recharge-api-td--key">@item.Keyrechargeno</td>
+                                            <td class="vm-recharge-api-td--key">@item.Keyoptcode</td>
+                                            <td class="vm-recharge-api-td--key">@item.KeyAmount</td>
+                                            <td class="vm-recharge-api-td--key">@item.KeyReqid</td>
+                                            <td class="vm-recharge-api-td--type">@item.isstv</td>
+                                            <td class="vm-recharge-api-td--key">@item.keystatecode</td>
+                                            <td class="vm-recharge-api-td--key">@item.keynoromaing</td>
+                                            <td class="vm-recharge-api-td--toggle">
+                                                @if (item.Sts == true)
+                                                {
+                                                    <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--on vm-recharge-api-status-toggle" data-id="@item.id" title="Turn off">
+                                                        <span class="onoffswitch"><span class="costom-on">on</span></span>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--off vm-recharge-api-status-toggle" data-id="@item.id" title="Turn on">
+                                                        <span class="onoffswitch"><span class="custom-off">off</span></span>
+                                                    </button>
+                                                }
+                                            </td>
+                                            <td class="vm-recharge-api-td--toggle vm-recharge-api-td--s2f">
+                                                @if (item.success_to_failed == true)
+                                                {
+                                                    <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--on vm-recharge-api-flag-toggle" data-id="@item.id" data-type="success_to_failed" title="Turn off">
+                                                        <span class="onoffswitch"><span class="costom-on">on</span></span>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--off vm-recharge-api-flag-toggle" data-id="@item.id" data-type="success_to_failed" title="Turn on">
+                                                        <span class="onoffswitch"><span class="custom-off">off</span></span>
+                                                    </button>
+                                                }
+                                            </td>
+                                            <td class="vm-recharge-api-td--toggle vm-recharge-api-td--f2s">
+                                                @if (item.failed_to_success == true)
+                                                {
+                                                    <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--on vm-recharge-api-flag-toggle" data-id="@item.id" data-type="failed_to_success" title="Turn off">
+                                                        <span class="onoffswitch"><span class="costom-on">on</span></span>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="vm-money-api-stats-toggle vm-money-api-stats-toggle--off vm-recharge-api-flag-toggle" data-id="@item.id" data-type="failed_to_success" title="Turn on">
+                                                        <span class="onoffswitch"><span class="custom-off">off</span></span>
+                                                    </button>
+                                                }
+                                            </td>
+                                            <td class="vm-recharge-api-td--action vm-api-nm-action-cell">
+                                                <div class="vm-api-nm-action-group">
+                                                    <button type="button" class="vm-api-operator-edit-btn vm-recharge-api-edit-btn" data-id="@item.id" title="Edit API">
+                                                        <i class="fas fa-edit" aria-hidden="true"></i> Edit
+                                                    </button>
+                                                    <button type="button" class="vm-api-nm-delete-btn vm-recharge-api-delete-btn" data-id="@item.id" title="Delete API">
+                                                        <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
                                 }
                             </tbody>
                         </table>
@@ -186,26 +187,26 @@
                     </div>
                     <button type="button" class="saas-admin-modal-close" data-dismiss="modal" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
-                <div class="modal-body saas-admin-modal-body saas-admin-modal-scroll vm-sm-modal-body">
-                    <div class="vm-sm-modal-panel vm-api-operator-form-grid">
-                        <div class="vm-sm-modal-field">
-                            <label for="addApinm">API Name</label>
-                            @Html.TextBox("addApinm", "", new { id = "addApinm", @class = "form-control", placeholder = "Enter API Name", required = "required" })
+                <div class="modal-body saas-admin-modal-body saas-admin-modal-scroll vm-sm-modal-body vm-recharge-api-modal-body">
+                    <div class="vm-sm-modal-panel vm-recharge-api-form-stack">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
+                            <label for="addApinm">Enter Api Name</label>
+                            @Html.TextBox("addApinm", "", new { id = "addApinm", @class = "form-control", placeholder = "Enter Api Name", required = "required" })
                         </div>
                         <div class="vm-sm-modal-field vm-sm-modal-field--full">
-                            <label for="addApiUrl">API URL</label>
-                            @Html.TextArea("addApiUrl", "", new { id = "addApiUrl", @class = "form-control", placeholder = "Enter API URL", required = "required", rows = 3 })
+                            <label for="addApiUrl">Api URL</label>
+                            @Html.TextArea("addApiUrl", "", new { id = "addApiUrl", @class = "form-control vm-recharge-api-url-input", placeholder = "Enter Api URL", required = "required", rows = 4 })
                         </div>
-                        <div class="vm-sm-modal-field">
-                            <label for="addapitype">API Type</label>
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
+                            <label for="addapitype">Api Type</label>
                             @Html.DropDownList("addapitype", new List<SelectListItem>
                             {
                                 new SelectListItem { Text = "Get", Value = "Get" },
                                 new SelectListItem { Text = "Post", Value = "Post" }
                             }, new { id = "addapitype", @class = "form-control", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
-                            <label for="addapireqtype">Request Type</label>
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
+                            <label for="addapireqtype">Api Request Type</label>
                             @Html.DropDownList("addapireqtype", new List<SelectListItem>
                             {
                                 new SelectListItem { Text = "Query String", Value = "Query String" },
@@ -213,47 +214,47 @@
                                 new SelectListItem { Text = "JSON", Value = "JSON" }
                             }, new { id = "addapireqtype", @class = "form-control", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addkeyuserid">Key User ID</label>
                             @Html.TextBox("addkeyuserid", "", new { id = "addkeyuserid", @class = "form-control", placeholder = "Enter Key USERID", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addvalueuserid">Value Userid</label>
                             @Html.TextBox("addvalueuserid", "", new { id = "addvalueuserid", @class = "form-control", placeholder = "Enter Userid" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addkeypasscode">Key Passcode</label>
                             @Html.TextBox("addkeypasscode", "", new { id = "addkeypasscode", @class = "form-control", placeholder = "Enter Key Pass code", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addvalpasscode">Value Pass Code</label>
                             @Html.TextBox("addvalpasscode", "", new { id = "addvalpasscode", @class = "form-control", placeholder = "Enter Value Pass Code", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addrchnumber">Key Recharge Number</label>
                             @Html.TextBox("addrchnumber", "", new { id = "addrchnumber", @class = "form-control", placeholder = "Enter Key Recharge Number", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addkeyoptcode">Key Operator Code</label>
                             @Html.TextBox("addkeyoptcode", "", new { id = "addkeyoptcode", @class = "form-control", placeholder = "Enter Operator Code", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addekyamount">Key Amount</label>
                             @Html.TextBox("addekyamount", "", new { id = "addekyamount", @class = "form-control", placeholder = "Enter Key Amount", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addrequestID">Key Request ID</label>
                             @Html.TextBox("addrequestID", "", new { id = "addrequestID", @class = "form-control", placeholder = "Enter Key Request ID", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addisstv">is STV</label>
                             @Html.TextBox("addisstv", "", new { id = "addisstv", @class = "form-control", placeholder = "Enter is STV" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addstatecode">Key State Code</label>
                             @Html.TextBox("addstatecode", "", new { id = "addstatecode", @class = "form-control", placeholder = "Enter State CODE" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="addkeynoromaing">Key No Romaing</label>
                             @Html.TextBox("addkeynoromaing", "", new { id = "addkeynoromaing", @class = "form-control", placeholder = "Enter Key No Romaing" })
                         </div>
@@ -276,7 +277,7 @@
 <div class="modal fade saas-admin-modal vm-sm-modal vm-api-operator-modal vm-api-nm-modal vm-recharge-api-modal" id="rechargeApiEditModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered saas-admin-modal-dialog vm-sm-modal-dialog vm-sm-modal-dialog--editor" role="document">
         <div class="modal-content">
-            @using (Html.BeginForm("EDITAPI", "Home", FormMethod.Post, new { id = "rechargeApiEditForm" }))
+            @using (Html.BeginForm("EDITAPI", "Home", FormMethod.Post))
             {
                 @Html.AntiForgeryToken()
                 @Html.Hidden("editid", "", new { id = "editid" })
@@ -290,26 +291,26 @@
                     </div>
                     <button type="button" class="saas-admin-modal-close" data-dismiss="modal" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
-                <div class="modal-body saas-admin-modal-body saas-admin-modal-scroll vm-sm-modal-body">
-                    <div class="vm-sm-modal-panel vm-api-operator-form-grid">
-                        <div class="vm-sm-modal-field">
-                            <label for="editApinm">API Name</label>
+                <div class="modal-body saas-admin-modal-body saas-admin-modal-scroll vm-sm-modal-body vm-recharge-api-modal-body">
+                    <div class="vm-sm-modal-panel vm-recharge-api-form-stack">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
+                            <label for="editApinm">Enter Api Name</label>
                             @Html.TextBox("editApinm", "", new { id = "editApinm", @class = "form-control", placeholder = "Enter API Name", required = "required", @readonly = "readonly" })
                         </div>
                         <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editApiUrl">API URL</label>
-                            @Html.TextArea("editApiUrl", "", new { id = "editApiUrl", @class = "form-control", placeholder = "Enter API URL", required = "required", rows = 3 })
+                            @Html.TextArea("editApiUrl", "", new { id = "editApiUrl", @class = "form-control vm-recharge-api-url-input", placeholder = "Enter Api URL", required = "required", rows = 4 })
                         </div>
-                        <div class="vm-sm-modal-field">
-                            <label for="editapitype">API Type</label>
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
+                            <label for="editapitype">Api Type</label>
                             @Html.DropDownList("editapitype", new List<SelectListItem>
                             {
                                 new SelectListItem { Text = "Get", Value = "Get" },
                                 new SelectListItem { Text = "Post", Value = "Post" }
                             }, new { id = "editapitype", @class = "form-control", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
-                            <label for="editapireqtype">Request Type</label>
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
+                            <label for="editapireqtype">Api Request Type</label>
                             @Html.DropDownList("editapireqtype", new List<SelectListItem>
                             {
                                 new SelectListItem { Text = "Query String", Value = "Query String" },
@@ -317,47 +318,47 @@
                                 new SelectListItem { Text = "JSON", Value = "JSON" }
                             }, new { id = "editapireqtype", @class = "form-control", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="Editkeyuserid">Key User ID</label>
                             @Html.TextBox("Editkeyuserid", "", new { id = "Editkeyuserid", @class = "form-control", placeholder = "Enter Key USERID", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="Editvalueuserid">Value Userid</label>
                             @Html.TextBox("Editvalueuserid", "", new { id = "Editvalueuserid", @class = "form-control", placeholder = "Enter Userid" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editkeypasscode">Key Passcode</label>
                             @Html.TextBox("editkeypasscode", "", new { id = "editkeypasscode", @class = "form-control", placeholder = "Enter Key Pass code", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editvalpasscode">Value Pass Code</label>
                             @Html.TextBox("editvalpasscode", "", new { id = "editvalpasscode", @class = "form-control", placeholder = "Enter Value Pass Code", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editrchnumber">Key Recharge Number</label>
                             @Html.TextBox("editrchnumber", "", new { id = "editrchnumber", @class = "form-control", placeholder = "Enter Key Recharge Number", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editkeyoptcode">Key Operator Code</label>
                             @Html.TextBox("editkeyoptcode", "", new { id = "editkeyoptcode", @class = "form-control", placeholder = "Enter Operator Code", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editekyamount">Key Amount</label>
                             @Html.TextBox("editekyamount", "", new { id = "editekyamount", @class = "form-control", placeholder = "Enter Key Amount", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editrequestID">Key Request ID</label>
                             @Html.TextBox("editrequestID", "", new { id = "editrequestID", @class = "form-control", placeholder = "Enter Key Request ID", required = "required" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editisstv">is STV</label>
                             @Html.TextBox("editisstv", "", new { id = "editisstv", @class = "form-control", placeholder = "Enter is STV" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editstatecode">Key State Code</label>
                             @Html.TextBox("editstatecode", "", new { id = "editstatecode", @class = "form-control", placeholder = "Enter State CODE" })
                         </div>
-                        <div class="vm-sm-modal-field">
+                        <div class="vm-sm-modal-field vm-sm-modal-field--full">
                             <label for="editkeynoromaing">Key No Romaing</label>
                             @Html.TextBox("editkeynoromaing", "", new { id = "editkeynoromaing", @class = "form-control", placeholder = "Enter Key No Romaing" })
                         </div>
@@ -376,116 +377,206 @@
     </div>
 </div>
 
+<script src="~/Swalalert/sweetalert-dev.js"></script>
 <script>
+    var rechargeApiListUrl = '@Url.Action("RechargeAPIUrl", "Home")';
+    var rechargeApiLoadingGif = '@Url.Content("~/MainFrontDesign/images/loading.gif")';
+
+    function rechargeApiSwalClose() {
+        if (window.swal && typeof window.swal.close === 'function') {
+            try { window.swal.close(); } catch (e0) { }
+        }
+        if (window.jQuery) {
+            window.jQuery('.sweet-overlay, .sweet-alert').remove();
+        }
+    }
+
+    function rechargeApiParseTableBody(html) {
+        var $ = window.jQuery;
+        if (!$ || !html || typeof html !== 'string') { return null; }
+        var $root = $('<div>').append($.parseHTML(html, document, true));
+        var $tbody = $root.find('#rechargeApiUrlTable tbody');
+        return $tbody.length ? $tbody.html() : null;
+    }
+
+    function rechargeApiApplyTableHtml(html) {
+        var $ = window.jQuery;
+        var inner = rechargeApiParseTableBody(html);
+        if (inner === null) { return false; }
+        $('#rechargeApiUrlTable tbody').html(inner);
+        $('#rechargeApiSearch').val('');
+        $('#rechargeApiUrlTable tbody tr').css('display', '');
+        if (typeof window.applyRechargeApiSearch === 'function') {
+            window.applyRechargeApiSearch();
+        }
+        return true;
+    }
+
+    function rechargeApiSubmitInsert($form) {
+        var $ = window.jQuery;
+        if (!$ || !$form || !$form.length) { return false; }
+        if ($form.data('rechargeApiSubmitting')) { return false; }
+
+        var formEl = $form[0];
+        if (formEl && typeof formEl.checkValidity === 'function' && !formEl.checkValidity()) {
+            formEl.reportValidity();
+            if (window.swal) {
+                swal('Validation', 'Please fill all required fields (scroll the form if needed).', 'error');
+            }
+            return false;
+        }
+
+        var rowsBefore = $('#rechargeApiUrlTable tbody tr').length;
+        var $btn = $form.find('button[type="submit"]');
+        var btnHtml = $btn.html();
+        $form.data('rechargeApiSubmitting', true);
+        $btn.prop('disabled', true);
+
+        if (window.swal) {
+            swal({
+                title: 'Saving...',
+                text: 'Inserting recharge API. Please wait.',
+                imageUrl: rechargeApiLoadingGif,
+                showConfirmButton: false,
+                allowOutsideClick: false
+            });
+        }
+
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: $form.serialize(),
+            dataType: 'html',
+            cache: false,
+            timeout: 120000
+        }).done(function (html) {
+            rechargeApiSwalClose();
+            var applied = rechargeApiApplyTableHtml(html);
+            var rowCount = $('#rechargeApiUrlTable tbody tr').length;
+
+            if (!applied || rowCount === 0) {
+                try { window.sessionStorage.setItem('rechargeApiSavedOk', '1'); } catch (eStore) { }
+                window.location.href = rechargeApiListUrl + '?_=' + Date.now();
+                return;
+            }
+
+            if (formEl && typeof formEl.reset === 'function') {
+                formEl.reset();
+            }
+            $('#rechargeApiAddModal').modal('hide');
+
+            if (window.swal) {
+                swal({
+                    title: 'Success',
+                    text: rowCount > rowsBefore
+                        ? 'Recharge API saved successfully.'
+                        : 'Recharge API saved. List refreshed — check the row for this API URL.',
+                    type: 'success',
+                    confirmButtonText: 'OK'
+                });
+            }
+
+            var tableEl = document.getElementById('rechargeApiUrlTable');
+            if (tableEl && tableEl.scrollIntoView) {
+                tableEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }).fail(function () {
+            rechargeApiSwalClose();
+            if (window.swal) {
+                swal('Error', 'Unable to save API. Please try again.', 'error');
+            } else {
+                window.alert('Unable to save API. Please try again.');
+            }
+        }).always(function () {
+            $form.data('rechargeApiSubmitting', false);
+            $btn.prop('disabled', false).html(btnHtml);
+        });
+
+        return false;
+    }
+
+    function rechargeApiPostJson(url, payload) {
+        return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (response) { return response.json(); });
+    }
+
+    function rechargeApiEdit(id) {
+        rechargeApiPostJson('@Url.Action("EditRechargeAPIURLS", "Home")', { idno: id })
+            .then(function (res) {
+                if (!res || !res.length) {
+                    return;
+                }
+                $('#editid').val(res[0].id);
+                $('#editApinm').val(res[0].apiname);
+                $('#editApiUrl').val(res[0].apiendpoint);
+                $('#editapitype').val(res[0].apitype).change();
+                $('#editapireqtype').val(res[0].Requesttype).change();
+                $('#Editkeyuserid').val(res[0].Keyuserid);
+                $('#Editvalueuserid').val(res[0].valuserid);
+                $('#editkeypasscode').val(res[0].Keypasscode);
+                $('#editvalpasscode').val(res[0].valpasscode);
+                $('#editrchnumber').val(res[0].Keyrechargeno);
+                $('#editkeyoptcode').val(res[0].Keyoptcode);
+                $('#editekyamount').val(res[0].KeyAmount);
+                $('#editrequestID').val(res[0].KeyReqid);
+                $('#editisstv').val(res[0].isstv);
+                $('#editstatecode').val(res[0].keystatecode);
+                $('#editkeynoromaing').val(res[0].keynoromaing);
+                if (typeof window.showAdminModal === 'function') {
+                    window.showAdminModal('#rechargeApiEditModal');
+                } else {
+                    $('#rechargeApiEditModal').modal('show');
+                }
+            })
+            .catch(function (err) { console.log(err); });
+    }
+
+    function rechargeApiDelete(id) {
+        if (!window.confirm('Are you sure?')) {
+            return;
+        }
+        fetch('@Url.Action("Delete_Recharge_Api", "Home")?id=' + encodeURIComponent(id))
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (data && data.status) {
+                    window.location.reload(true);
+                }
+            })
+            .catch(function (err) { console.log(err); });
+    }
+
+    function rechargeApiUpdateStatus(id) {
+        rechargeApiPostJson('@Url.Action("UpdateApiUrlSts", "Home")', { idno: id })
+            .then(function () { window.location.reload(true); })
+            .catch(function (err) { alert(err); });
+    }
+
+    function rechargeApiSuccessFailedChange(id, type) {
+        rechargeApiPostJson('@Url.Action("success_failed_change", "Home")', { idno: id, type: type })
+            .then(function () { window.location.reload(true); })
+            .catch(function (err) { alert(err); });
+    }
+
     (function () {
         function applyRechargeApiSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
             var q = ($('#rechargeApiSearch').val() || '').trim().toLowerCase();
             $('#rechargeApiUrlTable tbody tr').each(function () {
                 var text = $(this).text().toLowerCase();
                 $(this).toggle(!q || text.indexOf(q) > -1);
             });
         }
-
-        function postJson(url, payload) {
-            return fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).then(function (response) {
-                return response.json();
-            });
-        }
+        window.applyRechargeApiSearch = applyRechargeApiSearch;
 
         function openRechargeApiModal(selector) {
             if (typeof window.showAdminModal === 'function') {
                 window.showAdminModal(selector);
             } else if (window.jQuery) {
                 window.jQuery(selector).modal('show');
-            }
-        }
-
-        function closeRechargeApiModal(selector) {
-            var target = selector;
-            if (selector && selector.jquery) {
-                target = '#' + selector.attr('id');
-            }
-            if (typeof window.hideAdminModal === 'function') {
-                window.hideAdminModal(target);
-            } else if (window.jQuery) {
-                window.jQuery(target).modal('hide');
-            }
-        }
-
-        function openRechargeApiEditModal(id) {
-            postJson('@Url.Action("EditRechargeAPIURLS", "Home")', { idno: id })
-                .then(function (res) {
-                    if (!res || !res.length) {
-                        if (window.swal) {
-                            swal('Error', 'Unable to load API details.', 'error');
-                        }
-                        return;
-                    }
-
-                    var row = res[0];
-                    $('#editid').val(row.id);
-                    $('#editApinm').val(row.apiname || '');
-                    $('#editApiUrl').val(row.apiendpoint || '');
-                    $('#editapitype').val(row.apitype || '').trigger('change');
-                    $('#editapireqtype').val(row.Requesttype || '').trigger('change');
-                    $('#Editkeyuserid').val(row.Keyuserid || '');
-                    $('#Editvalueuserid').val(row.valuserid || '');
-                    $('#editkeypasscode').val(row.Keypasscode || '');
-                    $('#editvalpasscode').val(row.valpasscode || '');
-                    $('#editrchnumber').val(row.Keyrechargeno || '');
-                    $('#editkeyoptcode').val(row.Keyoptcode || '');
-                    $('#editekyamount').val(row.KeyAmount || '');
-                    $('#editrequestID').val(row.KeyReqid || '');
-                    $('#editisstv').val(row.isstv || '');
-                    $('#editstatecode').val(row.keystatecode || '');
-                    $('#editkeynoromaing').val(row.keynoromaing || '');
-                    openRechargeApiModal('#rechargeApiEditModal');
-                })
-                .catch(function () {
-                    if (window.swal) {
-                        swal('Error', 'Unable to load API details.', 'error');
-                    }
-                });
-        }
-
-        function deleteRechargeApi(id) {
-            var doDelete = function () {
-                fetch('@Url.Action("Delete_Recharge_Api", "Home")?id=' + encodeURIComponent(id))
-                    .then(function (res) { return res.json(); })
-                    .then(function (data) {
-                        if (data && data.status) {
-                            location.reload();
-                        } else if (window.swal) {
-                            swal('Error', (data && data.message) ? data.message : 'Unable to delete API.', 'error');
-                        }
-                    })
-                    .catch(function () {
-                        if (window.swal) {
-                            swal('Error', 'Unable to delete API.', 'error');
-                        }
-                    });
-            };
-
-            if (window.swal) {
-                swal({
-                    title: 'Are you sure?',
-                    text: 'This recharge API will be deleted permanently.',
-                    type: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#dc2626',
-                    confirmButtonText: 'Yes, delete',
-                    cancelButtonText: 'Cancel'
-                }, function (confirmed) {
-                    if (confirmed) {
-                        doDelete();
-                    }
-                });
-            } else if (window.confirm('Are you sure?')) {
-                doDelete();
             }
         }
 
@@ -496,66 +587,52 @@
                 return;
             }
 
+            $('#rechargeApiSearch').val('');
+            $('#rechargeApiUrlTable tbody tr').css('display', '');
+            applyRechargeApiSearch();
+
+            try {
+                if (window.sessionStorage.getItem('rechargeApiSavedOk') === '1') {
+                    window.sessionStorage.removeItem('rechargeApiSavedOk');
+                    if (window.swal) {
+                        swal({
+                            title: 'Success',
+                            text: 'Recharge API saved successfully.',
+                            type: 'success',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                }
+            } catch (eFlash) { }
+
             $('#rechargeApiSearch').off('keyup.rechargeApi').on('keyup.rechargeApi', applyRechargeApiSearch);
 
-            $(document).off('click.rechargeApiStatus', '.vm-recharge-api-status-toggle').on('click.rechargeApiStatus', '.vm-recharge-api-status-toggle', function () {
-                var id = $(this).data('id');
-                var $btn = $(this);
-                $btn.prop('disabled', true);
+            $('#rechargeApiAddForm')
+                .off('submit.rechargeApiInsert')
+                .on('submit.rechargeApiInsert', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return rechargeApiSubmitInsert($(this));
+                });
 
-                postJson('@Url.Action("UpdateApiUrlSts", "Home")', { idno: id })
-                    .then(function () {
-                        location.reload();
-                    })
-                    .catch(function () {
-                        $btn.prop('disabled', false);
-                        if (window.swal) {
-                            swal('Error', 'Unable to update status.', 'error');
-                        }
-                    });
+            $(document).off('click.rechargeApiStatus', '.vm-recharge-api-status-toggle').on('click.rechargeApiStatus', '.vm-recharge-api-status-toggle', function () {
+                rechargeApiUpdateStatus($(this).data('id'));
             });
 
             $(document).off('click.rechargeApiFlag', '.vm-recharge-api-flag-toggle').on('click.rechargeApiFlag', '.vm-recharge-api-flag-toggle', function () {
-                var id = $(this).data('id');
-                var type = $(this).data('type');
-                var $btn = $(this);
-                $btn.prop('disabled', true);
-
-                postJson('@Url.Action("success_failed_change", "Home")', { idno: id, type: type })
-                    .then(function () {
-                        location.reload();
-                    })
-                    .catch(function () {
-                        $btn.prop('disabled', false);
-                        if (window.swal) {
-                            swal('Error', 'Unable to update setting.', 'error');
-                        }
-                    });
+                rechargeApiSuccessFailedChange($(this).data('id'), $(this).data('type'));
             });
 
             $(document).off('click.rechargeApiEdit', '.vm-recharge-api-edit-btn').on('click.rechargeApiEdit', '.vm-recharge-api-edit-btn', function () {
-                openRechargeApiEditModal($(this).data('id'));
+                rechargeApiEdit($(this).data('id'));
             });
 
             $(document).off('click.rechargeApiDelete', '.vm-recharge-api-delete-btn').on('click.rechargeApiDelete', '.vm-recharge-api-delete-btn', function () {
-                deleteRechargeApi($(this).data('id'));
+                rechargeApiDelete($(this).data('id'));
             });
 
-            $(document).off('click.rechargeApiAdd', '.vm-recharge-api-add-btn').on('click.rechargeApiAdd', '.vm-recharge-api-add-btn', function (e) {
-                e.preventDefault();
-                openRechargeApiModal('#rechargeApiAddModal');
-            });
-
-            $('#rechargeApiAddModal, #rechargeApiEditModal').off('click.rechargeApiClose', '[data-dismiss="modal"]').on('click.rechargeApiClose', '[data-dismiss="modal"]', function (e) {
-                e.preventDefault();
-                closeRechargeApiModal($(this).closest('.modal'));
-            });
-
-            $('#rechargeApiAddModal').off('hidden.bs.modal.rechargeApi').on('hidden.bs.modal.rechargeApi', function () {
-                var form = document.getElementById('rechargeApiAddForm');
-                if (form) {
-                    form.reset();
-                }
+            $('#rechargeApiAddModal, #rechargeApiEditModal').off('show.bs.modal.rechargeApi').on('show.bs.modal.rechargeApi', function () {
+                $(this).appendTo(document.body);
             });
         }
 

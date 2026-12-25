@@ -103,7 +103,7 @@
                         <div class="modal-footer width100 float-left button-seconddesign vm-ml-modal-actions vm-ml-modal-actions--view" id="deletedusernotshowbtn">
                             <div class="vm-ml-modal-actions__grid vm-rl-modal-actions__grid">
                                 <button type="button" value="Edit" class="btn vm-ml-modal-btn vm-ml-modal-btn--primary one" onclick="return vmRlOpenKycEditForm(event);"><i class="fas fa-edit" aria-hidden="true"></i> Edit &amp; Update KYC</button>
-                                <button type="button" value="SaveChange" class="btn vm-ml-modal-btn vm-ml-modal-btn--primary One2" style="display:none;"><i class="fas fa-save" aria-hidden="true"></i> Save Change</button>
+                                <button type="button" id="vmRlKycSaveBtnView" value="SaveChange" class="btn vm-ml-modal-btn vm-ml-modal-btn--primary One2 vm-rl-kyc-save-view"><i class="fas fa-save" aria-hidden="true"></i> Save Change</button>
                                 <button type="button" value="Email_Verify" class="btn vm-ml-modal-btn vm-ml-modal-btn--outline three" id="isemailveryfy" onclick="EmailVerify('Email')"><i class="fas fa-envelope" aria-hidden="true"></i> Email Verify</button>
                                 <button type="button" value="Mobile_Verify" class="btn vm-ml-modal-btn vm-ml-modal-btn--outline five" id="isMobileveryfy" onclick="EmailVerify('Mobile')"><i class="fas fa-mobile-alt" aria-hidden="true"></i> Mobile Verify</button>
                                 <button type="button" value="Delet" class="btn vm-ml-modal-btn vm-ml-modal-btn--danger four" onclick="Deleteuser()"><i class="fas fa-trash-alt" aria-hidden="true"></i> Delete</button>
@@ -116,7 +116,7 @@
 
                     <!--=============-->
                     <div class="second-form tabcurrent-seconddesign vm-ml-modal-form vm-ml-edit-kyc-form" style="display:none;">
-                        @using (Ajax.BeginForm("Edit_Retailer_List", "Home", new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnBegin = "chkvalidation", UpdateTargetId = "Retailertablelist", OnSuccess = "OnSuccess" }))
+                        @using (Ajax.BeginForm("Edit_Retailer_List", "Home", new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnBegin = "chkvalidation", OnComplete = "vmRlKycEditComplete", OnSuccess = "vmRlKycEditSaveSuccess", OnFailure = "vmRlKycEditFailure" }, new { id = "vmRlKycEditForm" }))
                         {
                             @Html.Hidden("RetailerId")
                             <div class="vm-ml-edit-kyc-head">
@@ -168,7 +168,7 @@
                                 <div class="col-md-12 col-sm-12 col-xs-12 vm-ml-modal-field--full">
                                     <div class="form-group">
                                         <label>Address</label>
-                                        @Html.TextArea("AddressEdit", "", new { @class = "form-control", placeholder = "Enter Address", @style = "text-transform:uppercase", @minlength = 40, required = "required" })
+                                        @Html.TextArea("AddressEdit", "", new { @class = "form-control", placeholder = "Enter Address", @style = "text-transform:uppercase", required = "required" })
                                     </div>
                                 </div>
                             </div><!--.row-->
@@ -352,7 +352,7 @@
                             </div>
                             <div class="modal-footer width100 float-left button-seconddesign vm-ml-modal-actions vm-ml-modal-actions--edit">
                                 <div class="vm-ml-modal-actions__grid">
-                                    <button type="submit" value="SaveChange" class="btn vm-ml-modal-btn vm-ml-modal-btn--primary One2" style="display:none;"><i class="fas fa-save" aria-hidden="true"></i> Save Change</button>
+                                    <button type="submit" id="vmRlKycSaveBtn" value="SaveChange" class="btn vm-ml-modal-btn vm-ml-modal-btn--primary One2 vm-rl-kyc-save-edit" style="display:none;"><i class="fas fa-save" aria-hidden="true"></i> Save Change</button>
                                     <button type="button" class="btn vm-ml-modal-btn vm-ml-modal-btn--ghost" data-dismiss="modal"><i class="fas fa-times" aria-hidden="true"></i> Close</button>
                                 </div>
                             </div><!--.modal-footer-->
@@ -1207,105 +1207,349 @@
     window.Rejected = Rejected;
 </script>
 <script>
+    function vmRlKycSaveSwal(title, text, type) {
+        if (typeof swal === 'function') {
+            swal(title, text, type || 'info');
+            return;
+        }
+        if (String(type) === 'error' || String(type) === 'warning') {
+            window.alert(String(title) + '\n' + String(text));
+        }
+    }
+
+    function vmRlKycValidationFail(message) {
+        var msg = String(message || 'Please check the highlighted fields.');
+        $('#error').text(msg);
+        $('#PinEdit').parent().next('.alert').remove();
+        $('#PinEdit').parent().after("<div class='alert vm-rl-kyc-val-alert' style='color:red;margin-bottom:12px;'><strong>Error!</strong> " + msg + '</div>');
+        vmRlKycSaveSwal('Validation', msg, 'error');
+        vmRlShowKycAlert(msg, true);
+        return false;
+    }
+
+    function vmRlKycSwalConfirmed(result) {
+        if (result === true) {
+            return true;
+        }
+        if (result && (result.isConfirmed === true || result.value === true)) {
+            return true;
+        }
+        return false;
+    }
+
+    function vmRlKycConfirmDialog(opts, onConfirm) {
+        if (typeof swal !== 'function') {
+            if (window.confirm(opts.text || 'Continue?')) {
+                onConfirm();
+            }
+            return;
+        }
+        var ret = swal(opts);
+        if (ret && typeof ret.then === 'function') {
+            ret.then(function (result) {
+                if (vmRlKycSwalConfirmed(result)) {
+                    onConfirm();
+                }
+            }).catch(function () { });
+            return;
+        }
+        swal(opts, function (isConfirm) {
+            if (isConfirm) {
+                onConfirm();
+            }
+        });
+    }
+
+    function vmRlKycSwalClose() {
+        if (typeof swal === 'function') {
+            try {
+                if (typeof swal.close === 'function') {
+                    swal.close();
+                }
+            } catch (e1) { }
+        }
+        if (window.jQuery) {
+            window.jQuery('.sweet-overlay, .sweet-alert').remove();
+        }
+    }
+
+    function vmRlKycGetSaveButtons() {
+        var $ = window.jQuery;
+        if (!$) { return $(); }
+        return $('#vmRlKycSaveBtnView:visible, #vmRlKycSaveBtn:visible, #defaultModal222 .vm-ml-edit-kyc-form button.vm-rl-kyc-save-edit:visible');
+    }
+
+    function vmRlKycEditStartLoader() {
+        vmRlKycSwalClose();
+        $('#loadredmodel').show();
+        $('#userinfodiv').addClass('vm-rl-modal-busy');
+        var $btns = vmRlKycGetSaveButtons();
+        if (window.vmRlKycSaveTriggerBtn && window.vmRlKycSaveTriggerBtn.length) {
+            $btns = window.vmRlKycSaveTriggerBtn;
+        }
+        $btns.each(function () {
+            var $btn = $(this);
+            if (!$btn.data('vmRlSaveHtml')) {
+                $btn.data('vmRlSaveHtml', $btn.html());
+            }
+            $btn.prop('disabled', true).html("<i class='fa fa-spinner fa-spin' aria-hidden='true'></i> Saving...");
+        });
+        if (typeof swal === 'function') {
+            swal({
+                title: 'Saving...',
+                text: 'Updating KYC details. Please wait.',
+                imageUrl: '@Url.Content("~/MainFrontDesign/images/loading.gif")',
+                showConfirmButton: false,
+                allowOutsideClick: false
+            });
+        }
+    }
+
+    function vmRlKycEditComplete() {
+        vmRlKycSwalClose();
+        $('#loadredmodel').hide();
+        $('#userinfodiv').removeClass('vm-rl-modal-busy');
+        $('#vmRlKycSaveBtnView, #vmRlKycSaveBtn, #defaultModal222 .vm-rl-kyc-save-edit').each(function () {
+            var $btn = $(this);
+            var oldHtml = $btn.data('vmRlSaveHtml');
+            $btn.prop('disabled', false);
+            if (oldHtml) {
+                $btn.html(oldHtml);
+            }
+        });
+        window.vmRlKycSaveTriggerBtn = null;
+    }
+
+    function vmRlKycEditFailure(xhr, statusText, errText) {
+        vmRlKycEditComplete();
+        var msg = 'Unable to save KYC details. Please try again.';
+        if (xhr && xhr.responseText) {
+            var body = String(xhr.responseText).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            if (body.length > 0 && body.length < 400) {
+                msg = body;
+            }
+        } else if (errText) {
+            msg = String(errText);
+        } else if (statusText) {
+            msg = String(statusText);
+        }
+        vmRlKycSaveSwal('Save failed', msg, 'error');
+        vmRlShowKycAlert(msg, true);
+    }
+
+    function vmRlKycEnsureEditFormVisible(done) {
+        var $ = window.jQuery;
+        if (!$) {
+            if (done) { done(); }
+            return;
+        }
+        if ($('#defaultModal222 .second-form').is(':visible')) {
+            if (done) { done(); }
+            return;
+        }
+        if (typeof window.vmRlOpenKycEditForm === 'function') {
+            window.vmRlOpenKycEditForm();
+        }
+        window.setTimeout(function () {
+            if (done) { done(); }
+        }, 320);
+    }
+
+    function vmRlKycSubmitEditForm() {
+        var $ = window.jQuery;
+        if (!$) { return false; }
+        var $form = $('#vmRlKycEditForm');
+        if (!$form.length || $form.data('vmRlSaving')) { return false; }
+
+        if (typeof chkvalidation === 'function') {
+            var valid = chkvalidation();
+            if (valid === false) { return false; }
+        }
+
+        var postUrl = $form.attr('action') || '';
+        if (!postUrl) { return false; }
+
+        if (typeof vmRlKycEditStartLoader === 'function') {
+            vmRlKycEditStartLoader();
+        }
+        $form.data('vmRlSaving', true);
+        $.ajax({
+            url: postUrl,
+            type: 'POST',
+            data: $form.serialize(),
+            cache: false,
+            timeout: 120000
+        }).done(function (html, textStatus, xhr) {
+            $form.data('vmRlSaving', false);
+            var status = xhr && xhr.status ? xhr.status : 200;
+            if (status >= 400) {
+                vmRlKycEditFailure(xhr, textStatus, 'Server returned error ' + status);
+                return;
+            }
+            if (typeof html === 'string' && html.indexOf('login') > -1 && html.indexOf('password') > -1 && html.length < 8000) {
+                vmRlKycEditFailure({ responseText: 'Session expired. Please refresh the page and sign in again.' }, textStatus, '');
+                return;
+            }
+            if (typeof html === 'string' && html) {
+                $('#Retailertablelist').html(html);
+                if (typeof window.vmRlAfterTableUpdate === 'function') {
+                    window.vmRlAfterTableUpdate();
+                }
+            }
+            vmRlKycEditSaveSuccess();
+        }).fail(function (xhr, textStatus, errText) {
+            $form.data('vmRlSaving', false);
+            vmRlKycEditFailure(xhr, textStatus, errText);
+        });
+
+        return false;
+    }
+
+    function vmRlKycSaveConfirmSubmit() {
+        var $ = window.jQuery;
+        if (!$) { return false; }
+        var $form = $('#vmRlKycEditForm');
+        if (!$form.length || $form.data('vmRlSaving')) { return false; }
+
+        function askAndSubmit() {
+            vmRlKycEnsureEditFormVisible(function () {
+                vmRlKycConfirmDialog({
+                    title: 'Save changes?',
+                    text: 'Do you want to update the KYC details?',
+                    type: 'warning',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#16a34a',
+                    confirmButtonText: 'Yes, save',
+                    cancelButtonText: 'Cancel',
+                    closeOnConfirm: false,
+                    closeOnCancel: true
+                }, function () {
+                    vmRlKycSubmitEditForm();
+                });
+            });
+        }
+
+        askAndSubmit();
+        return false;
+    }
+
+    function vmRlInitKycSaveConfirm() {
+        var $ = window.jQuery;
+        if (!$) {
+            window.setTimeout(vmRlInitKycSaveConfirm, 50);
+            return;
+        }
+        var $form = $('#vmRlKycEditForm');
+        if ($form.length) {
+            $form.removeAttr('data-ajax data-ajax-method data-ajax-mode data-ajax-update data-ajax-success data-ajax-failure data-ajax-begin data-ajax-complete');
+            $form.off('submit.vmRlKycAjax').on('submit.vmRlKycAjax', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.vmRlKycSaveTriggerBtn = $('#vmRlKycSaveBtn:visible, #vmRlKycSaveBtnView:visible').first();
+                return vmRlKycSaveConfirmSubmit();
+            });
+        }
+        $(document)
+            .off('click.vmRlKycSave', '#vmRlKycSaveBtn, #vmRlKycSaveBtnView')
+            .on('click.vmRlKycSave', '#vmRlKycSaveBtn, #vmRlKycSaveBtnView', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.vmRlKycSaveTriggerBtn = $(this);
+                return vmRlKycSaveConfirmSubmit();
+            });
+    }
+
+    if (document.readyState === 'complete') {
+        vmRlInitKycSaveConfirm();
+    } else if (window.addEventListener) {
+        window.addEventListener('load', vmRlInitKycSaveConfirm);
+    } else {
+        window.setTimeout(vmRlInitKycSaveConfirm, 200);
+    }
+
+    function vmRlKycEditSaveSuccess() {
+        vmRlKycEditComplete();
+        if (typeof swal === 'function') {
+            swal({
+                title: 'Saved!',
+                text: 'KYC details updated successfully.',
+                type: 'success',
+                confirmButtonText: 'OK'
+            }, function () {
+                if (typeof OnSuccess === 'function') {
+                    OnSuccess();
+                }
+            });
+            return;
+        }
+        if (typeof OnSuccess === 'function') {
+            OnSuccess();
+        }
+    }
+
     function chkvalidation() {
+        $('#PinEdit').parent().next('.alert').remove();
+        $('#error').text('');
 
-        $("#PinEdit").parent().next(".alert").remove(); // remove it
-        var name = $('#NameEdit').val();
-        var FarmName = $('#FirmEdit').val();
-        var Email = $('#Email').val();
-        var Mb = $('#Mb').val();
-        var State = $('#StateEdit').val();
-        var District = $('#DistrictEdit').val();
-        var Address = $('#AddressEdit').val();
-        var Pincode = $('#PinEdit').val();
-        var adharcard = $('#AadhaarEdit').val();
-        var gst = $('#gstEdit').val();
-        var pancard = $('#pancardEdit').val();
-        if (name == null || name == '') {
-            $('#error').text('Master Distributor Name Required')
-            $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong> Please Enter Name</div>");
-            RegisterSuccess.stopImmediatePropagation();
-            return false;
+        var name = ($('#NameEdit').val() || '').trim();
+        var farmName = ($('#FirmEdit').val() || '').trim();
+        var state = $('#StateEdit').val();
+        var district = $('#DistrictEdit').val();
+        var address = ($('#AddressEdit').val() || '').trim();
+        var pincode = ($('#PinEdit').val() || '').trim();
+        var adharcard = ($('#AadhaarEdit').val() || '').trim();
+        var gst = ($('#gstEdit').val() || '').trim();
+        var pancard = ($('#pancardEdit').val() || '').trim();
+        var dob = ($('#DOBEdit').val() || '').trim();
+        var retailerId = ($('#RetailerId').val() || $('#RetailerIdshow').val() || '').trim();
 
+        if (!retailerId) {
+            return vmRlKycValidationFail('Retailer ID missing. Close the drawer and open the retailer again.');
         }
-        if (FarmName == null || FarmName == '') {
-            $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong> Firm Name Required</div>");
-            RegisterSuccess.stopImmediatePropagation();
-            return false;
+        if (!name) {
+            return vmRlKycValidationFail('Please enter retailer name.');
         }
-
-
-        if (pancard.length != 0) {
-            var regex = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
-            if (!regex.test(pancard.toUpperCase())) {
-                // $('#error').text('Invalid Pan No')
-                // return false;
-                $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong>'Invalid Pan No'</div>");
-                RegisterSuccess.stopImmediatePropagation();
-
-                return false;
+        if (!farmName) {
+            return vmRlKycValidationFail('Firm name is required.');
+        }
+        if (!dob) {
+            return vmRlKycValidationFail('Date of birth (DOB) is required.');
+        }
+        if (pancard) {
+            var panRegex = /^([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
+            if (!panRegex.test(pancard.toUpperCase())) {
+                return vmRlKycValidationFail('Invalid PAN number. Use format ABCDE1234F.');
             }
-
-
         }
-        if (State == null || State == '') {
-            //   $('#error').text(' State Required')
-            //  return false;
-            $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong>'State Required'</div>");
-            RegisterSuccess.stopImmediatePropagation();
-
-            return false;
+        if (!state) {
+            return vmRlKycValidationFail('Please select state.');
         }
-        if (District == null || District == '') {
-            //  $('#error').text(' District Required')
-            //  return false;
-            $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong>' District Required'</div>");
-            RegisterSuccess.stopImmediatePropagation();
-
-            return false;
+        if (!district) {
+            return vmRlKycValidationFail('Please select district.');
         }
-        if (Address == null || Address == '') {
-            // $('#error').text(' Address Required')
-            //  return false;
-            $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong>' Address Required'</div>");
-            RegisterSuccess.stopImmediatePropagation();
-            return false;
+        if (!address) {
+            return vmRlKycValidationFail('Address is required.');
         }
-
-        if (adharcard.length != 0) {
-
-
-            if (validatesss(adharcard) == false) {
-                //  $('#error').text('Invalid Adhar No')
-                //    return false;
-                $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong>'Invalid Adhar No'</div>");
-                RegisterSuccess.stopImmediatePropagation();
-                return false;
+        if (adharcard) {
+            if (adharcard.length !== 12 || !/^\d{12}$/.test(adharcard)) {
+                return vmRlKycValidationFail('Aadhaar must be 12 digits.');
             }
-
-
+            if (typeof validatesss === 'function' && validatesss(adharcard) === false) {
+                return vmRlKycValidationFail('Invalid Aadhaar number (checksum failed).');
+            }
         }
-        if (gst.length != 0) {
-            var gstinformat = new RegExp('^([0][1-9]|[1-2][0-9]|[3][0-5])([a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}[1-9a-zA-Z]{1}[zZ]{1}[0-9a-zA-Z]{1})+$$');
+        if (gst) {
+            var gstinformat = /^([0][1-9]|[1-2][0-9]|[3][0-5])([a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}[1-9a-zA-Z]{1}[zZ]{1}[0-9a-zA-Z]{1})+$/;
             if (!gstinformat.test(gst)) {
-                //  $('#error').text('Invalid GST No')
-                //  return false;
-                $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong>'Invalid GST No')'</div>");
-                RegisterSuccess.stopImmediatePropagation();
-                return false;
+                return vmRlKycValidationFail('Invalid GST number.');
             }
-
-
         }
-        if (Pincode == null || Pincode == '') {
-            //  $('#error').text(' Pincode Required')
-            //  return false;
-            $("#PinEdit").parent().after("<div class='alert' style='color:red;margin-bottom: 20px;'><strong>Error!</strong>' Pincode Required')'</div>");
-            RegisterSuccess.stopImmediatePropagation();
-            return false;
+        if (!pincode) {
+            return vmRlKycValidationFail('Pincode is required.');
         }
 
-
+        return true;
     }
 
 </script>
@@ -1408,8 +1652,11 @@
                 if (!data2 || !data2.list || !data2.list.length) {
                     throw new Error('Retailer details not found');
                 }
-                var CCNValue = data2.list[0].AadharCard;
-                CCNValue = CCNValue.substring(0, 8).replace(/\d/g, "X") + CCNValue.substring(8);
+                var rawAadhar = data2.list[0].AadharCard || '';
+                var CCNValue = rawAadhar;
+                if (rawAadhar.length >= 8) {
+                    CCNValue = rawAadhar.substring(0, 8).replace(/\d/g, "X") + rawAadhar.substring(8);
+                }
 
                 $('#error').text("");
                 var date = new Date(parseInt((data2.list[0].JoinDate).match(/\d+/)[0]))
@@ -1580,33 +1827,20 @@
                 } else {
                     vmRlShowKycApproveButton('gst');
                 }
+                if (typeof window.vmRlUnlockKycEditFields === 'function') {
+                    window.vmRlUnlockKycEditFields();
+                }
+
                 if (data2.list[0].PSAStatus == "Y" && data2.list[0].AadhaarStatus == "Y" && data2.list[0].ShopwithSalfieStatus == "Y") {
                     if (frmagmnt == null) {
                         $('#frmagrEdit').val('Aggrement Status Pending');
                         vmRlSetDocVisibility('frmagrdocshow', 'frmagrdocnotshow', false);
                         $('#frmagrapproved').hide();
-                          $("#FirmEdit").prop("readonly", true);
-                          $("#NameEdit").prop("readonly", true);
-                        $("#AddressEdit").prop("readonly", true);
-                         $("#pancardEdit").prop("readonly", true);
-                        $("#AadhaarEdit").prop("readonly", true);
-                       $("#DOBEdit").prop("readonly", true);
-                       $("#PinEdit").prop("readonly", true);
-                       $("#StateEdit").prop("readonly", true);
-                       $("#DistrictEdit").prop("readonly", true);
                         $('#frmagrimageshow').attr('src', '');
 
                     }
 
                     else {
-                         $("#AddressEdit").prop("readonly", false);
-                        $("#NameEdit").prop("readonly", false);
-                        $("#DOBEdit").prop("readonly", false);
-                       $("#pancardEdit").prop("readonly", false);
-                        $("#AadhaarEdit").prop("readonly", false);
-                        $("#PinEdit").prop("readonly", false);
-                        $("#StateEdit").prop("readonly", false);
-                        $("#DistrictEdit").prop("readonly", false);
                          $('#frmagrEdit').val('Aggrement Status Pending');
                         $('#frmagrapproved').show();
                         vmRlSetDocVisibility('frmagrdocshow', 'frmagrdocnotshow', true);

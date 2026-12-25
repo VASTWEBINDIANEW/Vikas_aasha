@@ -441,29 +441,18 @@ namespace Vastwebmulti.Controllers
                     }
                 }
                 catch { }
-                string externalip = "";
-                try
-                {
-                    externalip = Request.UserHostAddress;
-                    if (externalip == "::1")
-                    {
-                        externalip = new WebClient().DownloadString("http://ipv4.icanhazip.com/");
-                        externalip = externalip.Replace("\n", "");
-                    }
-                }
-                catch { }
+                var externalip = ResolveClientLoginIp();
                 if (onlyadmin != null)
                 {
-                    var ipexistornot = DB.ipadreesvalidates.Where(a => a.ipstatus == "Y").ToList();
-                    if (ipexistornot.Count() > 0)
+                    var whitelistActive = DB.ipadreesvalidates
+                        .Where(a => a.ipaddress != null)
+                        .ToList()
+                        .Where(a => string.Equals((a.ipstatus ?? "").Trim(), "Y", StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                    if (whitelistActive.Count > 0 && !IsClientIpWhitelisted(externalip, whitelistActive))
                     {
-
-                        var checkipaddressexist = ipexistornot.Where(aaa => aaa.ipaddress.Contains(externalip)).FirstOrDefault();
-                        if (checkipaddressexist == null)
-                        {
-                            TempData["newmessage"] = "you are Not Authorsie To Login Current I.P.";
-                            return RedirectToAction("Login", "Home", new { id = "singin" });
-                        }
+                        TempData["newmessage"] = "you are Not Authorsie To Login Current I.P.";
+                        return RedirectToAction("Login", "Home", new { id = "singin" });
                     }
                 }
                 TempData["dashboardpage1111ravi"] = null;
@@ -3935,6 +3924,71 @@ namespace Vastwebmulti.Controllers
         }
 
         #region Helpers
+        /// <summary>Client IP for admin login whitelist (matches ipadreesvalidate.ipaddress).</summary>
+        private string ResolveClientLoginIp()
+        {
+            string ip = null;
+            try
+            {
+                var forwarded = Request.ServerVariables["HTTP_X_FORWARDED_FOR"];
+                if (!string.IsNullOrWhiteSpace(forwarded))
+                {
+                    ip = forwarded.Split(',')[0].Trim();
+                }
+            }
+            catch { }
+            if (string.IsNullOrWhiteSpace(ip))
+            {
+                try { ip = Request.ServerVariables["HTTP_X_REAL_IP"]; } catch { }
+            }
+            if (string.IsNullOrWhiteSpace(ip))
+            {
+                ip = Request.UserHostAddress;
+            }
+            if (string.IsNullOrWhiteSpace(ip))
+            {
+                try { ip = Request.ServerVariables["REMOTE_ADDR"]; } catch { }
+            }
+            ip = (ip ?? "").Trim();
+            if (ip == "::1" || ip == "127.0.0.1")
+            {
+                try
+                {
+                    using (var wc = new WebClient())
+                    {
+                        ip = wc.DownloadString("http://ipv4.icanhazip.com/").Trim();
+                    }
+                }
+                catch { }
+            }
+            return ip;
+        }
+
+        private static string NormalizeIpForCompare(string ip)
+        {
+            return string.IsNullOrWhiteSpace(ip) ? "" : ip.Trim();
+        }
+
+        private static bool IsClientIpWhitelisted(string clientIp, System.Collections.Generic.List<ipadreesvalidate> whitelistActive)
+        {
+            var client = NormalizeIpForCompare(clientIp);
+            if (string.IsNullOrEmpty(client))
+            {
+                return false;
+            }
+            return whitelistActive.Any(row =>
+            {
+                var stored = NormalizeIpForCompare(row.ipaddress);
+                if (string.IsNullOrEmpty(stored))
+                {
+                    return false;
+                }
+                return stored.Equals(client, StringComparison.OrdinalIgnoreCase)
+                    || stored.IndexOf(client, StringComparison.OrdinalIgnoreCase) >= 0
+                    || client.IndexOf(stored, StringComparison.OrdinalIgnoreCase) >= 0;
+            });
+        }
+
         // Used for XSRF protection when adding external logins
         private const string XsrfKey = "XsrfId";
 
