@@ -1,246 +1,733 @@
-﻿@model IEnumerable<Vastwebmulti.Models.Api_Recharge_upload_gst>
+﻿@model List<Vastwebmulti.Models.Api_Recharge_upload_gst>
+@using System.Collections.Generic
+@using System.Linq
 @{
-    ViewBag.Title = "uploadgstRecharge";
+    ViewBag.Title = "Upload Recharge GST";
     Layout = "~/Areas/API/Views/Shared/_Layout.cshtml";
+
+    var rows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.Api_Recharge_upload_gst>();
+    var recordCount = rows.Count;
+    var selectedMonth = (Request["Month"] ?? (ViewBag.chkmonth != null ? ViewBag.chkmonth.ToString() : "") ?? "").Trim();
+    var selectedYear = (Request["Year"] ?? "").Trim();
+    if (string.IsNullOrEmpty(selectedMonth))
+    {
+        selectedMonth = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(System.DateTime.Today.AddMonths(-1).Month);
+    }
+    if (string.IsNullOrEmpty(selectedYear))
+    {
+        selectedYear = System.DateTime.Today.Year.ToString();
+    }
+    var dateMode = !string.IsNullOrEmpty(Request["Month"]) ? "post" : "get";
 }
 
+<link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-datepicker.css?v=3" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-page-responsive.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/select2/dist/css/select2.min.css" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-nav.css?v=7" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-operator-report-modern.css?v=31" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-report-filters-unified.css?v=2" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-incoming-report-modern.css?v=8" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/dealer-flight-report-modern.css?v=8" rel="stylesheet" />
+<link href="~/MainFrontDesign/css/admin-modal-modern.css" rel="stylesheet" />
+<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
+<script>document.body.classList.add('saas-flight-report-dp-page', 'saas-api-sell-gst-page', 'saas-api-upload-gst-page');</script>
 
-<style>
-    section.content {
-        margin: 87px 0px 0 164px;
-    }
+<section class="content saas-admin-account-page saas-admin-report-page saas-operator-report-page saas-incoming-report-page saas-dealer-flight-report-page saas-api-sell-gst-page saas-api-upload-gst-page">
 
-    span {
-        color: #fff !important;
-    }
+    <div class="container-fluid vm-opr-page-shell">
 
-    .second-design .row.fund-t-dalear.fund-t-dalear-erfrdfgdf .inputpdfbu-retailer-second button {
-        border-color: #555 !important;
-    }
-
-    .for-search input {
-        box-shadow: none !important;
-        outline: none !important;
-        border-radius: 0;
-        border: 1px solid #aaa4a4;
-    }
-
-    .form-control:focus {
-        border-color: #ccc;
-    }
-
-    .datepicker table tr td span {
-        color: #555 !important;
-    }
-
-        .datepicker table tr td span.active {
-            color: #fff !important;
+        @{
+            var uploadGstRechargeFormAttrs = new Dictionary<string, object>
+            {
+                { "id", "apiUploadGstRechargeSearchForm" },
+                { "class", "vm-rpt-filters-panel__form" },
+                { "data-date-mode", dateMode }
+            };
         }
-
-    .trypurchasecewq-newadd select {
-        padding-left: 1px;
-    }
-
-    @@media screen and (max-width:766px) {
-        .fund-tr-history .modal-dialog {
-            width: 100% !important;
-        }
-    }
-
-    @@media screen and (max-width:480px) {
-        .row.fund-t-dalear.fund-t-dalear-erfrdfgdf .date-sateclassee.trypurchasecewq.trypurchasecewq-newadd {
-            width: 100% !important;
-            margin-bottom: 10px;
-        }
-    }
-
-    @@media screen and (max-width:420px) {
-        #leftsidebar.sidebar.retailer-header-left, .second-design #leftsidebar.retailer-header-left.header-left-newresponshive.newresponshive-secondde {
-            margin-top: -88px !important;
-        }
-    }
-</style>
-<section class="content content-margin-second content-fourdesign-page allpage-four-design-section">
-    <div class="container-fluid">
-        <!--Four-Design-Page-Header-Start-->
-        <div class="page-title-box-fourde">
-            <h3>Api ID Upload History</h3>
-            <ul>
-                <li><a href="@Url.Action("Dashboard", "Home")" style="color:var(--fullbodybg-four);background: transparent;margin: 0;padding: 0;">Home&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>
-                @*<li><a href="javascript:void(0);" style="background: transparent; margin: 0; padding: 0;">Report's&nbsp;&nbsp;<i class="fa fa-angle-right"></i></a></li>*@
-                <li><a href="javascript:void(0);" style="background: transparent; margin: 0; padding: 0;">Wallet History</a></li>
-            </ul>
-        </div>
-        <!--Four-Design-Page-Header-End-->
-        <div class="bread-same-all-page wallethistory-newadd wallethistory-responshive wallethistory-newadd-four">
-            <ul>
-                <li class="smli four-design-noneclass">
-                    <a href="@Url.Action("Dashboard","Home")" class="fullbodydycolorbg tmw-total-color-one">
-                        Dashboard&nbsp;<img src="~/ashok-images/rightaeps.svg" alt="right-arrow" style="width: 12px;margin-top: -2px;">
-                    </a>
-                </li>
-                <li class="fullbodydycolorbg tmw-total-color-one four-design-noneclass">
-                     Upload GST
-                </li>
-                <li>
-                    @using (Html.BeginForm("uploadgstRecharge", "Home", FormMethod.Post))
-                    {
-                        <div class="row fund-t-dalear fund-t-dalear-erfrdfgdf">
-                            <div class="col-md-3 date-sateclassee trypurchasecewq" style="padding-left: 0px;">
-                                @Html.DropDownList("Month", ViewBag.month as SelectList, new { @class = " form-control", @style = "border:1px solid #8e7f7f4d;" })
+        @using (Html.BeginForm("uploadgstRecharge", "Home", FormMethod.Post, uploadGstRechargeFormAttrs))
+        {
+            <div class="saas-acc-toolbar saas-pan-toolbar-unified saas-acc-toolbar--stacked vm-opr-toolbar-unified">
+                <div class="saas-acc-toolbar-top vm-opr-toolbar-head">
+                    <ol class="saas-acc-breadcrumb">
+                        <li><a href="@Url.Action("Dashboard", "Home")"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a></li>
+                        <li>GST Invoice</li>
+                        <li>Upload Recharge GST</li>
+                    </ol>
+                    <div class="vm-opr-page-nav">
+                        <nav class="vm-opr-nav--page" aria-label="GST invoice reports">
+                            <a class="vm-opr-nav__link" href="@Url.Action("ApiSellgst", "Home")">Sell Gst</a>
+                            <a class="vm-opr-nav__link" href="@Url.Action("ApiPurchasegst", "Home")">Purchase Gst</a>
+                            <a class="vm-opr-nav__link" href="@Url.Action("uploadgst", "Home")">Upload Gst</a>
+                            <a class="vm-opr-nav__link" href="@Url.Action("ApiRechargeSellgst", "Home")">Sell Recharge Gst</a>
+                            <a class="vm-opr-nav__link is-active" href="@Url.Action("uploadgstRecharge", "Home")">Upload Recharge Gst</a>
+                        </nav>
+                    </div>
+                </div>
+                <div class="vm-rpt-filters-panel">
+                    <div class="saas-acc-filter-bar vm-opr-filter-row vm-inc-filter-row vm-rpt-filters-panel__bar vm-api-upload-gst-filter-bar">
+                        <div class="vm-inc-filter-left vm-api-sell-gst-filters">
+                            <div class="vm-opr-field vm-opr-field--port">
+                                @Html.DropDownList("Month", ViewBag.month as SelectList, new { id = "Month", @class = "vm-opr-select form-control for-select2", @title = "Month" })
                             </div>
-                            <div class="col-md-3 date-sateclassee trypurchasecewq" style="padding-left: 0px;">
-                                @Html.DropDownList("Year", ViewBag.year as SelectList, new { @class = " form-control", @style = "border:1px solid #8e7f7f4d;" })
-                            </div>
-                            <div class="col-md-2 apiclass-satenew" style="padding:0px;">
-                                <input type="hidden" id="tabtype" name="tabtype" value="FundTranferAllReport" />
-                                <button type="submit" id="btnchangetabbutton" name="btnDsearch" class="btnssl22" style="padding:0px 15px;float:left;height:30px;margin-top:2px;cursor:pointer; " data-loading-text="<i class='fa fa-spinner fa-spin'></i>">
-                                    <i class="fa fa-search" style="top:-1px;font-size:13px;color:black;"></i>Search
-                                </button>
-                            </div>
-                            <div class="col-md-3 apiclass-satenew">
-                                @Html.TextBox("upload", "", new { type = "file", accept = "application/pdf" })
-                                <label style="color:red;">Accept Only pdf File</label>
-                                @*<button type="submit" name="Uploadgst" class="btnssl22" style="padding:0px 15px;float:left;height:30px;margin-top:2px;" data-loading-text="<i class='fa fa-spinner fa-spin'></i>">
-                                        <i class="fa fa-upload" style="top:-1px;font-size:13px;color:black;"></i>Upload
-                                    </button>*@
-                            </div>
-                            <div class="col-md-1 apiclass-satenew">
-                                <button id="btnupload" type="button" name="Uploadgst" class="btnssl22" style="padding: 0px 15px; float: left; height: 30px; margin-top: 2px; cursor: pointer;" data-loading-text="<i class='fa fa-spinner fa-spin'></i>">
-                                    <i class="fa fa-upload" style="top:-1px;font-size:13px;color:black;"></i>
-                                </button>
+                            <div class="vm-opr-field vm-opr-field--port">
+                                @Html.DropDownList("Year", ViewBag.year as SelectList, new { id = "Year", @class = "vm-opr-select form-control for-select2", @title = "Year" })
                             </div>
                         </div>
-                    }
-                </li>
-            </ul>
-        </div>
-    </div>
-    @Html.Partial("_menu_invoice")
-    <div class=" col-md-12" style="width:100%;float:left;">
-        <div class="row clearfix">
-            <div class=" col-md-12 padding-both-none-four">
-                <div class="wallet-history" style="padding:0;">
-                    <div class="table-responsive">
-                        <div id="tblshowMasterD" class="table-responsive tblshowMasterclassadd tablethirddesign-newnew" style="width:100%;overflow:auto;">
-                            <table class="table table-bordered table-striped table-hover third-design-table table-white-third">
-                                <thead style="background-color:whitesmoke;">
-                                    <tr>
-                                        <th>Month</th>
-                                        <th>Year</th>
-                                        <th>Status</th>
-                                        <th>View</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in Model)
-                                    {
-                                        <tr>
-                                            <td>@item.monthchk</td>
-                                            <td>@item.yearchk</td>
-                                            <td>@item.status</td>
-                                            <td>
-                                                <i class="fa fa-file-pdf-o fa-2x" style="color:red;cursor:pointer;" onclick="show('@item.uploadfile')"></i>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                        <div class="vm-inc-filter-right vm-api-upload-gst-actions">
+                            <button type="submit" class="saas-acc-btn saas-acc-btn--search saas-acc-report-search-btn vm-opr-toolbar-search" title="Search">
+                                <i class="fas fa-search" aria-hidden="true"></i><span>Search</span>
+                            </button>
+                            <div class="vm-api-upload-gst-upload-inline">
+                                <label class="vm-api-upload-gst-file-label" for="upload" title="PDF only — upload applies to selected month and year">
+                                    <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                                    <span>Choose PDF file</span>
+                                </label>
+                                <input type="file" id="upload" name="upload" class="vm-api-upload-gst-file-input" accept="application/pdf,.pdf" />
+                                <span class="vm-api-upload-gst-file-hint" aria-hidden="true">PDF only</span>
+                                <button type="button" id="btnupload" class="saas-acc-btn vm-api-upload-gst-upload-btn" title="Upload recharge GST PDF for selected month and year">
+                                    <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i><span>Upload</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-    <!-------------orderrecive-->
-</section>
-<!---------Purchase request send-->
-<div class="modal fund-tr-history  in purchase-model purchase-model-newadd model-responshive-full" id="m-d-fund-transfer12" tabindex="-1" role="dialog" style="margin-top: 77px;width:auto;">
-    <div class="modal-dialog" role="document" style="margin:0px;float:right;height:auto;width:auto;">
-        <div class="modal-content width100 float-left">
-            <div class="modal-header width100 float-left ecomm-pop-head">
-                <h5 id="mdhis">APIID Upload GST</h5>
-                <button type="button" class="btn waves-effect " data-dismiss="modal" style="float:right;border:0px;color:var(--main-bg-lcolor);padding:0px; height:auto;">
-                    <i class="fa fa-times" aria-hidden="true"></i>
-                </button>
-            </div><!--.modal-header-->
-            <div class="modal-body width100 float-left ecomm-pop-body">
-                <div class="float-left width100">
-                    <div class="row">
-                        <div class="col-md-12 col-sm-12 col-xs-12 ">
-                            <div class="form-group">
-                                <iframe id="ifrmgst" src="#" style="width:1000px;height:1000px;"></iframe>
-                            </div>
+        }
+
+        <div class="vm-opr-main-card">
+            <div class="vm-opr-table-panel" id="showreport">
+                <div class="vm-opr-table-panel__head">
+                    <div class="vm-opr-table-panel__title">
+                        <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+                        <span>Upload recharge GST history</span>
+                    </div>
+                    <div class="vm-opr-table-panel__right vm-flight-table-head-right">
+                        <span class="vm-radiant-record-badge" title="Total records">
+                            Records: <strong>@recordCount</strong>
+                        </span>
+                        <div class="vm-ft-search-wrap vm-sell-rch-table-search">
+                            <input class="form-control vm-sell-rch-search-input" type="text" id="myInput" placeholder="Search month, year or status..." autocomplete="off" />
                         </div>
                     </div>
-                    <!--=============-->
-                </div><!--.modal-body-->
+                </div>
+                <div class="vm-opr-table-wrap">
+                    <div class="table-responsive vm-opr-table-scroll">
+                        <table id="apiUploadGstTable" class="table table-bordered table-striped table-hover vm-opr-data-table vm-api-sell-gst-data-table vm-api-upload-gst-data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Month</th>
+                                    <th scope="col">Year</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" class="vm-api-sell-gst-col-action">View</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiUploadGstRows">
+                                @Html.Partial("_ApiUploadGstRechargeRows", rows)
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
+        </div>
 
+    </div>
+</section>
+
+<div class="modal fade saas-admin-modal vm-api-upload-gst-modal" id="apiUploadGstPdfModal" tabindex="-1" role="dialog" aria-labelledby="apiUploadGstPdfTitle" aria-hidden="true" data-backdrop="true" data-keyboard="true">
+    <div class="modal-dialog modal-lg vm-api-upload-gst-modal-dialog" role="document">
+        <div class="modal-content vm-api-upload-gst-modal-content">
+            <div class="modal-header saas-admin-modal-header accent-sky">
+                <div class="saas-admin-modal-head-main">
+                    <div class="saas-admin-modal-icon"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+                    <div class="saas-admin-modal-title-wrap">
+                        <h4 class="modal-title saas-admin-modal-title" id="apiUploadGstPdfTitle">Uploaded recharge GST document</h4>
+                        <span class="saas-admin-modal-subtitle" id="apiUploadGstPdfSubtitle">Preview PDF</span>
+                    </div>
+                </div>
+                <button type="button" class="saas-admin-modal-close js-api-upload-gst-modal-close" data-dismiss="modal" aria-label="Close">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body saas-admin-modal-body vm-api-upload-gst-modal-body">
+                <div class="vm-api-upload-gst-pdf-shell">
+                    <div class="vm-api-upload-gst-pdf-loading" id="apiUploadGstPdfLoading" aria-hidden="true">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span>Loading document…</span>
+                    </div>
+                    <iframe id="apiUploadGstPdfFrame" class="vm-api-upload-gst-pdf-frame" src="about:blank" title="Recharge GST PDF preview" onload="apiUploadGstPdfLoaded()"></iframe>
+                </div>
+            </div>
+            <div class="modal-footer saas-admin-modal-footer vm-api-upload-gst-modal-footer">
+                <button type="button" class="saas-admin-modal-btn saas-admin-modal-btn--ghost js-api-upload-gst-open-tab" id="apiUploadGstOpenTab">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> Open in new tab
+                </button>
+                <button type="button" class="saas-admin-modal-btn saas-admin-modal-btn--ghost js-api-upload-gst-modal-close" data-dismiss="modal">
+                    <i class="fas fa-times" aria-hidden="true"></i> Close
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
+@section PostVmScripts {
+    <script>
+        window.apiUploadGstFileUrl = '@Url.Action("uploadgstfileRecharge", "Home")';
+        window.apiUploadGstSiteRoot = '@Url.Content("~/")';
+        window.apiUploadGstSelect2Url = '@Url.Content("~/MainFrontDesign/select2/dist/js/select2.full.min.js")';
 
-<script src="~/AdminDesign/plugins/jquery/jquery.min.js"></script>
-<!-- Custom Js -->
-<script src="~/AdminDesign/js/pages/forms/basic-form-elements.js"></script>
-<!-- Demo Js -->
-<script src="~/AdminDesign/plugins/bootstrap-select/js/bootstrap-select.js"></script>
-<script src="~/AdminDesign/js/demo.js"></script>
-<script src="~/AdminDesign/plugins/jquery-slimscroll/jquery.slimscroll.js"></script>
-<!--Add State dropdown list-->
-<script src="~/Swalalert/sweetalert-dev.js">
-</script>
-<link href="~/Swalalert/sweetalert.css" rel="stylesheet" />
-<link href="~/MainFrontDesign/css/Dashcustom.css" rel="stylesheet" />
-<script src="@Url.Content("~/Scripts/jquery.validate.min.js")"></script>
-<script src="@Url.Content("~/Scripts/jquery.validate.unobtrusive.min.js")"></script>
-<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>
-<script>
-    $(document).ready(function () {
-        var month = '@ViewBag.chkmonth';
-        $('#Month').val(month);
-    });
-</script>
-<script>
-    $('#btnupload').click(function () {
-        var fileUpload = $("#upload").get(0);
-        var files = fileUpload.files;
-        var month = $('#Month').val();
-        var year = $('#Year').val();
-        // Create FormData object
-        var fileData = new FormData();
-        for (var i = 0; i < files.length; i++) {
-            fileData.append(files[i].name, files[i]);
+        function apiUploadGstBuildPdfUrl(filePath) {
+            if (!filePath) { return ''; }
+            var root = window.apiUploadGstSiteRoot || '/';
+            if (root.length && root.charAt(root.length - 1) !== '/') { root += '/'; }
+            var path = String(filePath).replace(/^~\//, '').replace(/^\//, '');
+            return root + path;
         }
-        fileData.append("month", month);
-        fileData.append("year", year);
-        $.ajax({
-            url: "@Url.Action("uploadgstfileRecharge", "Home")",
-            type: "POST",
-            contentType: false, // Not to set any content header
-            processData: false, // Not to process data
-            data:  fileData ,// '{files:' + fileData + ',Month:' + month + ',Year:' + year+'}',
-            //data: '{"fileData":"+fileData"}' ,
-            success: function (result) {
-                location.reload();
-            },
-            error: function (err) {
-                alert(err.statusText);
+
+        function apiUploadGstPdfLoaded() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            $('#apiUploadGstPdfLoading').attr('aria-hidden', 'true').hide();
+        }
+
+        function apiUploadGstPdfReset() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            $('#apiUploadGstPdfFrame').attr('src', 'about:blank');
+            $('#apiUploadGstPdfLoading').hide().attr('aria-hidden', 'true');
+            window.apiUploadGstCurrentPdfUrl = '';
+        }
+
+        function apiUploadGstHideModal() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var $modal = $('#apiUploadGstPdfModal');
+            if ($.fn.modal) {
+                $modal.modal('hide');
+            } else {
+                $modal.removeClass('in').css('display', 'none').attr('aria-hidden', 'true');
+                $('body').removeClass('modal-open');
+                $('.modal-backdrop').remove();
+                apiUploadGstPdfReset();
             }
-        });
-    });
-</script>
-<script>
-    function show(str) {
-        $('#m-d-fund-transfer12').modal('toggle');
-        $('#ifrmgst').attr("src", "../../"+str)
-    }
-</script>
+        }
 
+        function apiUploadGstEnsureModalRoot() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var $modal = $('#apiUploadGstPdfModal');
+            if ($modal.length && !$modal.parent().is('body')) {
+                $modal.appendTo('body');
+            }
+        }
 
+        function apiUploadGstShow(filePath, periodLabel) {
+            var $ = window.jQuery;
+            if (!$ || !filePath) { return; }
+            apiUploadGstEnsureModalRoot();
+            var url = apiUploadGstBuildPdfUrl(filePath);
+            window.apiUploadGstCurrentPdfUrl = url;
+            var subtitle = (periodLabel && String(periodLabel).trim()) ? ('Period: ' + periodLabel) : 'Preview PDF';
+            $('#apiUploadGstPdfSubtitle').text(subtitle);
+            $('#apiUploadGstOpenTab').prop('disabled', !url);
+            $('#apiUploadGstPdfLoading').css('display', 'flex').attr('aria-hidden', 'false');
+            $('#apiUploadGstPdfFrame').attr('src', url);
+            $('#apiUploadGstPdfModal').modal({
+                backdrop: true,
+                keyboard: true,
+                show: true
+            });
+        }
 
+        function apiUploadGstSearch() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            var q = ($('#myInput').val() || '').toLowerCase();
+            $('#apiUploadGstTable tbody tr').filter(function () {
+                if ($(this).hasClass('vm-opr-table-empty-row')) { return true; }
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
+            });
+        }
 
+        function apiUploadGstLoadScript(src, done) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = done;
+            s.onerror = done;
+            document.body.appendChild(s);
+        }
 
+        function apiUploadGstBindUpload() {
+            var $ = window.jQuery;
+            if (!$) { return; }
+            $('#btnupload').off('click.apiUploadGst').on('click.apiUploadGst', function () {
+                var fileUpload = $('#upload').get(0);
+                if (!fileUpload || !fileUpload.files || !fileUpload.files.length) {
+                    window.alert('Please choose a PDF file to upload.');
+                    return;
+                }
+                var month = $('#Month').val() || '';
+                var year = $('#Year').val() || '';
+                var fileData = new FormData();
+                for (var i = 0; i < fileUpload.files.length; i++) {
+                    fileData.append(fileUpload.files[i].name, fileUpload.files[i]);
+                }
+                fileData.append('month', month);
+                fileData.append('year', year);
+                var $btn = $('#btnupload');
+                $btn.prop('disabled', true);
+                $.ajax({
+                    url: window.apiUploadGstFileUrl,
+                    type: 'POST',
+                    contentType: false,
+                    processData: false,
+                    data: fileData,
+                    success: function () {
+                        window.location.reload();
+                    },
+                    error: function (xhr) {
+                        window.alert((xhr && xhr.statusText) ? xhr.statusText : 'Upload failed.');
+                        $btn.prop('disabled', false);
+                    }
+                });
+            });
+
+            $('#upload').off('change.apiUploadGst').on('change.apiUploadGst', function () {
+                var name = (this.files && this.files[0]) ? this.files[0].name : '';
+                var $label = $('.vm-api-upload-gst-file-label span');
+                if ($label.length) {
+                    $label.text(name ? name : 'Choose PDF file');
+                }
+            });
+
+            apiUploadGstEnsureModalRoot();
+
+            $('#apiUploadGstPdfModal')
+                .off('hidden.bs.modal.apiUploadGst')
+                .on('hidden.bs.modal.apiUploadGst', function () {
+                    apiUploadGstPdfReset();
+                });
+
+            $(document)
+                .off('click.apiUploadGstModalClose', '.js-api-upload-gst-modal-close')
+                .on('click.apiUploadGstModalClose', '.js-api-upload-gst-modal-close', function (e) {
+                    e.preventDefault();
+                    apiUploadGstHideModal();
+                });
+
+            $('#apiUploadGstOpenTab')
+                .off('click.apiUploadGstOpenTab')
+                .on('click.apiUploadGstOpenTab', function () {
+                    if (window.apiUploadGstCurrentPdfUrl) {
+                        window.open(window.apiUploadGstCurrentPdfUrl, '_blank');
+                    }
+                });
+        }
+
+        function bootApiUploadGst() {
+            var $ = window.jQuery;
+            if (!$) {
+                window.setTimeout(bootApiUploadGst, 50);
+                return;
+            }
+
+            function afterPlugins() {
+                $('#Month').val(@Html.Raw(Json.Encode(selectedMonth)));
+                $('#Year').val(@Html.Raw(Json.Encode(selectedYear)));
+
+                $('.saas-api-upload-gst-page .for-select2').each(function () {
+                    var $el = $(this);
+                    if ($.fn.select2 && !$el.hasClass('select2-hidden-accessible')) {
+                        $el.select2({
+                            width: '100%',
+                            dropdownParent: $('body'),
+                            containerCssClass: 'vm-flight-select2',
+                            dropdownCssClass: 'vm-flight-select2-drop',
+                            minimumResultsForSearch: 8
+                        });
+                    }
+                });
+
+                $('#myInput').on('keyup', apiUploadGstSearch);
+                apiUploadGstBindUpload();
+            }
+
+            if ($.fn.select2) {
+                afterPlugins();
+                return;
+            }
+            apiUploadGstLoadScript(window.apiUploadGstSelect2Url, afterPlugins);
+        }
+
+        if (document.readyState === 'complete') {
+            bootApiUploadGst();
+        } else if (window.addEventListener) {
+            window.addEventListener('load', bootApiUploadGst);
+        } else {
+            window.setTimeout(bootApiUploadGst, 200);
+        }
+    </script>
+}
+
+@section LateCss {
+    <style>
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .page-title-box-fourde-dealer,
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .page-title-box-fourde {
+            display: none !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-sell-gst-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-sell-gst-filters .vm-opr-field--port {
+            min-width: 140px;
+            max-width: 200px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-opr-table-panel__right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-ft-search-wrap {
+            min-width: 200px;
+            flex: 1 1 200px;
+            max-width: 320px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            align-content: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-actions .vm-opr-toolbar-search,
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-actions .vm-api-upload-gst-upload-btn {
+            margin: 0 !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-filter-bar {
+            align-items: center;
+            gap: 8px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-upload-inline {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-file-label,
+        body.saas-admin-ui section.content.saas-api-upload-gst-page label.vm-api-upload-gst-file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 !important;
+            margin-bottom: 0 !important;
+            padding: 0 14px;
+            min-height: 36px;
+            box-sizing: border-box;
+            border-radius: 10px;
+            border: 1px solid #94a3b8;
+            background: #fff;
+            color: #0f172a !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            line-height: 1.2;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-file-label span {
+            color: #0f172a !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-file-hint {
+            display: none;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-upload-btn {
+            min-height: 36px;
+            padding: 0 14px;
+            white-space: nowrap;
+            border-color: #0369a1;
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            color: #fff !important;
+            font-weight: 700;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-upload-btn:hover {
+            filter: brightness(1.05);
+            color: #fff !important;
+        }
+
+        body.saas-admin-ui #apiUploadGstPdfModal.vm-api-upload-gst-modal {
+            z-index: 10050 !important;
+        }
+
+        body.saas-admin-ui #apiUploadGstPdfModal.vm-api-upload-gst-modal.in {
+            display: block !important;
+        }
+
+        body.saas-admin-ui.modal-open .modal-backdrop {
+            z-index: 10040 !important;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-modal-dialog {
+            width: min(1080px, 96vw) !important;
+            max-width: min(1080px, 96vw) !important;
+            margin: 28px auto !important;
+            float: none !important;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-modal-content {
+            border-radius: 16px !important;
+            overflow: hidden;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-modal-body {
+            padding: 0 !important;
+            background: #f1f5f9;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-pdf-shell {
+            position: relative;
+            width: 100%;
+            min-height: min(72vh, 820px);
+            background: #f1f5f9;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-pdf-loading {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(241, 245, 249, 0.92);
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-pdf-loading i {
+            font-size: 22px;
+            color: #0284c7;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-pdf-frame {
+            display: block;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: min(72vh, 820px);
+            min-height: 360px;
+            border: 0;
+            background: #f1f5f9;
+        }
+
+        body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-modal-footer {
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-dmt-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 24px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-dmt-status--success { color: #047857; background: #ecfdf5; }
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-dmt-status--pending { color: #b45309; background: #fffbeb; }
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-dmt-status--failed { color: #b91c1c; background: #fef2f2; }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 13px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead {
+            display: table-header-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table tbody {
+            display: table-row-group !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead tr,
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table tbody tr {
+            display: table-row !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead th,
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table tbody td {
+            display: table-cell !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            vertical-align: middle !important;
+            padding: 10px 8px !important;
+            box-sizing: border-box !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead th {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead th:nth-child(1),
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table tbody td:nth-child(1) {
+            width: 26% !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead th:nth-child(2),
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table tbody td:nth-child(2) {
+            width: 18% !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead th:nth-child(3),
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table tbody td:nth-child(3) {
+            width: 32% !important;
+            text-align: center !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table thead th:nth-child(4),
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable.vm-opr-data-table tbody td:nth-child(4) {
+            width: 24% !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable tbody td.vm-opr-table-empty {
+            white-space: normal !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            line-height: 1.45 !important;
+            padding: 18px 12px !important;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-opr-table-wrap,
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .table-responsive.vm-opr-table-scroll {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-sell-gst-pdf-btn {
+            min-height: 32px;
+            padding: 0 12px;
+        }
+
+        @@media (max-width: 991.98px) {
+            body.saas-admin-ui section.content.saas-api-upload-gst-page {
+                overflow-x: hidden !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-inc-filter-row {
+                flex-direction: column;
+                align-items: stretch !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-sell-gst-filters,
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-inc-filter-right,
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-upload-inline {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-sell-gst-filters .vm-opr-field--port {
+                flex: 1 1 calc(50% - 4px) !important;
+                max-width: none;
+                min-width: 0 !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-flight-table-head-right {
+                width: 100% !important;
+                justify-content: space-between !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-ft-search-wrap {
+                flex: 1 1 100% !important;
+                max-width: 100% !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-upload-gst-upload-inline .vm-api-upload-gst-upload-btn {
+                margin-left: auto;
+            }
+
+            body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-modal-dialog {
+                width: calc(100vw - 16px) !important;
+                max-width: calc(100vw - 16px) !important;
+                margin: 8px auto !important;
+            }
+
+            body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-pdf-shell,
+            body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-pdf-frame {
+                min-height: 55vh;
+                height: 55vh;
+            }
+
+            body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-modal-footer {
+                flex-wrap: wrap;
+            }
+
+            body.saas-admin-ui .vm-api-upload-gst-modal .vm-api-upload-gst-modal-footer .saas-admin-modal-btn {
+                flex: 1 1 auto;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable tbody td.vm-dmt-text-cell,
+            body.saas-admin-ui section.content.saas-api-upload-gst-page #apiUploadGstTable .vm-dmt-status {
+                white-space: normal !important;
+            }
+
+            body.saas-admin-ui section.content.saas-api-upload-gst-page .vm-api-sell-gst-pdf-btn {
+                padding: 0 8px !important;
+                font-size: 12px !important;
+            }
+        }
+    </style>
+}

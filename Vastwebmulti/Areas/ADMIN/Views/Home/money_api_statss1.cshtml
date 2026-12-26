@@ -1,9 +1,42 @@
 @model IEnumerable<Vastwebmulti.Models.money_api_status1>
 @using System.Linq
+@using System.Collections.Generic
+@using Vastwebmulti.Models
 @{
     ViewBag.Title = "money_api_statss1";
     Layout = "~/Areas/ADMIN/Views/Shared/_Layout.cshtml";
-    var rows = Model != null ? Model.ToList() : new List<Vastwebmulti.Models.money_api_status1>();
+    var rows = Model != null ? Model.ToList() : new List<money_api_status1>();
+    var apiOptionsByCategory = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+    using (var dbCtx = new VastwebmultiEntities())
+    {
+        var bank1Rows = dbCtx.money_api_status.Select(r => new { r.catagory, r.api_name }).ToList();
+        var bank2Rows = dbCtx.money_api_status1.Select(r => new { r.catagory, r.api_name }).ToList();
+        foreach (var r in bank1Rows.Concat(bank2Rows))
+        {
+            if (string.IsNullOrWhiteSpace(r.catagory) || string.IsNullOrWhiteSpace(r.api_name))
+            {
+                continue;
+            }
+            var category = r.catagory.Trim();
+            var apiName = r.api_name.Trim();
+            if (string.Equals(apiName, "VASTWEB", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            if (!apiOptionsByCategory.ContainsKey(category))
+            {
+                apiOptionsByCategory[category] = new List<string>();
+            }
+            if (!apiOptionsByCategory[category].Any(n => string.Equals(n, apiName, StringComparison.OrdinalIgnoreCase)))
+            {
+                apiOptionsByCategory[category].Add(apiName);
+            }
+        }
+    }
+    foreach (var key in apiOptionsByCategory.Keys.ToList())
+    {
+        apiOptionsByCategory[key] = apiOptionsByCategory[key].OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+    }
 }
 
 <link href="~/MainFrontDesign/css/admin-account-page-modern.css" rel="stylesheet" />
@@ -74,12 +107,42 @@
                                     var slabSelectId = "apis1+" + item.idno;
                                     <tr data-api="@(item.api_name ?? "")" data-category="@(item.catagory ?? "")">
                                         <td class="vm-money-api-stats-cell vm-money-api-stats-cell--select">
-                                            <select id="@apiSelectId" class="form-control vm-money-api-stats-select vm-money-api-stats-api-select" data-idno="@item.idno" title="API Name">
-                                                @if (item.catagory != "DMT")
+                                            @{
+                                                var categoryKey = (item.catagory ?? string.Empty).Trim();
+                                                var currentApi = (item.api_name ?? string.Empty).Trim();
+                                                var apiOptions = new List<string> { "VASTWEB" };
+                                                List<string> categoryApis;
+                                                if (apiOptionsByCategory.TryGetValue(categoryKey, out categoryApis) && categoryApis != null)
                                                 {
-                                                    <option @(item.api_name == "VASTWEB" ? "selected=\"selected\"" : "")>VASTWEB</option>
+                                                    foreach (var option in categoryApis)
+                                                    {
+                                                        if (string.IsNullOrWhiteSpace(option)) { continue; }
+                                                        var trimmedOption = option.Trim();
+                                                        if (string.Equals(trimmedOption, "VASTWEB", StringComparison.OrdinalIgnoreCase)) { continue; }
+                                                        if (!apiOptions.Any(o => string.Equals(o, trimmedOption, StringComparison.OrdinalIgnoreCase)))
+                                                        {
+                                                            apiOptions.Add(trimmedOption);
+                                                        }
+                                                    }
                                                 }
-                                                <option @(item.api_name == "RADIANT" ? "selected=\"selected\"" : "")>RADIANT</option>
+                                                if (!string.IsNullOrWhiteSpace(currentApi)
+                                                    && !string.Equals(currentApi, "VASTWEB", StringComparison.OrdinalIgnoreCase)
+                                                    && !apiOptions.Any(o => string.Equals(o, currentApi, StringComparison.OrdinalIgnoreCase)))
+                                                {
+                                                    apiOptions.Add(currentApi);
+                                                }
+                                                if (apiOptions.Count > 1)
+                                                {
+                                                    var tail = apiOptions.Skip(1).OrderBy(o => o, StringComparer.OrdinalIgnoreCase).ToList();
+                                                    apiOptions = new List<string> { "VASTWEB" };
+                                                    apiOptions.AddRange(tail);
+                                                }
+                                            }
+                                            <select id="@apiSelectId" class="form-control vm-money-api-stats-select vm-money-api-stats-api-select" data-idno="@item.idno" title="API Name">
+                                                @foreach (var apiOption in apiOptions)
+                                                {
+                                                    <option @(string.Equals(apiOption, currentApi, StringComparison.OrdinalIgnoreCase) ? "selected=\"selected\"" : "")>@apiOption</option>
+                                                }
                                             </select>
                                         </td>
                                         <td class="vm-money-api-stats-cell vm-money-api-stats-cell--slab">

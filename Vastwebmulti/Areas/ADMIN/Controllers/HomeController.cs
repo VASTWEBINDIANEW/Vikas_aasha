@@ -127587,9 +127587,63 @@ System.Data.Entity.Core.Objects.ObjectParameter("Output", typeof(string));
             return Json(new { image = list, catagory = Category, Type = Type, Lang = Language }, 0);
         }
 
+        private Dictionary<string, List<string>> GetMoneyApiSelectOptionsByCategory()
+        {
+            var map = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+            Action<IEnumerable<money_api_status>> mergeBank1 = rows =>
+            {
+                foreach (var grp in rows.Where(r => !string.IsNullOrWhiteSpace(r.catagory) && !string.IsNullOrWhiteSpace(r.api_name))
+                    .GroupBy(r => r.catagory.Trim(), StringComparer.OrdinalIgnoreCase))
+                {
+                    if (!map.ContainsKey(grp.Key))
+                    {
+                        map[grp.Key] = new List<string>();
+                    }
+                    foreach (var name in grp.Select(r => r.api_name.Trim()))
+                    {
+                        if (!map[grp.Key].Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            map[grp.Key].Add(name);
+                        }
+                    }
+                }
+            };
+
+            Action<IEnumerable<money_api_status1>> mergeBank2 = rows =>
+            {
+                foreach (var grp in rows.Where(r => !string.IsNullOrWhiteSpace(r.catagory) && !string.IsNullOrWhiteSpace(r.api_name))
+                    .GroupBy(r => r.catagory.Trim(), StringComparer.OrdinalIgnoreCase))
+                {
+                    if (!map.ContainsKey(grp.Key))
+                    {
+                        map[grp.Key] = new List<string>();
+                    }
+                    foreach (var name in grp.Select(r => r.api_name.Trim()))
+                    {
+                        if (!map[grp.Key].Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            map[grp.Key].Add(name);
+                        }
+                    }
+                }
+            };
+
+            mergeBank1(db.money_api_status.ToList());
+            mergeBank2(db.money_api_status1.ToList());
+
+            foreach (var key in map.Keys.ToList())
+            {
+                map[key] = map[key].OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+            }
+
+            return map;
+        }
+
         public ActionResult money_api_statss()
         {
             var set = db.money_api_status.ToList();
+            ViewBag.MoneyApiNamesByCategory = GetMoneyApiSelectOptionsByCategory();
             return View(set);
         }
         public ActionResult updatestsmoneyapiyes1(int? idno, string cat)
@@ -127647,6 +127701,7 @@ System.Data.Entity.Core.Objects.ObjectParameter("Output", typeof(string));
         public ActionResult money_api_statss1()
         {
             var set = db.money_api_status1.ToList();
+            ViewBag.MoneyApiNamesByCategory = GetMoneyApiSelectOptionsByCategory();
             return View(set);
         }
         public ActionResult updatestsmoneyapi(int? idno, bool sts)
